@@ -114,12 +114,20 @@ class InventoryNativeMarkers(unittest.TestCase):
             '---\nname: late\n' + '# filler\n' * 500 + '---\n',
             '---\n name: other\nname: shadowed\n---\n',
             '---\nname: shadowed\n  continuation\n---\n',
+            '---\ndescription: |\n  ---\nname: shadowed\n---\n',
         ):
             with self.subTest(text=text[:80]):
                 self.package('item', text=text)
                 usage = {key: dict(locked=False, pinned=True, created_by='agent')
                          for key in ('item', 'late', 'shadowed')}
                 self.markers(self.rows(usage)['profile/skills/item'], None, None, 'unknown')
+
+    def test_quoted_numeric_name_is_a_string_not_an_unsupported_peer(self):
+        self.package('folder', '"123"')
+        self.package('example', 'example')
+        rows = self.rows({'example': dict(locked=True), '123': dict(pinned=True, created_by='installed')})
+        self.markers(rows['profile/skills/example'], True, None, 'unknown')
+        self.markers(rows['profile/skills/folder'], None, True, 'installed')
 
     def test_unsupported_peer_could_hide_a_native_claim(self):
         self.package('example', 'example')

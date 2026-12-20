@@ -148,6 +148,12 @@ class AdapterIntegrationTests(unittest.TestCase):
         folder.mkdir(parents=True)
         main = folder / 'SKILL.md'
         main.write_text('---\nname: real-skill\n---\nbody\n')
+        quoted = skills / 'quoted' / 'SKILL.md'
+        fenced = skills / 'fenced' / 'SKILL.md'
+        for path, text in ((quoted, '---\nname: "123"\n---\n'),
+                           (fenced, '---\ndescription: |\n  ---\nname: shadowed\n---\n')):
+            path.parent.mkdir()
+            path.write_text(text)
         (skills / 'alias').symlink_to('category/folder', target_is_directory=True)
         usage = skills / '.usage.json'
         usage.write_text(json.dumps({
@@ -157,7 +163,8 @@ class AdapterIntegrationTests(unittest.TestCase):
         }))
         manifest = skills / '.bundled_manifest'
         manifest.write_text('real-skill:synthetic\n')
-        before = {path: path.read_bytes() for path in (main, usage, manifest, self.profile / 'config.yaml')}
+        before = {path: path.read_bytes() for path in (main, quoted, fenced, usage, manifest,
+                                                       self.profile / 'config.yaml')}
         script = '''
 from tools import skill_usage, skill_lock, skills_sync
 from tools.skill_manager_guards import _pinned_guard
@@ -166,10 +173,14 @@ from tools.skill_manager_tool import _find_skill
 base = skill_usage._skills_dir()
 folder = base / 'category/folder'
 assert skill_usage.read_skill_name(folder / 'SKILL.md', 'folder') == 'real-skill'
+assert skill_usage.read_skill_name(base / 'quoted/SKILL.md', 'quoted') == '123'
+assert skill_usage.read_skill_name(base / 'fenced/SKILL.md', 'fenced') == 'fenced'
+assert _find_skill('123')['path'] == base / 'quoted'
+assert _find_skill('shadowed')['path'] == base / 'fenced'
 assert skill_usage._find_skill_dir('real-skill').resolve() == folder
 assert not skill_usage.is_curator_managed('real-skill')
 assert skill_usage.is_curator_managed('folder')
-assert {name for name, _ in skills_sync._discover_bundled_skills(base)} == {'real-skill'}
+assert {name for name, _ in skills_sync._discover_bundled_skills(base)} == {'real-skill', '123', 'fenced'}
 assert skill_usage.is_bundled('real-skill') and not skill_usage.is_bundled('folder')
 for key in ('real-skill', 'category/folder', 'folder', 'alias'):
     assert _find_skill(key)['path'].resolve() == folder, key

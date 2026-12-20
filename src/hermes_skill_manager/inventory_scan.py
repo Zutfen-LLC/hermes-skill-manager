@@ -81,7 +81,8 @@ def parse_main(data):
         return 'unterminated_frontmatter', None, None, None
     names = re.findall(r'^name:[ \t]*([^\r\n]*?)[ \t]*\r?$', ''.join(lines[1:end]), re.M)
     token = names[0] if len(names) == 1 else ''
-    if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
+    quoted = len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'"
+    if quoted:
         token = token[1:-1]
     name = token if NAME.fullmatch(token) else None
     # Keep display parsing independent of the much narrower identity subset.
@@ -92,11 +93,12 @@ def parse_main(data):
     native_name = name if (
         name and len(''.join(lines[:end + 1]).replace('\r\n', '\n')) <= 4000
         and all(line.endswith('\n') for line in lines[:end + 1])
+        and not any(line.strip() == '---' for line in header)
         and sum(line.strip().startswith('name:') for line in header) == 1
         and any(line.startswith('name: ') and not following[0].isspace()
                 for line, following in zip(significant, [*significant[1:], '---']))
         and all(line[0] in ' \t' or re.match(r'[A-Za-z_][\w.-]*:', line) for line in significant)
-        and (token.startswith(('"', "'")) or
+        and (quoted or
              (name[0].isalpha() and name.lower() not in {'null', 'true', 'false', 'yes', 'no', 'on', 'off'}))
     ) else None
     return ('delimited_frontmatter' if name else 'unknown_name', name,
