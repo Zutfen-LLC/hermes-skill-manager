@@ -7,6 +7,8 @@ Hermes ``config.yaml``; enabling/disabling uses Hermes's own commands.
 
 from __future__ import annotations
 
+import importlib.util
+import marshal
 import os
 import re
 import shutil
@@ -267,14 +269,22 @@ def _owned(path: Path, files: dict[str, bytes]) -> list[Path]:
             _reject()
         entries = list(cache.iterdir())
         for item in entries:
-            if not stat.S_ISREG(item.lstat().st_mode) or not re.fullmatch(
-                r"(?:__init__|notifications)\.cpython-\d+t?(?:\.opt-[12])?\.pyc", item.name
-            ):
+            match = re.fullmatch(r"(__init__|notifications)\.[^.]+(?:\.opt-([12]))?\.pyc", item.name)
+            if not match or not stat.S_ISREG(item.lstat().st_mode):
                 _reject()
+            module, opt = match.groups()
+            # A backup still contains code compiled for the original location.
+            source = path.absolute().parent / ADAPTER_NAME / (module + ".py")
+            if Path(importlib.util.cache_from_source(str(source), optimization=opt or "")).name != item.name:
+                _reject()
+            # Recompile trusted bytes only. Never unmarshal or execute cache contents.
+            code = compile(files[source.name], str(source), "exec", dont_inherit=True, optimize=int(opt or 0))
+            payload = marshal.dumps(code)
             with item.open("rb") as handle:
                 header = handle.read(16)
-            if len(header) != 16 or header[2:4] != b"\r\n":
-                _reject()
+                if (len(header) != 16 or header[:4] != importlib.util.MAGIC_NUMBER
+                        or handle.read(len(payload) + 1) != payload):
+                    _reject()
         return entries
     except OSError as exc:
         raise AdapterOperationError("cannot verify adapter ownership") from exc

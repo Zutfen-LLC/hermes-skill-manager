@@ -150,8 +150,10 @@ roots need neither identity files nor a Hermes install or enabled plugin.
 
 The manager recognizes the three bundled files byte-for-byte except for
 the manifest version value. `--force` permits that version change only.
-Only regular CPython bytecode caches for the two modules under `__pycache__`
-are disposable. Extra files, links, local edits and unknown builds block
+Only regular bytecode files under `__pycache__` matching the current
+interpreter and recompilation of the bundled modules are disposable.
+Preserve and move aside caches from other interpreters. Extra files,
+links, local edits and unknown builds block
 removal and replacement even if doctor reports a structurally valid manifest.
 Stop other writers before changing plugins. Back up and move an unrecognized
 directory outside `plugins/`, inspect it for user data, then install afresh.

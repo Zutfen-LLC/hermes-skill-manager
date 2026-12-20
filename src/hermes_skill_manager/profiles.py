@@ -159,7 +159,8 @@ def _mode(path: Path) -> int:
 def profile_eligibility(root: Path) -> Eligibility:
     """Read-only gate shared by diagnostics and both adapter operations."""
     try:
-        if root.resolve(strict=True) != root.absolute():
+        root = root.absolute()
+        if root.resolve(strict=True) != root:
             return Eligibility("unsafe_alias")
         if not stat.S_ISDIR(root.lstat().st_mode):
             return Eligibility("not_a_directory")

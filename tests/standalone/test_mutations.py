@@ -3,6 +3,7 @@ import os
 import py_compile
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
@@ -49,6 +50,25 @@ class MutationTests(unittest.TestCase):
                 for op in ('install', 'remove'):
                     with self.subTest(reason=reason, args=args, env=env, op=op):
                         self.refused([op, *args], env)
+
+    def test_relative_named_root(self):
+        adapter.install_adapter(self.root)
+        self.marker.unlink()
+        before = snapshot(self.home)
+        with chdir(self.root.parent):
+            for operation in (adapter.install_adapter, adapter.remove_adapter):
+                with self.subTest(operation=operation.__name__), self.assertRaises(adapter.AdapterOperationError):
+                    operation(Path('demo'))
+        self.assertEqual(snapshot(self.home), before)
+
+    def test_impostor_cache(self):
+        _, path = adapter.install_adapter(self.root)
+        py_compile.compile(str(path / '__init__.py'), doraise=True)
+        cached, = (path / '__pycache__').iterdir()
+        cached.write_bytes(cached.read_bytes()[:16] + b'user data')
+        for args in (['install', '--force'], ['remove']):
+            with self.subTest(args=args):
+                self.refused([*args, '--profile', 'demo'])
 
     def test_aliases(self):
         adapter.install_adapter(self.root)
