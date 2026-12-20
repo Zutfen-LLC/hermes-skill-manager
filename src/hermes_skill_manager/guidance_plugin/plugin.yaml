@@ -1,0 +1,7 @@
+name: hsm-experimental-guidance
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: "Opt-in one-request skill editorial guidance experiment."
+provides_hooks:
+  - pre_llm_call
