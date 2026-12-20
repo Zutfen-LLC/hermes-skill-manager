@@ -165,18 +165,20 @@ def _maintenance(conn, latest, location, thresholds, absolute, proportional):
                              (latest['scan_id'],)).fetchone()
     previous = _load(conn, prior_id) if prior_id is not None else None
     history = []
-    for scan_id, observed_at, status, coverage, summary, detail in conn.execute(
-            'SELECT s.id,s.observed_at,s.status,s.coverage,s.summary,o.detail FROM scans s '
-            'LEFT JOIN observations o ON o.scan_id=s.id AND o.package_id=? ORDER BY s.id DESC', (location,)):
+    verified = {scan['scan_id']: scan for scan in (latest, previous) if scan is not None}
+    for scan_id, observed_at, status, coverage in conn.execute(
+            'SELECT id,observed_at,status,coverage FROM scans ORDER BY id DESC'):
         entry = dict(scan_id=scan_id, observed_at=observed_at, status=status, coverage=coverage)
         if location is not None:
-            if detail is not None:
-                entry['location'] = json.loads(detail)
-                if entry['location']['id'] != location:
-                    raise InventoryError('inconsistent package history; preserve the database for recovery')
+            # A missing join row could be corruption rather than observed absence.
+            # Validate one snapshot at a time so old package lists do not accumulate.
+            snapshot = verified.get(scan_id) or _load(conn, scan_id)
+            row = next((skill for skill in snapshot['skills'] if skill['id'] == location), None)
+            if row is not None:
+                entry['location'] = row
             else:
                 entry['membership'] = ('not_observed' if status == 'complete' and
-                                       maintenance.compatible(latest, json.loads(summary)) else 'unknown')
+                                       maintenance.compatible(latest, snapshot) else 'unknown')
         history.append(entry)
     report = maintenance.build(latest, previous, history, thresholds, absolute, proportional)
     if location is not None:

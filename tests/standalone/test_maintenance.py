@@ -216,3 +216,14 @@ class StoredPreview(unittest.TestCase):
         current = self.report()
         self.assertEqual(current['locations'][0]['change'], 'newly_observed')
         self.assertNotEqual(current['locations'][0]['id'], current['no_longer_observed'][0]['id'])
+
+    def test_inconsistent_older_history_cannot_establish_absence(self):
+        self.write('a', 'test')
+        for day in (1, 2, 3):
+            self.assertEqual(self.scan(day)['status'], 'complete')
+        location = self.report()['locations'][0]['id']
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.execute('DELETE FROM observations WHERE scan_id=1')
+        report = self.report(location)
+        self.assertEqual(report['status'], 'error')
+        self.assertIn('inconsistent inventory snapshot', report['error'])
