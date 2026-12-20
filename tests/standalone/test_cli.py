@@ -152,7 +152,7 @@ print(json.dumps({"code": code, "forbidden": forbidden, "status": report["status
 
         result = install_adapter_via_cli(root, self.tmp)
         self.assertIn("Native Hermes config was not modified", result.stdout)
-        self.assertIn("hermes -p p1 plugins enable hermes-skill-manager", result.stdout)
+        self.assertIn(f"HERMES_HOME={root} hermes plugins enable hermes-skill-manager", result.stdout)
         adapter_dir = root / "plugins" / "hermes-skill-manager"
         self.assertEqual(
             sorted(path.name for path in adapter_dir.iterdir()),
@@ -195,7 +195,9 @@ print(json.dumps({"code": code, "forbidden": forbidden, "status": report["status
         removed = run_cli(["adapter", "remove", "--root", str(root)], self.tmp)
         self.assertEqual(removed.returncode, 0, removed.stderr)
         self.assertIn("warning:", removed.stdout)
-        self.assertIn("hermes -p p1 plugins remove hermes-skill-manager", removed.stdout)
+        self.assertIn(str(root / "config.yaml"), removed.stdout)
+        self.assertIn("remove hermes-skill-manager from plugins.enabled and plugins.disabled", removed.stdout)
+        self.assertIn(f"HERMES_HOME={root} hermes config edit", removed.stdout)
         self.assertFalse(adapter_dir.exists())
         self.assertEqual(config.read_bytes(), config_after_enable)
 

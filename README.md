@@ -119,24 +119,48 @@ hermes-skill-manager adapter install --profile coder
 This copies `plugin.yaml`, `__init__.py` and `notifications.py` into `<profile-root>/plugins/hermes-skill-manager`. It does **not** enable the plugin or edit `config.yaml`. Enable it through Hermes's supported plugin configuration, for example:
 
 ```sh
-hermes -p coder plugins enable hermes-skill-manager
+HERMES_HOME="$HOME/.hermes/profiles/coder" hermes plugins enable hermes-skill-manager
 ```
 
 or add `hermes-skill-manager` under `plugins.enabled` in the profile's native `config.yaml`. Restart Hermes sessions/gateway processes after changing plugin enablement.
 
+Use the exact guidance printed by the manager for your selected root, not the
+example path above. Commands bind the absolute, shell-quoted `HERMES_HOME`. A
+named `profiles/<name>` root needs no `-p` flag; other roots explicitly use
+`-p default` so a sticky `active_profile` cannot redirect the command. This
+also preserves custom bases and an explicit default selection when the ambient
+`HERMES_HOME` points at a named profile. Verified against the pinned v1.0.2
+profile pre-parser, not inferred from the profile name.
+
+Hermes itself expands `$VAR` in `HERMES_HOME` even after shell quoting. For
+literal dollar signs (and paths containing backticks or line breaks that make
+printed commands ambiguous), no native command is offered: the output names
+the exact target `config.yaml` and the manual enable/cleanup edits instead.
+
 Disable it with:
 
 ```sh
-hermes -p coder plugins disable hermes-skill-manager
+HERMES_HOME="$HOME/.hermes/profiles/coder" hermes plugins disable hermes-skill-manager
 ```
 
 Remove it:
 
 ```sh
-hermes -p coder plugins remove hermes-skill-manager
+HERMES_HOME="$HOME/.hermes/profiles/coder" hermes plugins remove hermes-skill-manager
 ```
 
-`hermes plugins remove` also cleans the native enable/disable lists. Alternatively, `hermes-skill-manager adapter remove --profile coder` deletes only the adapter directory and warns if native config still references it. Native skills and their files remain untouched in all removal paths.
+`hermes plugins remove` also cleans the native enable/disable lists while the
+adapter files still exist. Alternatively,
+`hermes-skill-manager adapter remove --profile coder` deletes only the adapter
+directory and warns if native config still references it. Pinned Hermes
+v1.0.2 refuses `plugins remove` after those files are gone, so the warning
+provides a root-bound `hermes config edit` command plus the exact target file
+and instructions to remove `hermes-skill-manager` from both `plugins.enabled`
+and `plugins.disabled`. This opens your editor; it is not automatic list
+cleanup. If a reliable command cannot be offered, the same target-file
+instructions are printed without a command. The manager never edits native
+configuration itself. Native skills and their files remain untouched in all
+removal paths.
 
 ### Mutation safety and recovery
 
