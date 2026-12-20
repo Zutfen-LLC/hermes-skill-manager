@@ -2,7 +2,7 @@
 
 Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise as the agent learns from new tasks.
 
-**Status — foundation implemented, inventory not yet shipped.** This repository currently ships a standalone Python CLI (`hermes-skill-manager`) with read-only diagnostics and profile/configuration resolution, plus an optional observer-only Hermes adapter with bounded, transient notifications. Inventory scanning, SQLite storage, growth reporting, guidance and proposals are planned in later issues and are **not** implemented yet.
+The standalone Python CLI (`hermes-skill-manager`) provides diagnostics and a filesystem inventory with profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory. Growth reporting, guidance and proposals are not implemented.
 
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 
@@ -50,11 +50,16 @@ hermes-skill-manager doctor --json
 hermes-skill-manager doctor --profile coder
 hermes-skill-manager doctor --root /path/to/profile --json
 
+hermes-skill-manager inventory scan --profile coder
+hermes-skill-manager inventory report --profile coder --json
+
 hermes-skill-manager adapter install --profile coder
 hermes-skill-manager adapter remove --profile coder
 ```
 
 Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`.
+
+Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md).
 
 ## Diagnostics and exit codes
 
@@ -97,7 +102,7 @@ Manager-owned files are profile-local and separate from native Hermes files:
 
 ```text
 <profile-root>/skill-manager/config.json   # optional manager configuration
-<profile-root>/skill-manager/state/        # reserved for future state; not created in this slice
+<profile-root>/skill-manager/state/        # inventory.sqlite3, created by inventory scan
 ```
 
 The current minimal configuration schema is:
@@ -215,7 +220,7 @@ Notifications are **advisory, transient and process-local**. This slice delibera
 - `doctor` creates and retains no files.
 - Adapter installation retains only the plugin files under `<profile-root>/plugins/hermes-skill-manager`.
 - Adapter notifications retain no files; the in-memory buffer disappears with the process.
-- Future inventory state is planned for `<profile-root>/skill-manager/state/` in #4 and is not created yet.
+- Inventory history under `<profile-root>/skill-manager/state/` survives adapter removal and CLI uninstall.
 
 ## Development and tests
 
@@ -245,7 +250,6 @@ The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `
 
 ## Roadmap boundaries (not implemented here)
 
-- **#4** inventory skill bodies/supporting files in local SQLite and report physical identity/protection state.
 - **#5** growth tracking, scheduling, authoritative reconciliation and bounded durable notification transport.
 - **#6** opt-in guidance/request middleware experiments.
 - **#7** reviewable compaction proposals without modifying skills.

@@ -70,16 +70,34 @@ if mode.startswith("policy"):
 if mode.startswith("stage"):
     from hermes_cli.write_approval_commands import handle_pending_subcommand
     from approval.write_approval import pending_count
+
+    def inventory_digest():
+        import subprocess
+        import sys
+        source = Path(__file__).resolve().parents[2] / 'src'
+        script = ('import sys; sys.path.insert(0, sys.argv.pop(1)); '
+                  'from hermes_skill_manager.cli import main; raise SystemExit(main())')
+        config = root / 'config.yaml'
+        before = main.read_bytes(), config.read_bytes()
+        result = subprocess.check_output([sys.executable, '-IB', '-c', script, str(source),
+                                          'inventory', 'scan', '--root', str(root), '--json'])
+        assert (main.read_bytes(), config.read_bytes()) == before
+        rows = json.loads(result)['skills']
+        return next(row['main_digest'] for row in rows if row['display_name'] == name)
+
     for decision in ("reject", "approve"):
         old, new = ("alpha", "approved") if mode == "stage" else ("approved", "alpha")
+        before_digest = inventory_digest()
         result = call("patch", old_string=old, new_string=new)
         assert result["staged"] and old in main.read_text()
+        assert inventory_digest() == before_digest
         log.write_text("")
         handle_pending_subcommand("skills", [decision, result["pending_id"]])
         print(decision, trace())
         assert trace() == (["patched"] if decision == "approve" else [])
         assert pending_count("skills") == 0
         assert (new in main.read_text()) == (decision == "approve")
+        assert (inventory_digest() != before_digest) == (decision == "approve")
     raise SystemExit
 assert "Keep" in call("skill_view")["content"]
 assert call("write_file", file_path=ref, file_content=mode)["success"]

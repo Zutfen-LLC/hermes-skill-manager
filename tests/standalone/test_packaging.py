@@ -122,6 +122,15 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(refused.returncode, 1, refused.stderr)
         self.assertEqual(list(profile.iterdir()), [])
         (profile / "config.yaml").touch()
+        (profile / "skills").mkdir()
+        (profile / "skills/SKILL.md").write_bytes(b"synthetic\n")
+        for action in ("scan", "report"):
+            inventory = subprocess.run(
+                [str(script), "inventory", action, "--root", str(profile), "--json"],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(inventory.returncode, 0, inventory.stderr + inventory.stdout)
+            self.assertEqual(json.loads(inventory.stdout)["discovered"], 1)
         adapter_install = subprocess.run(
             [str(script), "adapter", "install", "--root", str(profile)],
             env=env, capture_output=True, text=True, timeout=30,
