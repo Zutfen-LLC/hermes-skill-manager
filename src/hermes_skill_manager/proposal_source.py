@@ -2,9 +2,10 @@
 
 This module establishes eligibility for compaction proposals directly from the
 profile's physical skill store. It never reads the manager's SQLite inventory,
-alias routes, adapter hints or historical events.
+adapter hints or historical events. Observed local aliases constrain identity
+and protection; they never grant selection or ownership.
 
-Protection and ownership observations mirror the pinned Hermes v1.0.2 guards
+Protection and ownership observations conservatively reconcile pinned Hermes v1.0.2 guards
 at commit 750c82d8c6ea29fe0d431cd71d4baef86692eb64:
 
 * ``locked`` (``skills/.usage.json``) refuses every mutating ``skill_manage``
@@ -27,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import posixpath
 import re
 import stat
 from dataclasses import dataclass, field
@@ -35,9 +37,10 @@ from typing import Any, Optional
 
 from .inventory_scan import DIR, FILE, MAIN_LIMIT, NON_PACKAGE_DIRS, SUPPORT_DIRS, open_dir, parse_main, read_file, signature
 from .profiles import profile_eligibility
+from .inventory_roots import _parse_config
+from .hermes import _UnknownYaml
 
 PINNED_HERMES_REVISION = "750c82d8c6ea29fe0d431cd71d4baef86692eb64"
-NATIVE_CONTENT_LIMIT = 100_000
 NATIVE_SUPPORT_FILE_BYTES = 1_048_576
 ESSENTIAL_SKILLS = frozenset({"hermes-agent"})
 
@@ -116,6 +119,7 @@ class NativeState:
     suppressed: set[str]
     approval_gate: str  # on | off | unknown
     inline_shell: str  # on | off | unknown
+    configured_stores: Optional[tuple[Path, ...]] = None
     errors: list[dict[str, str]] = field(default_factory=list)
 
 
@@ -137,21 +141,22 @@ def _read_bounded(fd: int, name: str, limit: int, *, required: bool = False) -> 
         raise ProposalRejected("metadata_unavailable", f"unreadable {name}: {exc}") from exc
 
 
+def _unique_json(pairs):
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
 def _load_usage(store_fd: int, errors: list[dict[str, str]]) -> Optional[dict[str, Any]]:
     data = _read_bounded(store_fd, ".usage.json", 2**22)
     if data is None:
         return {}
 
-    def unique(pairs):
-        result: dict[str, Any] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate key")
-            result[key] = value
-        return result
-
     try:
-        usage = json.loads(data.decode("utf-8") or "{}", object_pairs_hook=unique)
+        usage = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique_json)
         if not isinstance(usage, dict):
             raise ValueError("not an object")
         return usage
@@ -171,14 +176,14 @@ def _load_lines(store_fd: int, name: str, errors: list[dict[str, str]]) -> Optio
     try:
         return {line.split(":", 1)[0].strip() if name == ".bundled_manifest" else line.strip()
                 for line in data.decode("utf-8").splitlines()
-                if line.strip() and (name != ".bundled_manifest" or ":" in line)
+                if line.strip()
                 and not line.startswith("#") and line.strip()}
     except UnicodeError:
         errors.append({"path": name, "reason": "metadata_unavailable"})
         return None
 
 
-def _load_hub(store_fd: int, errors: list[dict[str, str]]) -> tuple[Optional[set[str]], Optional[set[str]]]:
+def _load_hub(store_fd: int, store: Path, errors: list[dict[str, str]]) -> tuple[Optional[set[str]], Optional[set[str]]]:
     try:
         lock_dir = os.open(".hub", DIR, dir_fd=store_fd)
     except FileNotFoundError:
@@ -196,24 +201,30 @@ def _load_hub(store_fd: int, errors: list[dict[str, str]]) -> tuple[Optional[set
     if data is None:
         return set(), set()
     try:
-        parsed = json.loads(data.decode("utf-8-sig", errors="replace"))
-        installed = parsed.get("installed") if isinstance(parsed, dict) else None
+        parsed = json.loads(data.decode("utf-8-sig", errors="replace"), object_pairs_hook=_unique_json)
+        installed = parsed.get("installed", {}) if isinstance(parsed, dict) else None
         if not isinstance(installed, dict):
             raise ValueError("installed is not an object")
+        paths = set()
+        for entry in installed.values():
+            if not isinstance(entry, dict):
+                raise ValueError("installed entry is not an object")
+            if "install_path" in entry:
+                candidate = entry["install_path"]
+                if not isinstance(candidate, str) or not candidate.strip():
+                    raise ValueError("malformed install path")
+                path = Path(candidate.strip())
+                if path.is_absolute():
+                    if not path.is_relative_to(store):
+                        raise ValueError("unverified absolute install path")
+                    path = path.relative_to(store)
+                if ".." in path.parts or not SELECTOR_RE.fullmatch(path.as_posix()):
+                    raise ValueError("unsupported install path")
+                paths.add(path.as_posix())
+        return set(installed), paths
     except (ValueError, RecursionError):
         errors.append({"path": ".hub/lock.json", "reason": "metadata_unavailable"})
         return None, None
-    names = {str(key) for key in installed}
-    paths = set()
-    for entry in installed.values():
-        if isinstance(entry, dict) and isinstance(entry.get("install_path"), str):
-            candidate = entry["install_path"].strip()
-            if candidate:
-                normalized = PurePosixPath(candidate.replace("\\", "/"))
-                if normalized.is_absolute() or ".." in normalized.parts:
-                    continue
-                paths.add("/".join(part for part in normalized.parts if part not in ("", ".")))
-    return names, paths
 
 
 def _strip_comment(value: str) -> str:
@@ -229,18 +240,8 @@ def _strip_comment(value: str) -> str:
     return value
 
 
-def _skills_setting(root_fd: int, key: str) -> str:
+def _skills_setting(text: str, key: str) -> str:
     """Return on/off/unknown for a scalar under the top-level ``skills:`` mapping."""
-    try:
-        data = _read_bounded(root_fd, "config.yaml", 2**20)
-    except ProposalRejected:
-        return "unknown"
-    if data is None:
-        return "off"
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeError:
-        return "unknown"
     lines = text.splitlines()
     section_indexes = [i for i, line in enumerate(lines) if re.match(r"^skills\s*:", line)]
     if not section_indexes:
@@ -251,10 +252,13 @@ def _skills_setting(root_fd: int, key: str) -> str:
     if len(section_indexes) != 1:
         return "unknown"
     head = _strip_comment(lines[section_indexes[0]]).strip()
+    if head in ("skills: {}", "skills: null"):
+        return "off"
     if head != "skills:":
         return "unknown"
     found: list[str] = []
     child_indent: Optional[int] = None
+    field = None
     for raw in lines[section_indexes[0] + 1:]:
         line = _strip_comment(raw)
         if not line.strip():
@@ -265,6 +269,9 @@ def _skills_setting(root_fd: int, key: str) -> str:
         if child_indent is None:
             child_indent = depth
         if depth != child_indent:
+            continue
+        if field == "external_dirs" and line.lstrip().startswith("- "):
+            # Valid indentless block sequence, already validated by _native_config.
             continue
         match = re.fullmatch(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)", line)
         if not match:
@@ -284,11 +291,45 @@ def _skills_setting(root_fd: int, key: str) -> str:
     return found[0]
 
 
+def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...]]:
+    """Recognize literal native roots only; never guess through YAML indirection."""
+    data = _read_bounded(root_fd, "config.yaml", 2**20)
+    text = data.decode("utf-8-sig") if data is not None else ""
+    top_keys = set()
+    for raw in text.splitlines():
+        line = _strip_comment(raw).rstrip()
+        if not line.strip():
+            continue
+        if ("\t" in line[:len(line) - len(line.lstrip())] or
+                re.search(r"(?:^|\s)(?:<<\s*:|[&*!][^\s]+)", line)):
+            raise ValueError("YAML indirection or tab indentation")
+        if not line.startswith(" "):
+            top = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_.-]*):(?:\s.*)?", line)
+            if not top or top[1] in top_keys:
+                raise ValueError("ambiguous config mapping")
+            top_keys.add(top[1])
+    entries = _parse_config(text)
+    paths = []
+    for value, _ in entries:
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        value = value.strip()
+        if not re.fullmatch(r"[A-Za-z0-9_./ -]+", value) or value in ("null", "~"):
+            raise ValueError("unsupported configured store path")
+        paths.append((root / value).resolve())
+    return text, tuple(paths)
+
+
 def read_native_state(root: Path) -> NativeState:
     root_fd = open_dir(root)
     try:
-        approval = _skills_setting(root_fd, "write_approval")
-        inline_shell = _skills_setting(root_fd, "inline_shell")
+        try:
+            text, configured = _native_config(root_fd, root)
+            approval = _skills_setting(text, "write_approval")
+            inline_shell = _skills_setting(text, "inline_shell")
+        except (OSError, ValueError, ProposalRejected, RuntimeError, _UnknownYaml):
+            configured = None
+            approval = inline_shell = "unknown"
         try:
             store_fd = os.open("skills", DIR, dir_fd=root_fd)
         except OSError:
@@ -298,7 +339,7 @@ def read_native_state(root: Path) -> NativeState:
             usage = _load_usage(store_fd, errors)
             bundled = _load_lines(store_fd, ".bundled_manifest", errors)
             suppressed = _load_lines(store_fd, ".curator_suppressed", errors)
-            hub_names, hub_paths = _load_hub(store_fd, errors)
+            hub_names, hub_paths = _load_hub(store_fd, root / "skills", errors)
         finally:
             os.close(store_fd)
     finally:
@@ -311,6 +352,7 @@ def read_native_state(root: Path) -> NativeState:
         suppressed=suppressed if suppressed is not None else set(),
         approval_gate=approval,
         inline_shell=inline_shell,
+        configured_stores=configured,
         errors=errors,
     )
 
@@ -337,12 +379,11 @@ def enumerate_store(store_fd: int) -> StoreIndex:
         if entries > STORE_ENTRY_LIMIT:
             errors.append({"path": rel, "reason": "entry_limit"})
             return
-        if not in_package and "SKILL.md" in names:
-            declared, parse_status = _declared_name(fd, rel)
-            if parse_status is not None:
-                packages[rel] = PackageEntry(relative=rel, dir_name=PurePosixPath(rel).name,
-                                             declared_name=declared, parse_status=parse_status)
-                in_package = True
+        if "SKILL.md" in names:
+            declared, parse_status = _declared_name(fd)
+            packages[rel] = PackageEntry(relative=rel, dir_name=PurePosixPath(rel).name,
+                                         declared_name=declared, parse_status=parse_status)
+            in_package = True
         for name in names:
             if name.startswith(".") or name in NON_PACKAGE_DIRS:
                 continue
@@ -368,7 +409,7 @@ def enumerate_store(store_fd: int) -> StoreIndex:
                     walk(child, relative, depth + 1, in_package, (*ancestors, info[:2]))
                 finally:
                     os.close(child)
-            elif stat.S_ISLNK(st.st_mode) and not in_package:
+            elif stat.S_ISLNK(st.st_mode) and name != "SKILL.md":
                 try:
                     aliases[relative] = os.readlink(name, dir_fd=fd)
                 except OSError:
@@ -382,38 +423,74 @@ def enumerate_store(store_fd: int) -> StoreIndex:
     return StoreIndex(packages=packages, aliases=aliases, errors=errors)
 
 
-def _declared_name(fd: int, rel: str) -> tuple[Optional[str], Optional[str]]:
+def _parse_identity(data: bytes):
+    # Match the native frontmatter read (BOM handling and universal newlines)
+    # while retaining the accepted inventory parser's conservative name subset.
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
+    return parse_main(data.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+
+
+def _declared_name(fd: int) -> tuple[Optional[str], str]:
     try:
         entry = read_file(fd, "SKILL.md", MAIN_LIMIT, capture=True)
-        parsed = parse_main(entry[2])
+        parsed = _parse_identity(entry[2])
     except OSError:
-        return None, None
+        return None, "unreadable"
     return parsed[3], parsed[0]
+
+
+def _physical_keys(entry: PackageEntry) -> set[str]:
+    return {key for key in (entry.declared_name, entry.dir_name, entry.relative) if key}
+
+
+def _identity_claims(index: StoreIndex, store: Path):
+    claims: dict[str, set[str]] = {}
+    keys = {rel: _physical_keys(entry) for rel, entry in index.packages.items()}
+    assigned_aliases: dict[str, set[str]] = {}
+    for alias, target in index.aliases.items():
+        # No dereferencing source aliases. Only direct lexical routes through
+        # enumerated physical directories, without internal parent traversals.
+        parts = PurePosixPath(target).parts
+        first = next((i for i, part in enumerate(parts) if part not in ("/", "..")), len(parts))
+        if first == len(parts) or ".." in parts[first:]:
+            raise ProposalRejected("ambiguous_alias", "observed alias target is not a supported direct route")
+        if target.startswith("/"):
+            path = Path(target)
+            if not path.is_relative_to(store) or ".." in path.parts:
+                raise ProposalRejected("ambiguous_alias", "observed alias is outside the local store")
+            rel = path.relative_to(store).as_posix()
+        else:
+            rel = posixpath.normpath(posixpath.join(posixpath.dirname(alias), target))
+        if rel not in keys or not SELECTOR_RE.fullmatch(alias):
+            raise ProposalRejected("ambiguous_alias", "cannot bind an observed alias to one physical package")
+        assigned_aliases.setdefault(rel, set()).add(alias)
+        keys[rel].update((alias, PurePosixPath(alias).name))
+    for rel, spellings in keys.items():
+        for key in spellings:
+            claims.setdefault(key, set()).add(rel)
+    return keys, claims, assigned_aliases
 
 
 def select_package(index: StoreIndex, selector: str, *, store: Path) -> PackageEntry:
     if not isinstance(selector, str) or not SELECTOR_RE.fullmatch(selector):
         raise ProposalRejected("selection_invalid", "selector must be a simple name or a relative category/name path")
+    if index.errors:
+        raise ProposalRejected("store_observation_incomplete", "the skills store could not be fully observed")
+    _, claims, _ = _identity_claims(index, store)
+    owners = claims.get(selector, set())
+    if len(owners) > 1:
+        raise ProposalRejected("ambiguous_selection", "selector matches competing native spellings")
     if selector in index.aliases or any(PurePosixPath(alias).name == selector for alias in index.aliases):
         raise ProposalRejected("unsupported_alias_selection", "aliases are not selectable physical packages")
-    if index.errors:
-        # Unreadable or changed store regions make selection/uniqueness uncertain.
-        raise ProposalRejected("store_observation_incomplete", "the skills store could not be fully observed")
-    by_path = dict(index.packages)
-    if "/" in selector:
-        direct = [entry for rel, entry in by_path.items() if rel == selector]
-    else:
-        direct = [entry for rel, entry in by_path.items() if entry.dir_name == selector]
-    if len(direct) > 1:
-        raise ProposalRejected("ambiguous_selection", "selector matches more than one physical package")
-    if len(direct) == 1:
-        return direct[0]
-    by_declared = [entry for entry in by_path.values() if entry.declared_name == selector]
-    if len(by_declared) > 1:
-        raise ProposalRejected("ambiguous_selection", "declared name is claimed by more than one physical package")
-    if len(by_declared) == 1:
-        return by_declared[0]
-    raise ProposalRejected("selection_not_found", "no active local physical package matches the selector")
+    if not owners:
+        raise ProposalRejected("selection_not_found", "no active local physical package matches the selector")
+    entry = index.packages[next(iter(owners))]
+    if entry.declared_name is None:
+        raise ProposalRejected("unsupported_identity", "selected package has no supported declared name")
+    if any(not peer.declared_name or not SELECTOR_RE.fullmatch(peer.relative) for peer in index.packages.values()):
+        raise ProposalRejected("unsupported_peer_identity", "cannot establish uniqueness across active local packages")
+    return entry
 
 
 def _step_dir(store_fd: int, relative: str) -> int:
@@ -507,7 +584,7 @@ def snapshot_package(store_fd: int, store: Path, root: Path, entry: PackageEntry
     if "SKILL.md" not in files:
         raise ProposalRejected("package_missing_skill_md", "package has no SKILL.md")
     main = files["SKILL.md"]
-    parse = parse_main(main.data)
+    parse = _parse_identity(main.data)
     if parse[1] is None or parse[3] is None:
         raise ProposalRejected("unsupported_identity", f"SKILL.md frontmatter name is unsupported ({parse[0]})")
     try:
@@ -521,8 +598,31 @@ def snapshot_package(store_fd: int, store: Path, root: Path, entry: PackageEntry
                            declared_name=parse[3], files=files, package_digest=digest)
 
 
-def _field(record: Any, key: str) -> Any:
-    return record.get(key) if isinstance(record, dict) else None
+def _protection_flag(records: dict[str, Any], key: str) -> Optional[bool]:
+    """Missing is native absence; explicitly malformed is never an unlocked observation."""
+    invalid = any(not isinstance(record, dict) or (key in record and type(record[key]) is not bool)
+                  for record in records.values())
+    if invalid:
+        return None
+    return any(record.get(key) is True for record in records.values())
+
+
+def _ownership_claim(record: dict[str, Any]) -> Optional[str]:
+    """Classify explicit ownership markers; a protection-only record makes no claim."""
+    created_by = record.get("created_by")
+    agent = record.get("agent_created")
+    if (("agent_created" in record and type(agent) is not bool) or
+            ("created_by" in record and created_by not in (None, "agent", "installed", "learn"))):
+        return "malformed"
+    if created_by == "agent":
+        return "conflicting" if agent is False else "agent-managed"
+    if created_by in ("installed", "learn"):
+        return "conflicting" if agent is True else ("installed" if created_by == "installed" else "user-owned")
+    if agent is True:
+        return "agent-managed"  # legacy native opt-in without a source label
+    if "created_by" in record or "agent_created" in record:
+        return "user-owned"
+    return None
 
 
 def evaluate_native_state(snapshot: PackageSnapshot, index: StoreIndex, state: NativeState) -> dict[str, Any]:
@@ -545,66 +645,43 @@ def evaluate_native_state(snapshot: PackageSnapshot, index: StoreIndex, state: N
             "warnings": warnings,
         }
 
-    other_declared = [rel for rel, entry in index.packages.items()
-                      if rel != relative and entry.declared_name == name]
-    other_base = [rel for rel, entry in index.packages.items()
-                  if rel != relative and entry.dir_name == dir_name]
+    keys, claims, aliases = _identity_claims(index, snapshot.store)
+    entry = index.packages.get(relative)
+    if entry is None or entry.declared_name != name:
+        raise ProposalRejected("source_changed", "package identity changed during observation")
     reasons: list[str] = []
-    if other_declared:
-        reasons.append("duplicate_declared_name")
-    if other_base:
-        reasons.append("duplicate_directory_basename")
+    spellings = keys[relative]
+    bound = {key for key in spellings if claims[key] == {relative}}
+    if bound != spellings:
+        peers = [entry for rel, entry in index.packages.items() if rel != relative]
+        if any(peer.declared_name == name for peer in peers):
+            reasons.append("duplicate_declared_name")
+        if any(peer.dir_name == dir_name for peer in peers):
+            reasons.append("duplicate_directory_basename")
+        reasons.append("ambiguous_identity_claim")
 
-    # Keys a native guard can consume for this package (declared name, directory
-    # basename and categorized path). Records claiming multiple packages are not
-    # bound to this one.
-    bound = {name, dir_name, relative}
-    for other_rel in other_declared + other_base:
-        other = index.packages[other_rel]
-        for key in (other.declared_name, other.dir_name, other_rel):
-            if key and key in bound:
-                bound.discard(key)
-    records = {key: usage.get(key) for key in bound}
-    malformed = [key for key, record in records.items() if record is not None and not isinstance(record, dict)]
-
-    locked_true = any(_field(usage.get(key), "locked") is True for key in bound if isinstance(usage.get(key), dict))
-    locked: Optional[bool] = True if locked_true else (False if not malformed else None)
-    pinned_true = any(_field(usage.get(key), "pinned") is True for key in bound if isinstance(usage.get(key), dict))
-    pinned: Optional[bool] = True if pinned_true else (False if not malformed else None)
-    essential = name in ESSENTIAL_SKILLS or dir_name in ESSENTIAL_SKILLS
-
-    bundled_names = state.bundled | state.suppressed
-    hub = name in state.hub_names or relative in state.hub_paths
-    bundled = name in bundled_names
-    record = usage.get(name) if isinstance(usage.get(name), dict) else None
-    created_by = record.get("created_by") if record else None
-    agent_marker = bool(record) and (created_by == "agent" or record.get("agent_created") is True)
-    installed_marker = created_by == "installed"
-    if ((bundled and agent_marker) or (hub and agent_marker)
-            or ((bundled or hub) and installed_marker) or (agent_marker and installed_marker)):
+    records = {key: usage[key] for key in bound if key in usage}
+    locked = _protection_flag(records, "locked")
+    pinned = _protection_flag(records, "pinned")
+    essential = bool(bound & ESSENTIAL_SKILLS)
+    bundled = bool(bound & (state.bundled | state.suppressed))
+    hub = bool(bound & (state.hub_names | state.hub_paths))
+    ownership_claims = {key: _ownership_claim(record) if isinstance(record, dict) else "malformed"
+                        for key, record in records.items()}
+    canonical = ownership_claims.get(name)
+    alternates = {claim for key, claim in ownership_claims.items() if key != name and claim is not None}
+    if "malformed" in ownership_claims.values():
+        ownership = "unknown"
+    elif ("conflicting" in ownership_claims.values() or
+          (canonical is not None and alternates - {canonical}) or
+          (bundled and hub) or ((bundled or hub) and canonical in ("agent-managed", "installed"))):
         ownership = "conflicting"
     elif bundled:
         ownership = "bundled"
     elif hub:
         ownership = "hub-installed"
-    elif agent_marker:
-        ownership = "agent-managed"
-    elif installed_marker:
-        ownership = "installed"
-    elif record is None:
-        # A record under the directory name is a different binding; split
-        # provenance between declared and directory names is ambiguous.
-        dir_record = usage.get(dir_name) if dir_name != name else None
-        if isinstance(dir_record, dict) and (dir_record.get("created_by") or dir_record.get("agent_created")):
-            ownership = "unknown"
-            warnings.append({"code": "name_directory_mismatch",
-                             "message": "declared name and directory name differ; provenance records do not agree"})
-        else:
-            ownership = "unknown"
-    elif created_by in ("learn", None):
-        ownership = "user-owned"
     else:
-        ownership = "unknown"
+        ownership = canonical or "unknown"  # never grant ownership from an alias
 
     if dir_name != name:
         warnings.append({"code": "name_directory_mismatch",
@@ -641,9 +718,8 @@ def evaluate_native_state(snapshot: PackageSnapshot, index: StoreIndex, state: N
         "hub_installed": hub,
         "bundled": bundled,
         "bound_keys": sorted(bound),
-        "record_keys_observed": sorted(key for key in usage if key in (name, dir_name, relative)),
-        "aliases_observed": sorted(alias for alias, target in index.aliases.items()
-                                   if PurePosixPath(target).name == dir_name),
+        "record_keys_observed": sorted(set(usage) & spellings),
+        "aliases_observed": sorted(aliases.get(relative, ())),
     }
     eligible = not reasons
     return {

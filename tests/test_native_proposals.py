@@ -161,7 +161,7 @@ class NativeProposalTests(unittest.TestCase):
         self.assertEqual(report_over["status"], "no_changes")
         self.assertEqual(report_over["proposal"]["native_capacity"]["before"]["content_chars"], 100001)
         self.assertEqual(report_over["proposal"]["native_capacity"]["before"]["over_limit_chars"], 1)
-        self.assertEqual(report_over["proposal"]["native_capacity"]["before"]["remaining_chars"], -1)
+        self.assertEqual(report_over["proposal"]["native_capacity"]["before"]["remaining_chars"], 0)  # F04: excess is reported separately
         # Confirm the pinned validator agrees on the exact strings.
         at = self._run_worker("validate", self._input({"text": prefix + body}))
         self.assertEqual(at["length"], 100000)
@@ -170,6 +170,25 @@ class NativeProposalTests(unittest.TestCase):
         self.assertEqual(over["length"], 100001)
         self.assertIsInstance(over["error"], str)
         self.assertIn("100,000", over["error"])
+
+    def test_native_boundary_with_bom_newlines_and_unicode(self):
+        from hashlib import sha256
+
+        main = write_skill(self.root, "mixed", "mixed", "## Overview\n\nCafe\u0301 🛰\n") / "SKILL.md"
+        prefix = "\ufeff" + main.read_bytes().decode("utf-8").replace("---\n", "---\r\n", 1).replace("Overview\n", "Overview\r", 1)
+        for chars in (100_000, 100_001):
+            with self.subTest(chars=chars):
+                content = prefix + "z" * (chars - len(prefix))
+                main.write_bytes(content.encode("utf-8"))
+                before = sha256(main.read_bytes()).hexdigest()
+                native = self._run_worker("validate", self._input({"text": content, "baseline": "skills/mixed/SKILL.md"}))
+                report = run_proposal(self.root, "mixed")
+                self.assertEqual(report["status"], "no_changes", report.get("reason"))
+                capacity = report["proposal"]["native_capacity"]
+                self.assertEqual(capacity["before"]["content_chars"], native["baseline_length"])
+                self.assertEqual(capacity["after"]["content_chars"], native["length"])
+                self.assertEqual(capacity["candidate_within_size_limit"], native["error"] is None)
+                self.assertEqual(sha256(main.read_bytes()).hexdigest(), before)
 
     def _input(self, payload: dict) -> Path:
         path = self.tmp / "worker-input.json"

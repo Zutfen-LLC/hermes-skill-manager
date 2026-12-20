@@ -63,7 +63,7 @@ hermes-skill-manager proposal generate --profile coder --skill demo --json
 hermes-skill-manager proposal generate --profile coder --skill demo --artifact-dir /path/to/review/proposal-1
 ```
 
-Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`. `proposal generate` never modifies native skills: it is a dry run unless `--artifact-dir` (outside the native skill store) is given.
+Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`. `proposal generate` never modifies native skills: it is a dry run unless `--artifact-dir` (outside all observed native skill stores) is given.
 
 Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md), the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md), and [reviewable compaction proposals](docs/proposals.md).
 
@@ -249,16 +249,17 @@ The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `
 ## Design commitments
 
 - Use supported Hermes plugin hooks and periodic scans. Keep native learning enabled without patching Hermes.
-- Keep data local by default. Ordinary skill use and diagnostics require no model calls; sending content to a model for later maintenance features will require explicit opt-in.
+- Keep data local by default. Ordinary skill use and diagnostics require no model calls; no remote proposal provider is enabled without a verified billing bound.
 - Let Hermes continue if monitoring fails. Keep the adapter optional, independently removable, and observer-only.
 - Preserve required checks, permissions, approvals and recovery steps. Never truncate a file to meet a size target.
 - Keep native skill files usable after uninstall. No Engram account, service or dependency.
 
-## Roadmap boundaries (not implemented here)
+## Roadmap boundaries
 
-- **#5** growth tracking, scheduling, authoritative reconciliation and bounded durable notification transport.
-- **#6** opt-in guidance/request middleware experiments.
-- **#7** reviewable compaction proposals without modifying skills — `proposal generate` (dry run by default; private artifacts outside native skill directories; deterministic/fake providers; real model generation is opt-in with a bounded cost limit). No apply or rollback.
+- **#5** read-only inventory history, growth and advisory ranking; no inferred permission to mutate skills.
+- **#6** [opt-in foreground guidance experiment and advisory capacity API](docs/experimental-guidance.md), off by default and independent of proposals and the observer adapter.
+- **#7** [reviewable compaction previews](docs/proposals.md), dry run by default with offline deterministic/fake providers. Network generation is refused because no remote billing bound is qualified. No apply or rollback.
+- **#17** separate automatic-review and curator guidance research.
 - **#8** validation, explicit apply and rollback.
 - **#9** recurring maintenance qualification and release guide.
 - **#10** optional Engram integration, deferred until after the standalone release.

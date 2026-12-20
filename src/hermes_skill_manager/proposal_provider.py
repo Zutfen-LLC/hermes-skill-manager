@@ -6,28 +6,26 @@ stand-in used by tests and synthetic qualification; it requires an explicit
 provider selection and a bounded cost limit, and it can simulate failures,
 malformed responses and unsafe plans.
 
-Real model generation is opt-in only. ``openai-compatible`` refuses to run
-unless the caller supplies all of: explicit provider selection, a model, an
-endpoint, a prompt-transmission acknowledgement, a positive bounded cost limit
-with a per-token price, and an API key through a named environment variable.
-The key is never printed or recorded. The model never rewrites rule text: it
-may only return a placement plan for existing blocks, which the engine then
-validates and assembles mechanically.
+No network transport is enabled: generic API compatibility establishes no
+billable token or price ceiling. The injectable synthetic endpoint exercises
+pre-dispatch accounting without inference or credentials.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 import json
-import math
-import os
-import urllib.error
 import urllib.parse
-import urllib.request
 from typing import Any, Callable, Optional
 
 DEFAULT_MAX_OUTPUT_TOKENS = 2048
 MAX_COST_USD_LIMIT = 1000.0
+SYNTHETIC_ENDPOINT = "https://example.invalid/v1"
+SYNTHETIC_MODEL = "synthetic-byte-v1"
+SYNTHETIC_RATE = Decimal("1")  # USD per 1,000 tokens, prompt and completion
+SYNTHETIC_FRAME_TOKENS = 64
+
 FAKE_MODES = ("ok", "error", "malformed", "incomplete", "bad-reference", "drop-safeguard")
 
 
@@ -96,7 +94,8 @@ class FakeProvider:
     def __init__(self, config: ProviderConfig):
         if config.fake_mode not in FAKE_MODES:
             raise ProviderError("provider_config_invalid", f"unknown fake mode: {config.fake_mode}")
-        if config.max_cost_usd is None or not math.isfinite(config.max_cost_usd) or config.max_cost_usd <= 0:
+        budget = _positive_amount(config.max_cost_usd)
+        if budget is None or budget > MAX_COST_USD_LIMIT:
             raise ProviderError("cost_limit_required", "an explicit positive --max-cost-usd is required before provider use")
         self.config = config
 
@@ -133,7 +132,11 @@ class FakeProvider:
 def _validate_endpoint(endpoint: str) -> str:
     if not isinstance(endpoint, str) or not endpoint:
         raise ProviderError("provider_config_invalid", "--endpoint is required")
-    parsed = urllib.parse.urlsplit(endpoint)
+    try:
+        parsed = urllib.parse.urlsplit(endpoint)
+        _ = parsed.port  # reject malformed authority before any contract lookup
+    except ValueError:
+        raise ProviderError("provider_config_invalid", "invalid endpoint URL") from None
     if parsed.username or parsed.password:
         raise ProviderError("provider_config_invalid", "credentials in the endpoint URL are not accepted")
     if parsed.scheme == "https" and parsed.hostname:
@@ -143,52 +146,41 @@ def _validate_endpoint(endpoint: str) -> str:
     raise ProviderError("provider_config_invalid", "endpoint must be https (or loopback http for local models)")
 
 
+def _positive_amount(value: object) -> Optional[Decimal]:
+    if type(value) not in (float, int, Decimal):
+        return None
+    amount = Decimal(str(value)) if type(value) is float else Decimal(value)
+    return amount if amount.is_finite() and amount > 0 else None
+
+
 class OpenAICompatibleProvider:
     name = "openai-compatible"
 
     def __init__(self, config: ProviderConfig, transport: Optional[Callable[[dict[str, Any]], dict[str, Any]]] = None):
-        if not config.allow_skill_transmission:
+        if config.allow_skill_transmission is not True:
             raise ProviderError("provider_opt_in_required",
-                                "--allow-skill-transmission is required before skill text may be sent to a model")
-        if config.max_cost_usd is None or not math.isfinite(config.max_cost_usd) or not 0 < config.max_cost_usd <= MAX_COST_USD_LIMIT:
+                                "--allow-skill-transmission is required before skill text may be sent to a provider")
+        budget = _positive_amount(config.max_cost_usd)
+        if budget is None or budget > MAX_COST_USD_LIMIT:
             raise ProviderError("cost_limit_required",
                                 f"a positive bounded --max-cost-usd up to {MAX_COST_USD_LIMIT} is required")
-        if config.usd_per_1k_tokens is None or not math.isfinite(config.usd_per_1k_tokens) or config.usd_per_1k_tokens <= 0:
+        rate = _positive_amount(config.usd_per_1k_tokens)
+        if rate is None:
             raise ProviderError("provider_config_invalid", "--usd-per-1k-tokens must be a positive finite number")
         if not isinstance(config.model, str) or not config.model.strip():
             raise ProviderError("provider_config_invalid", "--model is required")
-        if not 1 <= config.max_output_tokens <= 16384:
-            raise ProviderError("provider_config_invalid", "--max-output-tokens must be between 1 and 16384")
-        self.config = config
+        if type(config.max_output_tokens) is not int or not 1 <= config.max_output_tokens <= 16384:
+            raise ProviderError("provider_config_invalid", "--max-output-tokens must be an integer between 1 and 16384")
         self.endpoint = _validate_endpoint(config.endpoint or "")
-        self.transport = transport or self._default_transport
-
-    def _api_key(self) -> str:
-        if not self.config.api_key_env or not self.config.api_key_env.replace("_", "").isalnum():
-            raise ProviderError("provider_config_invalid", "--api-key-env must be an environment variable name")
-        key = os.environ.get(self.config.api_key_env, "")
-        if not key.strip():
-            raise ProviderError("provider_credentials_missing",
-                                f"environment variable {self.config.api_key_env} is empty; no credential was read")
-        return key
-
-    def _default_transport(self, payload: dict[str, Any]) -> dict[str, Any]:
-        request = urllib.request.Request(
-            self.endpoint, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self._api_key()}"},
-            method="POST")
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                body = response.read(4 * 2**20)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise ProviderError("provider_unreachable", f"provider request failed: {type(exc).__name__}") from None
-        try:
-            parsed = json.loads(body.decode("utf-8"))
-        except (ValueError, UnicodeError):
-            raise ProviderError("malformed_provider_response", "provider response was not JSON") from None
-        if not isinstance(parsed, dict):
-            raise ProviderError("malformed_provider_response", "provider response was not an object")
-        return parsed
+        if not callable(transport) or (self.endpoint, config.model) != (SYNTHETIC_ENDPOINT, SYNTHETIC_MODEL):
+            raise ProviderError("provider_bound_unavailable",
+                                "no verified billed-token and pricing bound for this endpoint/model; no transport enabled")
+        if rate != SYNTHETIC_RATE:
+            raise ProviderError("provider_config_invalid", "injected synthetic transport requires its fixed tariff")
+        # Snapshot the admitted values; a subsequently edited config is not the contract.
+        self.transport = transport
+        self.budget = budget
+        self.max_output_tokens = config.max_output_tokens
 
     def _prompt(self, request: dict[str, Any]) -> list[dict[str, str]]:
         system = (
@@ -214,22 +206,19 @@ class OpenAICompatibleProvider:
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
     def generate(self, request: dict[str, Any]) -> ProviderPlan:
-        messages = self._prompt(request)
-        input_chars = sum(len(message["content"]) for message in messages)
-        input_tokens_bound = math.ceil(input_chars / 2)
-        worst_case = ((input_tokens_bound + self.config.max_output_tokens) / 1000.0) * self.config.usd_per_1k_tokens
-        if worst_case > self.config.max_cost_usd:
-            raise ProviderError("cost_limit_exceeded",
-                                f"worst-case request cost {worst_case:.4f} USD exceeds the {self.config.max_cost_usd} USD limit")
-        payload = {"model": self.config.model, "messages": messages,
-                   "max_tokens": self.config.max_output_tokens, "temperature": 0}
+        payload = {"model": SYNTHETIC_MODEL, "messages": self._prompt(request),
+                   "max_tokens": self.max_output_tokens, "temperature": 0}
+        # Synthetic byte-metered contract ONLY: at most one billed input token per
+        # serialized request byte plus fixed server framing. No tools, retries,
+        # extra completions, surcharges, or separately billed reasoning tokens.
+        wire = json.dumps(payload, ensure_ascii=True).encode("utf-8")
+        input_bound = len(wire) + SYNTHETIC_FRAME_TOKENS
+        worst_case = Decimal(input_bound + self.max_output_tokens) * SYNTHETIC_RATE / 1000
+        if worst_case > self.budget:
+            raise ProviderError("cost_limit_exceeded", "complete synthetic request bound exceeds the budget")
         response = self.transport(payload)
-        usage = response.get("usage") if isinstance(response.get("usage"), dict) else {}
-        prompt_tokens = usage.get("prompt_tokens") if isinstance(usage.get("prompt_tokens"), int) else input_tokens_bound
-        completion_tokens = usage.get("completion_tokens") if isinstance(usage.get("completion_tokens"), int) else self.config.max_output_tokens
-        cost = ((max(0, prompt_tokens) + max(0, completion_tokens)) / 1000.0) * self.config.usd_per_1k_tokens
-        if cost > self.config.max_cost_usd:
-            raise ProviderError("cost_limit_exceeded", f"reported cost {cost:.4f} USD exceeds the {self.config.max_cost_usd} USD limit")
+        if not isinstance(response, dict):
+            raise ProviderError("malformed_provider_response", "provider response was not an object")
         try:
             content = response["choices"][0]["message"]["content"]
             parsed = json.loads(content)
@@ -238,10 +227,20 @@ class OpenAICompatibleProvider:
             raise ProviderError("malformed_provider_response", "provider content was not the expected JSON plan") from None
         if not isinstance(plan, dict):
             raise ProviderError("malformed_provider_response", "provider plan is not an object")
-        return ProviderPlan(dispositions=plan, calls=1, estimated_cost_usd=cost,
-                            metadata={"deterministic": False, "model": self.config.model,
-                                      "endpoint_host": urllib.parse.urlsplit(self.endpoint).hostname},
-                            summary="Model-suggested placement plan validated and applied mechanically by the engine.")
+        usage = response.get("usage")
+        fields = ("prompt_tokens", "completion_tokens", "total_tokens")
+        if not isinstance(usage, dict) or usage.keys() != set(fields) or any(
+                type(usage[key]) is not int or usage[key] < 0 for key in fields):
+            raise ProviderError("invalid_provider_usage", "missing or invalid synthetic token counters; no cost estimate")
+        prompt, output, total = (usage[key] for key in fields)
+        if not (0 < prompt <= input_bound and output <= self.max_output_tokens and total == prompt + output):
+            raise ProviderError("invalid_provider_usage", "synthetic token counters contradict the request bounds; no cost estimate")
+        cost = Decimal(total) * SYNTHETIC_RATE / 1000
+        return ProviderPlan(dispositions=plan, calls=1, estimated_cost_usd=float(cost),
+                            metadata={"deterministic": False, "model": SYNTHETIC_MODEL,
+                                      "endpoint_host": "example.invalid", "synthetic_transport": True,
+                                      "pre_dispatch_cost_bound_usd": str(worst_case)},
+                            summary="Synthetic placement plan validated and applied mechanically by the engine.")
 
 
 def build_provider(config: ProviderConfig):

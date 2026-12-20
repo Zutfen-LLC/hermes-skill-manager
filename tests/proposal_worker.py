@@ -31,6 +31,10 @@ if mode == "capacity":
     summary["essential"] = sorted(ESSENTIAL_SKILLS)
 elif mode == "validate":
     payload = json.loads(Path(os.environ["HSM_PROPOSAL_INPUT"]).read_text(encoding="utf-8"))
+    if payload.get("baseline"):
+        target = (root / payload["baseline"]).resolve()
+        assert target.is_relative_to(root.resolve())
+        summary["baseline_length"] = len(target.read_text(encoding="utf-8-sig"))
     summary["length"] = len(payload["text"])
     summary["error"] = smt._validate_content_size(payload["text"])
 elif mode == "lint":

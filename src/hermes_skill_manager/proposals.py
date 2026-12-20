@@ -23,6 +23,7 @@ import tempfile
 from typing import Any, Optional
 
 from . import PACKAGE_NAME, __version__
+from .inventory_scan import DIR
 from .proposal_provider import ProviderConfig, ProviderError, build_provider
 from .proposal_source import (
     PINNED_HERMES_REVISION,
@@ -30,7 +31,6 @@ from .proposal_source import (
     ProposalRejected,
     evaluate_native_state,
     open_session,
-    read_native_state,
     select_package,
     snapshot_package,
 )
@@ -56,7 +56,9 @@ def _sha256(data: bytes) -> str:
 
 
 def _source_document(snapshot: PackageSnapshot) -> dict[str, Any]:
-    main_text = snapshot.main.data.decode("utf-8-sig")
+    from .guidance_plugin import assess_capacity
+
+    baseline = assess_capacity(snapshot.main.data, mode="patch_baseline")
     bom, _frontmatter, body, _ = parse_document(snapshot.main.data)
     return {
         "relative_path": snapshot.relative,
@@ -67,7 +69,7 @@ def _source_document(snapshot: PackageSnapshot) -> dict[str, Any]:
         "main_sha256": snapshot.main.sha256,
         "main_bytes": snapshot.main.size,
         "body_chars": len(body),
-        "native_content_chars": len(main_text),
+        "native_content_chars": baseline.consumed,
         "files": [{"path": rel, "bytes": entry.size, "sha256": entry.sha256}
                   for rel, entry in sorted(snapshot.files.items())],
     }
@@ -90,51 +92,71 @@ def _provider_document(config: ProviderConfig, plan_calls: int, cost: float, met
     if config.name == "openai-compatible":
         doc["skill_transmission_opt_in"] = bool(config.allow_skill_transmission)
         doc["api_key_recorded"] = False
+        doc["synthetic_transport"] = metadata["synthetic_transport"]
+        doc["pre_dispatch_cost_bound_usd"] = metadata["pre_dispatch_cost_bound_usd"]
     return doc
 
 
+# Bytes of tools/skill_linter.py from PINNED_HERMES_REVISION, independently
+# checked at reuse; neither HEAD alone nor an installation stamp binds bytes.
+PINNED_LINTER_SHA256 = "3ad5d1303ddf3f012f423e80485d6481aa47c1d58c89201a1c9ef7d24818d741"
+PINNED_SKILL_UTILS_SHA256 = "3d6c51f791fd97c4ccc327609af3cacff5c0917e31d8508d52cec0eb21d6cdd7"
+
+
 def load_native_lint(root: Path):
-    """Load the pinned Hermes advisory linter when explicitly requested."""
-    path = Path(os.path.abspath(root))
-    linter = path / "tools" / "skill_linter.py"
-    if not linter.is_file():
-        raise ProposalRejected("native_lint_unavailable", f"no tools/skill_linter.py under {path}")
-    revision = None
+    """Run verified linter bytes from a caller-trusted pinned Git checkout."""
+    import types
+
     try:
-        completed = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"],
-                                   capture_output=True, text=True, timeout=15)
-        if completed.returncode == 0:
-            revision = completed.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        revision = None
-    if revision is None:
-        stamp = path / "install-stamp.json"
-        try:
-            revision = json.loads(stamp.read_text(encoding="utf-8")).get("commit")
-        except (OSError, ValueError, AttributeError):
-            revision = None
-    if revision != PINNED_HERMES_REVISION:
-        raise ProposalRejected("native_lint_unavailable",
-                               f"native lint source must be pinned Hermes {PINNED_HERMES_REVISION}; found {revision!r}")
-    # The pinned linter imports sibling modules lazily, so the explicitly
-    # requested checkout stays on sys.path for the lifetime of this process.
+        path = Path(root).resolve()
+        linter = path / "tools" / "skill_linter.py"
+        completed = subprocess.run(["git", "-C", str(path), "rev-parse", "--show-toplevel", "HEAD"],
+                                   capture_output=True, text=True, timeout=15, check=True)
+        repo, revision = completed.stdout.splitlines()
+        if Path(repo).resolve() != path or revision != PINNED_HERMES_REVISION or linter.resolve() != linter:
+            raise ValueError("not the pinned checkout")
+        dependency = path / "agent" / "skill_utils.py"
+        if dependency.resolve() != dependency or _sha256(dependency.read_bytes()) != PINNED_SKILL_UTILS_SHA256:
+            raise ValueError("native frontmatter dependency differs from the pin")
+        data = linter.read_bytes()
+        if _sha256(data) != PINNED_LINTER_SHA256:
+            raise ValueError("linter bytes differ from the pin")
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        raise ProposalRejected("native_lint_unavailable", "native lint requires the pinned Git checkout and exact linter bytes") from None
+
+    # Native dependencies/configuration remain a trust assumption: this is
+    # explicitly requested Python execution, not a sandbox or whole-tree attestation.
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
+    name = "_hsm_pinned_native_linter"
+    old_module = sys.modules.get(name)
+    module = types.ModuleType(name)
+    module.__file__ = str(linter)
+    sys.modules[name] = module
+    dont_write = sys.dont_write_bytecode
     try:
-        import importlib
-        module = importlib.import_module("tools.skill_linter")
-        module_file = Path(getattr(module, "__file__", "")).resolve()
-        if not module_file.is_relative_to(path.resolve()):
-            raise ProposalRejected("native_lint_unavailable", "loaded skill_linter is outside the pinned checkout")
-        return module, revision
-    except ProposalRejected:
-        raise
-    except Exception as exc:  # import failure of an optional integration
-        raise ProposalRejected("native_lint_unavailable", f"could not import pinned skill_linter: {type(exc).__name__}") from None
+        sys.dont_write_bytecode = True
+        exec(compile(data, str(linter), "exec"), module.__dict__)
+        if Path(module._skill_utils.__file__).resolve() != path / "agent" / "skill_utils.py":
+            raise ValueError("native lint dependency is outside the selected checkout")
+    except Exception as exc:
+        raise ProposalRejected("native_lint_unavailable", f"could not run pinned skill_linter: {type(exc).__name__}") from None
+    finally:
+        sys.dont_write_bytecode = dont_write
+        if old_module is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = old_module
+    return module, revision
 
 
 def _lint_findings(module, content: str) -> list[dict[str, str]]:
-    findings = module.lint_content(content, skill_dir=None)
+    dont_write = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        findings = module.lint_content(content, skill_dir=None)
+    finally:
+        sys.dont_write_bytecode = dont_write
     return [{"severity": item.severity, "rule": item.rule, "message": item.message} for item in findings]
 
 
@@ -152,6 +174,9 @@ def _native_lint_document(native_hermes: Optional[Path], source: PackageSnapshot
         "status": "available",
         "source": "pinned Hermes tools/skill_linter.py",
         "revision": revision,
+        "linter_sha256": PINNED_LINTER_SHA256,
+        "skill_utils_sha256": PINNED_SKILL_UTILS_SHA256,
+        "trust": "caller-trusted checkout, imported dependencies, native config and Python environment; not sandboxed",
         "scope": "content checks with skill_dir=None; on-disk dangling-link and forbidden-file checks are not included",
         "before": before,
         "after": after,
@@ -195,6 +220,7 @@ def _summary_text(report: dict[str, Any]) -> str:
         lines.append(f"  native_capacity: limit={capacity['limit']} before_chars={capacity['before']['content_chars']} "
                      f"after_chars={capacity['after']['content_chars']} "
                      f"remaining {capacity['before']['remaining_chars']} -> {capacity['after']['remaining_chars']} "
+                     f"excess {capacity['before']['over_limit_chars']} -> {capacity['after']['over_limit_chars']} "
                      f"headroom_recovered={capacity['headroom_recovered_chars']}")
         load = proposal["load_change"]
         lines.append(f"  common_path: main_bytes {load['common_path']['before']['main_bytes']} -> "
@@ -233,7 +259,7 @@ def _strip_excerpts(report: dict[str, Any]) -> dict[str, Any]:
     return stripped
 
 
-def _validate_destination(path: Path, root: Path) -> Path:
+def _validate_destination(path: Path, root: Path, configured: Optional[tuple[Path, ...]]) -> Path:
     target = Path(os.path.abspath(str(path)))
     parent = target.parent
     if not parent.is_dir():
@@ -243,17 +269,15 @@ def _validate_destination(path: Path, root: Path) -> Path:
     try:
         resolved_parent = parent.resolve(strict=True)
         resolved_target = resolved_parent / target.name
-    except OSError:
+    except (OSError, RuntimeError):
         raise ProposalRejected("artifact_destination_unsafe", "artifact destination cannot be resolved") from None
-    skills = (root / "skills").resolve()
-    try:
-        resolved_target.relative_to(skills)
-    except ValueError:
-        pass
-    else:
-        raise ProposalRejected("artifact_inside_native_skills", "artifacts must be written outside native skill directories")
-    if resolved_target == root.resolve() or resolved_target == skills:
-        raise ProposalRejected("artifact_destination_unsafe", "artifact destination overlaps the profile or skills store")
+    if configured is None:
+        raise ProposalRejected("artifact_destination_unsafe", "configured native skill stores are unknown")
+    for store in ((root / "skills").resolve(), *configured):
+        if resolved_target.is_relative_to(store) or store.is_relative_to(resolved_target):
+            raise ProposalRejected("artifact_inside_native_skills", "artifact destination overlaps a native skill store")
+    if resolved_target == root.resolve():
+        raise ProposalRejected("artifact_destination_unsafe", "artifact destination overlaps the profile")
     if resolved_target.exists():
         if not resolved_target.is_dir():
             raise ProposalRejected("artifact_destination_unsafe", "artifact destination exists and is not a directory")
@@ -323,7 +347,6 @@ def _write_artifacts(target: Path, files: dict[str, bytes], revalidate) -> None:
             if "/" in rel:
                 _mkdir_under(staging, str(PurePosixPath(rel).parent))
             _write_private(destination, files[rel])
-        revalidate()
         readback = json.loads((staging / "proposal.json").read_text(encoding="utf-8"))
         if readback.get("proposal", {}).get("candidate_digest") != json.loads(files["proposal.json"]).get("proposal", {}).get("candidate_digest"):
             raise ProposalRejected("artifact_verification_failed", "proposal.json readback did not match")
@@ -332,6 +355,7 @@ def _write_artifacts(target: Path, files: dict[str, bytes], revalidate) -> None:
             rel_in_package = rel.removeprefix("candidate/")
             if _sha256((staging / rel).read_bytes()) != digests.get(rel_in_package):
                 raise ProposalRejected("artifact_verification_failed", f"candidate readback mismatch: {rel}")
+        revalidate()
         os.rename(staging, target)
         staging = None  # type: ignore[assignment]
         try:
@@ -378,8 +402,40 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
             report.update(status="rejected", reason=eligibility["reason"], detail=eligibility["detail"])
             return report
 
-        bom, _frontmatter, body, _had_bom = parse_document(snapshot.main.data)
-        report["warnings"].extend(check_source_references(body, {rel: item.data for rel, item in snapshot.files.items() if rel != "SKILL.md"}))
+        target = (_validate_destination(Path(artifact_dir), root, state.configured_stores)
+                  if artifact_dir is not None else None)
+        _, frontmatter, body, _ = parse_document(snapshot.main.data)
+        report["warnings"].extend(check_source_references(frontmatter + body, {
+            rel: item.data for rel, item in snapshot.supporting.items()}))
+        if any(w["code"] == "existing_broken_reference" for w in report["warnings"]):
+            raise ProposalRejected("unresolved_reference", "source contains unresolved package references; no verified candidate")
+
+        def revalidate() -> None:
+            # Reopen the current store path (not just the original FD) and
+            # rebuild every claim: a new peer or alias can revoke eligibility.
+            current_store, current_index, current_state = open_session(root)
+            try:
+                try:
+                    current_entry = select_package(current_index, selector, store=root / "skills")
+                except ProposalRejected as exc:
+                    raise ProposalRejected("protection_changed", f"native identity changed: {exc.reason}") from None
+                current = snapshot_package(current_store, root / "skills", root, current_entry)
+                if current.relative != snapshot.relative or current.package_digest != snapshot.package_digest:
+                    raise ProposalRejected("source_changed", "native source changed during generation; no artifacts published")
+                eligibility_now = evaluate_native_state(current, current_index, current_state)
+                if not eligibility_now["eligible"]:
+                    raise ProposalRejected("protection_changed",
+                                           f"native protection/ownership changed during generation: {eligibility_now['detail']}")
+                if target is not None and _validate_destination(Path(artifact_dir), root, current_state.configured_stores) != target:
+                    raise ProposalRejected("artifact_destination_unsafe", "artifact destination changed during generation")
+                report["native_source_preserved"] = {
+                    "byte_for_byte": True, "checked_paths": len(snapshot.files),
+                    "before": {rel: item.sha256 for rel, item in sorted(snapshot.files.items())},
+                    "after": {rel: item.sha256 for rel, item in sorted(current.files.items())},
+                }
+            finally:
+                os.close(current_store)
+
         blocks = parse_blocks(body, len(snapshot.main.data.decode("utf-8-sig").splitlines(keepends=True)) - len(body.splitlines(keepends=True)) + 1)
         sections = build_sections(blocks)
         if not blocks:
@@ -407,6 +463,9 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
             provider_meta = _provider_document(config, 0, 0.0, {"deterministic": True})
             notes: list[str] = []
         else:
+            revalidate()
+            # This is an eligibility observation, not the post-call hash receipt.
+            report.pop("native_source_preserved", None)
             provider_plan = provider.generate(request)
             plan = validate_plan(blocks, provider_plan.dispositions,
                                  {rel: item.data for rel, item in snapshot.supporting.items()})
@@ -442,15 +501,16 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
             "generator": GENERATOR,
             "provider": provider_meta,
             "pinned_hermes_revision": PINNED_HERMES_REVISION,
-            "capacity_formula": "len(full SKILL.md text) in Unicode code points after utf-8-sig decoding",
+            "capacity_formula": "HSM-006 assess_capacity modes patch_baseline and exact candidate; not write authorization",
             "ordering": "deterministic",
         }
         if notes:
             report["proposal"]["provider_notes"] = notes
         report["artifacts"] = {"written": False, "directory": None, "files": []}
 
-        if result.status == "proposed" and artifact_dir is not None:
-            target = _validate_destination(Path(artifact_dir), root)
+        if result.status == "proposed" and target is not None:
+            revalidate()  # before any staging write
+            report.pop("native_source_preserved", None)
             report["artifacts"] = {
                 "written": True, "directory": str(target),
                 "files": sorted(["proposal.json", "proposal.diff", "summary.txt",
@@ -460,32 +520,9 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
             }
             payload_files = _artifact_payload(report, snapshot, result, result.candidate_files)
 
-            def revalidate() -> None:
-                current = snapshot_package(store_fd, root / "skills", root, entry)
-                if current.package_digest != snapshot.package_digest or current.main.sha256 != snapshot.main.sha256:
-                    raise ProposalRejected("source_changed", "native source changed during generation; no artifacts published")
-                state_now = read_native_state(root)
-                eligibility_now = evaluate_native_state(current, index, state_now)
-                if not eligibility_now["eligible"]:
-                    raise ProposalRejected("protection_changed",
-                                           f"native protection/ownership changed during generation: {eligibility_now['detail']}")
-
             _write_artifacts(target, payload_files, revalidate)
-
-        # Final native source preservation check (all paths, byte-for-byte).
-        after_snapshot = snapshot_package(store_fd, root / "skills", root, entry)
-        preserved = (after_snapshot.package_digest == snapshot.package_digest
-                     and {rel: entry_.sha256 for rel, entry_ in after_snapshot.files.items()}
-                     == {rel: entry_.sha256 for rel, entry_ in snapshot.files.items()})
-        report["native_source_preserved"] = {
-            "byte_for_byte": preserved,
-            "checked_paths": len(snapshot.files),
-            "before": {rel: entry_.sha256 for rel, entry_ in sorted(snapshot.files.items())},
-            "after": {rel: entry_.sha256 for rel, entry_ in sorted(after_snapshot.files.items())},
-        }
-        if not preserved:
-            report.update(status="rejected", reason="source_changed",
-                          detail="native source changed during proposal generation")
+        else:
+            revalidate()
         return report
     except ProposalRejected as exc:
         report.update(status="rejected", reason=exc.reason, detail=exc.detail)
@@ -502,7 +539,11 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
     finally:
         if store_fd is not None and snapshot is not None and entry is not None and "native_source_preserved" not in report:
             try:
-                after_snapshot = snapshot_package(store_fd, root / "skills", root, entry)
+                observed_fd = os.open(root / "skills", DIR)
+                try:
+                    after_snapshot = snapshot_package(observed_fd, root / "skills", root, entry)
+                finally:
+                    os.close(observed_fd)
                 preserved = (after_snapshot.package_digest == snapshot.package_digest
                              and {rel: item.sha256 for rel, item in after_snapshot.files.items()}
                              == {rel: item.sha256 for rel, item in snapshot.files.items()})

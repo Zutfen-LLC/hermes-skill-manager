@@ -121,18 +121,18 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--json", action="store_true", dest="json_output")
     generate.add_argument("--provider", default="deterministic",
                           choices=("deterministic", "fake", "openai-compatible"),
-                          help="placement provider (deterministic is offline and default)")
+                          help="placement provider (deterministic default; fake offline; openai-compatible refuses network dispatch)")
     generate.add_argument("--max-cost-usd", type=float, metavar="USD",
                           help="positive bounded cost limit; required for any non-deterministic provider")
     generate.add_argument("--model", metavar="NAME", help="model name for an opt-in provider")
-    generate.add_argument("--endpoint", metavar="URL", help="https OpenAI-compatible endpoint for an opt-in provider")
+    generate.add_argument("--endpoint", metavar="URL", help="reserved endpoint option; no network provider is qualified")
     generate.add_argument("--usd-per-1k-tokens", type=float, metavar="USD",
-                          help="price per 1000 tokens used to bound cost before any request")
+                          help="reserved price option; caller pricing alone cannot qualify a network provider")
     generate.add_argument("--max-output-tokens", type=int, default=2048)
     generate.add_argument("--api-key-env", default="HSM_MODEL_API_KEY",
-                          help="environment variable holding the provider key (value is never recorded)")
+                          help="reserved key environment option; not read by this release")
     generate.add_argument("--allow-skill-transmission", action="store_true",
-                          help="explicitly acknowledge sending selected skill text to the configured model")
+                          help="explicit skill-transmission acknowledgement; does not enable network requests")
     generate.add_argument("--fake-mode", default="ok",
                           help="deterministic provider failure simulation (only with --provider fake)")
     generate.add_argument("--native-hermes", metavar="PATH",

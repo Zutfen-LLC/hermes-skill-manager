@@ -209,6 +209,16 @@ class F03Occurrences(ProposalTestBase):
         report = proposals.run_proposal(self.root, 'demo')
         self.assertEqual(report['proposal']['plan']['actions']['deduplicate'], 1)
 
+    def test_fence_length_and_setext_trigger_are_protected_contexts(self):
+        body = (f'When to Use\n===========\n\n{PROSE}\n\n{PROSE}\n\n'
+                f'## Examples\n\n````text\n```\n\n{PROSE}\n\n{PROSE}\n````\n')
+        self.write('demo', body=body)
+        report = proposals.run_proposal(self.root, 'demo')
+        self.assertEqual(report['status'], 'no_changes')
+        mapping = report['proposal']['mapping']
+        self.assertEqual([item['kind'] for item in mapping], ['heading', 'paragraph', 'paragraph', 'heading', 'code'])
+        self.assertTrue(report['proposal']['verification']['protected_occurrences_preserved'])
+
     def test_fake_cannot_remove_protected_occurrence(self):
         self.write('demo', body=f'## Procedure\n\n{APPROVAL}\n\n{APPROVAL}\n')
         before = snapshot(self.root)
@@ -270,6 +280,38 @@ class AdditionalReview(ProposalTestBase):
                 self.assertFalse(out.exists())
         transmit.assert_not_called()
         self.assertEqual(snapshot(self.root), before)
+
+    def test_artifacts_refuse_resolved_alias_and_recheck_store_after_provider(self):
+        self.write('demo')
+        external = self.tmp / 'external'
+        external.mkdir()
+        alias = self.tmp / 'alias'
+        alias.symlink_to(external, target_is_directory=True)
+        conf = self.root / 'config.yaml'
+        conf.write_text(f'skills:\n  external_dirs:\n  - {external}\n')
+        rejected = proposals.run_proposal(self.root, 'demo', artifact_dir=alias / 'out')
+        self.assertEqual(rejected.get('reason'), 'artifact_inside_native_skills')
+        self.assertFalse((external / 'out').exists())
+        out = self.tmp / 'out'
+        calls = []
+
+        def change_store():
+            conf.write_text(f'skills:\n  create_dir: {out}\n')
+            calls.append(snapshot(self.root))
+
+        report = proposals.run_proposal(self.root, 'demo', artifact_dir=out,
+                                       provider_config=ProviderConfig(name='fake', max_cost_usd=1, on_call=change_store))
+        self.assertEqual(report.get('reason'), 'artifact_inside_native_skills')
+        self.assertFalse(out.exists())
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(snapshot(self.root), calls[0])
+
+    def test_unresolved_reference_in_existing_support_blocks_validation(self):
+        self.write('demo', extra_files={'references/notes.md': b'[record](record.md)\n'})
+        out = self.tmp / 'out'
+        report = proposals.run_proposal(self.root, 'demo', artifact_dir=out)
+        self.assertEqual(report.get('reason'), 'unresolved_reference')
+        self.assertFalse(out.exists())
 
     def test_unresolved_existing_reference_never_published(self):
         self.write('demo', body=f'## Incident log\n\n{INCIDENT} The record is in references/missing.md.\n')

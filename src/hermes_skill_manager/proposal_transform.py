@@ -16,14 +16,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import posixpath
 import re
 import unicodedata
 from typing import Any, Optional
+from urllib.parse import unquote, urlsplit
 
-from .proposal_source import NATIVE_CONTENT_LIMIT, NATIVE_SUPPORT_FILE_BYTES, PackageSnapshot, ProposalRejected
+from .guidance_plugin import LIMIT as NATIVE_CONTENT_LIMIT, assess_capacity
+from .proposal_source import NATIVE_SUPPORT_FILE_BYTES, PackageSnapshot, ProposalRejected
 
-HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*\r?\n?\Z")
-FENCE_RE = re.compile(r"^[ \t]*(```|~~~)")
+HEADING_RE = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*(?:\r\n|\r|\n)?\Z")
+SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*(?:\r\n|\r|\n)?\Z")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 DATE_PREFIX_RE = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:20\d\d-\d\d-\d\d\b|(?:session|incident)\s*(?:id|#|:))", re.I)
 INCIDENT_HEADING_RE = re.compile(
     r"incident|postmortem|post-mortem|outage|session (?:report|log|notes?|summary|history)|"
@@ -36,9 +40,27 @@ TRIGGER_HEADING_RE = re.compile(r"^when to use\b|^triggers?\b", re.I)
 MANDATORY_RE = re.compile(
     r"\b(?:must|never|required?|requires?|mandatory|do not|don't|forbidden|prohibit(?:ed|s)?|"
     r"approval|approve[sd]?|security|credential|credentials|secret|secrets|recovery|rollback|"
-    r"restore|backup|only (?:if|after|when)|unless|except|before (?:any|applying|proceeding))\b", re.I)
+    r"restore|backup|verify|verification|checks?|checking|only (?:if|after|when)|unless|except|before (?:any|applying|proceeding))\b", re.I)
 COMMAND_RE = re.compile(r"`[^`\n]*[ \t][^`\n]*`|!\s*`")
-REFERENCE_RE = re.compile(r"(?<![\w/])(references|templates|assets)/[\w./-]+")
+ACTION_RE = re.compile(
+    r"^(?:if|when|whenever|unless|before|after|otherwise|always|ensure|verify|check|confirm|"
+    r"run|use|keep|save|record|restore|stop|start|wait|capture|attach|obtain|ask|submit|"
+    r"validate|test|perform|require|retry|return|ignore|execute|read|write|install|remove|"
+    r"restart|copy|delete|reject|allow|block|hold|fail|preserve|retain|mark|flag)\b", re.I)
+STRUCTURE_RE = re.compile(r"^(?:[ \t]|[-*+]\s|\d+[.)]\s|[>#<|]|(?:[-=*_]){3}|\[)", re.M)
+PROTECTED_HEADING_RE = re.compile(r"(?:^(?:if|when|whenever|unless)\b|\b(?:approval|security|recovery|rollback|exceptions?|checks?|safeguards?|conditions?)\b)", re.I)
+# Intentionally small positive grammar for descriptive prose. Arbitrary prose
+# with no known bad words is not automatically equivalent or safe.
+DESCRIPTION_RE = re.compile(r"^(?:The|This|These|That|Those) [A-Za-z0-9 -]+? "
+                            r"(?:is|are|was|were|contains?|describes?|records?|documents?|shows?|includes?) ")
+PAST_INCIDENT_RE = re.compile(r"^20\d\d-\d\d-\d\d: (?:Session )?[Ii]ncident #\d+: (?:the|a|an) "
+                              r"[a-z0-9 -]+? (?:restarted|stalled|returned|failed|recovered|recorded|blocked|"
+                              r"occurred|drained|documented|verified|was|were) ")
+REFERENCE_RE = re.compile(r"(?<![\w/\\])(?:\.\.?/)*(?:references|templates|assets|scripts)/[\w./%+~\\-]+", re.I)
+MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
+                              r"(?:[ \t]+[\"'][^\n]*?[\"'])?\s*\)")
+MARKDOWN_DEFINITION_RE = re.compile(r"^ {0,3}\[([^]\n]+)\]:[ \t]*(?:<([^<>\n]+)>|([^\s]+))", re.M)
+MARKDOWN_LABEL_RE = re.compile(r"\[([^]\n]+)\]\[([^]\n]*)\]")
 REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
 
 DEDUP_MIN_CHARS = 40
@@ -59,6 +81,7 @@ class Block:
     section: int = 0
     relocation_allowed: bool = False
     suggested_reference: Optional[str] = None
+    protected: bool = False
 
     @property
     def end_line(self) -> int:
@@ -124,6 +147,10 @@ def _flags_for(text: str) -> list[str]:
         flags.append("mandatory")
     if COMMAND_RE.search(text):
         flags.append("command")
+    if ACTION_RE.match(text) or re.search(r"\b(?:shall|always|should|prerequisite|permission|safety|safeguards?)\b", text, re.I):
+        flags.append("instruction_or_uncertain")
+    if STRUCTURE_RE.search(text) or "](" in text or "][" in text:
+        flags.append("structured")
     return flags
 
 
@@ -147,11 +174,12 @@ def parse_blocks(body: str, body_start_line: int) -> list[Block]:
         if not stripped:
             index += 1
             continue
-        if FENCE_RE.match(line):
+        if fence := FENCE_RE.match(line):
             start = index
-            marker = FENCE_RE.match(line).group(1)
+            marker = fence[1]
+            closing = re.compile(r"^ {0,3}" + re.escape(marker[0]) + "{" + str(len(marker)) + r",}[ \t]*$")
             index += 1
-            while index < len(lines) and not lines[index].lstrip().startswith(marker):
+            while index < len(lines) and not closing.fullmatch(lines[index].rstrip("\r\n")):
                 index += 1
             if index < len(lines):
                 index += 1
@@ -160,6 +188,10 @@ def parse_blocks(body: str, body_start_line: int) -> list[Block]:
         if HEADING_RE.match(line):
             add("heading", [line], index)
             index += 1
+            continue
+        if (index + 1 < len(lines) and not STRUCTURE_RE.match(line) and SETEXT_RE.match(lines[index + 1])):
+            add("heading", lines[index:index + 2], index)
+            index += 2
             continue
         start = index
         index += 1
@@ -176,9 +208,19 @@ def build_sections(blocks: list[Block]) -> list[Section]:
     sections: list[Section] = []
     current = Section(index=0, heading=None, kind="preamble")
     sections.append(current)
+    ancestors: list[tuple[int, bool]] = []
+    protected_section = True  # no stable scope before the first heading
     for block in blocks:
         if block.kind == "heading":
             heading = _heading_text(block.lines[0])
+            atx = HEADING_RE.match(block.lines[0])
+            level = len(atx[1]) if atx else (1 if block.lines[-1].lstrip().startswith("=") else 2)
+            while ancestors and ancestors[-1][0] >= level:
+                ancestors.pop()
+            protective_heading = bool(TRIGGER_HEADING_RE.search(heading) or PROTECTED_HEADING_RE.search(heading))
+            ancestors.append((level, protective_heading))
+            protected_section = any(protective for _, protective in ancestors)
+            block.protected = True
             kind = ("trigger" if TRIGGER_HEADING_RE.search(heading) else
                     "incident" if INCIDENT_HEADING_RE.search(heading) else
                     "conditional" if CONDITIONAL_HEADING_RE.search(heading) else "normal")
@@ -188,15 +230,14 @@ def build_sections(blocks: list[Block]) -> list[Section]:
             current.blocks.append(block)
             continue
         block.section = current.index
+        block.protected = protected_section or block.kind != "paragraph" or bool(block.flags)
         current.blocks.append(block)
     for section in sections:
         heading_text = section.heading or ""
         for block in section.blocks:
             if block.kind != "paragraph":
                 continue
-            if section.kind in ("trigger", "preamble"):
-                continue
-            if "mandatory" in block.flags or "command" in block.flags:
+            if block.protected:
                 continue
             if len(block.text.strip()) < RELOCATE_MIN_CHARS:
                 continue
@@ -221,30 +262,50 @@ def _tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9_]+", text.lower()))
 
 
+def _safe_duplicate_targets(blocks: list[Block]) -> dict[str, str]:
+    """Collapse only adjacent, byte-exact plain descriptions in one block scope."""
+    targets: dict[str, str] = {}
+    previous: Optional[Block] = None
+    for block in blocks:
+        if (previous is not None and previous.section == block.section and previous.text == block.text
+                and block.kind == previous.kind == "paragraph" and not (block.protected or previous.protected)
+                and len(block.text) >= DEDUP_MIN_CHARS and len(block.lines) == 1
+                and re.fullmatch(r"[A-Za-z0-9 ,:.'#-]+[.!?](?:\r\n|\r|\n)", block.text)
+                and block.text.count(".") == 1 and block.text.rstrip("\r\n").endswith(".")
+                and (DESCRIPTION_RE.match(block.text) or PAST_INCIDENT_RE.match(block.text))):
+            targets[block.id] = targets.get(previous.id, previous.id)
+        previous = block
+    groups: dict[str, list[Block]] = {}
+    for block in blocks:
+        if block.kind == "paragraph":
+            groups.setdefault(_normalized(block.text), []).append(block)
+    for group in groups.values():
+        if any(targets.get(block.id) != group[0].id for block in group[1:]):
+            for block in group:
+                targets.pop(block.id, None)
+    return targets
+
+
 def deterministic_plan(blocks: list[Block], warnings: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
     plan: dict[str, dict[str, str]] = {}
-    seen: dict[str, str] = {}
-    normalized_seen: dict[str, str] = {}
+    safe = _safe_duplicate_targets(blocks)
+    normalized_seen: dict[str, Block] = {}
+    uncertain: set[str] = set()
     for block in blocks:
         if block.kind != "paragraph":
-            plan[block.id] = {"action": "keep"}
             continue
-        key = block.text.strip()
         norm = _normalized(block.text)
-        if len(norm) >= DEDUP_MIN_CHARS:
-            if key in seen:
-                plan[block.id] = {"action": "deduplicate", "retained": seen[key]}
-                continue
-            if norm in normalized_seen and normalized_seen[norm] != seen.get(key):
-                if not any(w.get("code") == "normalized_duplicate" and block.id in w.get("block_ids", [])
-                           for w in warnings):
-                    warnings.append({"code": "normalized_duplicate",
-                                     "message": "paragraph repeats after Unicode/case/whitespace normalization; kept because bytes differ",
-                                     "block_ids": [normalized_seen[norm], block.id]})
-            if key:
-                seen[key] = block.id
-            normalized_seen.setdefault(norm, block.id)
-        if block.relocation_allowed and block.suggested_reference:
+        first = normalized_seen.setdefault(norm, block)
+        if first is not block and block.id not in safe:
+            uncertain.update((first.id, block.id))
+            warnings.append({"code": "normalized_duplicate" if first.text != block.text else "scoped_duplicate_review",
+                             "message": "repeated prose has different bytes, uncertain scope, or protected content; review manually",
+                             "block_ids": [first.id, block.id]})
+    for block in blocks:
+        retained = safe.get(block.id)
+        if retained and block.id not in uncertain and retained not in uncertain:
+            plan[block.id] = {"action": "deduplicate", "retained": retained}
+        elif block.relocation_allowed and block.suggested_reference and block.id not in uncertain and retained not in uncertain:
             plan[block.id] = {"action": "relocate", "reference": block.suggested_reference}
         else:
             plan[block.id] = {"action": "keep"}
@@ -284,8 +345,7 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
     if unknown or missing:
         raise ProposalRejected("incomplete_provider_plan",
                                f"plan ids missing={sorted(missing)[:5]} unknown={sorted(unknown)[:5]}")
-    by_id = {block.id: block for block in blocks}
-    first_occurrence: dict[str, str] = {}
+    safe = _safe_duplicate_targets(blocks)
     validated: dict[str, dict[str, str]] = {}
     for block in blocks:
         entry = plan[block.id]
@@ -295,19 +355,17 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
         if action not in ("keep", "relocate", "deduplicate"):
             raise ProposalRejected("malformed_provider_plan", f"unsupported action for {block.id}")
         if action == "deduplicate":
-            if block.kind != "paragraph":
-                raise ProposalRejected("plan_violates_preservation", f"only paragraphs may be deduplicated ({block.id})")
-            retained = first_occurrence.get(block.text.strip())
-            if retained is None or len(block.text.strip()) < DEDUP_MIN_CHARS:
+            retained = safe.get(block.id)
+            if retained is None or validated.get(retained, {}).get("action") == "deduplicate":
                 raise ProposalRejected("plan_violates_preservation",
-                                       f"deduplication target {block.id} is not an exact duplicate of a retained paragraph")
+                                       f"deduplication target {block.id} is not a safely equivalent retained occurrence")
             validated[block.id] = {"action": "deduplicate", "retained": retained}
             continue
         if action == "keep":
             validated[block.id] = {"action": "keep"}
         else:
             reference = entry.get("reference")
-            if block.kind != "paragraph" or not block.relocation_allowed or "mandatory" in block.flags or "command" in block.flags:
+            if block.protected or not block.relocation_allowed:
                 raise ProposalRejected("plan_violates_preservation",
                                        f"relocation of protected block {block.id} is not allowed")
             if not isinstance(reference, str) or not REFERENCE_PATH_RE.fullmatch(reference):
@@ -319,38 +377,67 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
                 except UnicodeError:
                     raise ProposalRejected("reference_target_unsupported", f"{reference} is not UTF-8 text") from None
             validated[block.id] = {"action": "relocate", "reference": reference}
-        if block.kind == "paragraph":
-            first_occurrence.setdefault(block.text.strip(), block.id)
     return validated
 
 
-def _ref_mentions(text: str) -> list[str]:
-    seen: list[str] = []
+def _references(text: str, document: str) -> set[str]:
+    """Package-root support mentions and file-relative Markdown destinations."""
+    refs: set[str] = set()
+    links = list(MARKDOWN_LINK_RE.finditer(text))
+    if text.count("](") != len(links):
+        raise ProposalRejected("unsupported_reference_syntax", f"unrecognized inline link in {document}")
+    definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
+    definition_labels = [_normalized(match[1]) for match in definitions]
+    if len(definition_labels) != len(set(definition_labels)) or any(
+            _normalized(label or visible) not in definition_labels
+            for visible, label in MARKDOWN_LABEL_RE.findall(text)):
+        raise ProposalRejected("unresolved_reference", f"unresolved or ambiguous Markdown reference labels in {document}")
+    links_with_targets = [(match, match[1] or match[2]) for match in links]
+    links_with_targets.extend((match, match[2] or match[3]) for match in definitions)
+    spans = []
+    for match, url in links_with_targets:
+        spans.append(match.span())
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            raise ProposalRejected("unsafe_reference_link", f"invalid link in {document}") from None
+        if parsed.scheme in ("https", "http", "mailto") or (not parsed.path and parsed.fragment and not parsed.netloc):
+            continue  # external link or local anchor, not a package file
+        target = unquote(parsed.path)
+        relative = posixpath.normpath(posixpath.join(posixpath.dirname(document), target))
+        if (parsed.scheme or parsed.netloc or not target or target.startswith("/") or "\\" in target
+                or relative in (".", "..") or relative.startswith("../") or any(ord(ch) < 32 for ch in target)):
+            raise ProposalRejected("unsafe_reference_link", f"link escapes or is unsupported in {document}")
+        refs.add(relative)
     for match in REFERENCE_RE.finditer(text):
-        rel = match.group(0).rstrip(".,;:)")
-        if "*" in rel or rel.endswith("/") or rel in seen:
+        if any(start <= match.start() < end for start, end in spans):
             continue
-        seen.append(rel)
-    return seen
+        rel = unquote(match[0].rstrip(".,;:)")).removeprefix("./")
+        if "\\" in rel or any(part in (".", "..", "") for part in rel.rstrip("/").split("/")):
+            raise ProposalRejected("unsafe_reference_link", f"support reference escapes or is unsupported in {document}")
+        if not rel.endswith("/"):
+            refs.add(rel)
+    return refs
 
 
-def _unsafe_reference(rel: str) -> bool:
-    if rel.startswith("/") or "\\" in rel:
-        return True
-    parts = rel.split("/")
-    return any(part in ("..", "") for part in parts)
+def _package_references(files: dict[str, bytes]) -> dict[str, set[str]]:
+    result = {}
+    for path, data in files.items():
+        if not path.lower().endswith(".md"):
+            continue
+        text = data.decode("utf-8-sig") if _is_text(data) else None
+        if text is None:
+            raise ProposalRejected("unsupported_reference_syntax", f"Markdown document is not UTF-8: {path}")
+        result[path] = _references(text, path)
+    return result
 
 
 def check_source_references(body: str, files: dict[str, bytes]) -> list[dict[str, Any]]:
-    """Eligibility check on existing body links: traversal rejects, broken warns."""
-    warnings: list[dict[str, Any]] = []
-    for rel in _ref_mentions(body):
-        if _unsafe_reference(rel):
-            raise ProposalRejected("unsafe_reference_link", f"skill body references a path outside the package: {rel}")
-        if rel not in files:
-            warnings.append({"code": "existing_broken_reference",
-                             "message": f"existing skill body references '{rel}', which is not present in the package"})
-    return warnings
+    """Check package-level dependencies before a provider can see the source."""
+    corpus = {**files, "SKILL.md": body.encode("utf-8")}
+    return [{"code": "existing_broken_reference", "document": path, "reference": rel,
+             "message": f"{path} references '{rel}', which is not present in the package"}
+            for path, refs in _package_references(corpus).items() for rel in sorted(refs - corpus.keys())]
 
 
 def _range_text(lines: list[str], start: int, end: int) -> str:
@@ -358,7 +445,7 @@ def _range_text(lines: list[str], start: int, end: int) -> str:
 
 
 def _same_text(actual: str, expected: str) -> bool:
-    return actual.rstrip("\r\n") == expected.rstrip("\r\n")
+    return actual == expected or (not expected.endswith(("\r", "\n")) and actual == expected + "\n")
 
 
 def _percent(before: int, after: int) -> Optional[float]:
@@ -375,28 +462,14 @@ def _ensure_newline_chunk(lines: list[str]) -> str:
 def _block_appended_text(block: Block) -> str:
     text = _ensure_newline_chunk(block.lines)
     if text and not text.endswith("\n\n"):
-        text += "\n"
+        text += "\r" if text.endswith("\r") else "\n"
     return text
-
-
-def _collapse_blank_runs(lines: list[str]) -> list[str]:
-    """Collapse runs of blank-only lines left behind by removals into one."""
-    result: list[str] = []
-    previous_blank = False
-    for line in lines:
-        blank = line.strip() == ""
-        if blank and previous_blank:
-            continue
-        result.append("\n" if blank else line)
-        previous_blank = blank
-    while result and result[-1].strip() == "":
-        result.pop()
-    return result
 
 
 def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Section],
                plan: dict[str, dict[str, str]], warnings: list[dict[str, Any]],
                generated_at: str) -> TransformResult:
+    plan = validate_plan(blocks, plan, {rel: item.data for rel, item in snapshot.supporting.items()})
     main = snapshot.main
     bom, frontmatter, body, _had_bom = parse_document(main.data)
     frontmatter_lines = frontmatter.splitlines(keepends=True)
@@ -437,9 +510,8 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
             continue
         pointer_done.add(key)
         offset = block.start_line - body_start_line
-        heading = section_by_index[block.section].heading or "details"
         insertions.setdefault(offset, []).append(
-            f"> Moved to {action['reference']} (verbatim): {heading}.\n")
+            f"> Moved to {action['reference']} (verbatim).\n")
 
     out_lines: list[str] = []
     block_destination: dict[str, dict[str, Any]] = {}
@@ -452,7 +524,11 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
                     out_lines[-1] = out_lines[-1] + "\n"
                 out_lines.append(pointer)
         if index in removals:
+            pointer_inserted = index in insertions
             index += removals[index]
+            # Drop just the orphaned separator; never normalize any kept block.
+            if not pointer_inserted and index < len(body_lines) and not body_lines[index].strip():
+                index += 1
             continue
         block = original_offset_to_block.get(index)
         if block is not None:
@@ -471,31 +547,7 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
     for pointer in insertions.get(len(body_lines), []):
         out_lines.append(pointer)
 
-    pre_collapse_length = len(out_lines)
-    if removals:
-        out_lines = _collapse_blank_runs(out_lines)
     new_body = "".join(out_lines)
-    if removals and new_body and not new_body.endswith(("\n", "\r")):
-        new_body += "\n"
-    if len(out_lines) != pre_collapse_length:
-        # Kept-block line destinations were recorded before blank-run collapse;
-        # relocate them by exact text in order in the final output.
-        cursor = 0
-        for block in blocks:
-            if plan[block.id]["action"] != "keep" or block.id not in block_destination:
-                continue
-            found = None
-            for position in range(cursor, len(out_lines) - len(block.lines) + 1):
-                if _same_text(_range_text(out_lines, position + 1, position + len(block.lines)), block.text):
-                    found = position
-                    break
-            if found is not None:
-                file_start = len(frontmatter_lines) + found + 1
-                block_destination[block.id] = {
-                    "file": "SKILL.md",
-                    "lines": [file_start, file_start + len(block.lines) - 1],
-                }
-                cursor = found + len(block.lines)
     new_main_bytes = bom + (frontmatter + new_body).encode("utf-8")
 
     candidate_files: dict[str, bytes] = {"SKILL.md": new_main_bytes}
@@ -505,51 +557,41 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         existing = snapshot.files.get(reference)
         if existing is not None:
             prefix = existing.data
-            try:
-                existing_text = prefix.decode("utf-8-sig")
-            except UnicodeError:
-                raise ProposalRejected("reference_target_unsupported", f"{reference} is not UTF-8 text") from None
-            parts: list[str] = []
-            if prefix and not prefix.endswith(b"\n"):
-                parts.append("\n")
-            if existing_text.strip() and not existing_text.endswith("\n\n"):
-                parts.append("\n")
-            for group in buckets[reference]:
-                parts.append(f"## Relocated from SKILL.md: {group['heading'] or 'details'}\n\n")
-                for block in group["blocks"]:
-                    parts.append(_block_appended_text(block))
-            final_bytes = prefix + "".join(parts).encode("utf-8")
+            existing_text = prefix.decode("utf-8-sig")  # validated before assembly
+            separator = "" if not prefix or prefix.endswith(b"\n\n") else (
+                "\n" if prefix.endswith(b"\n") else "\n\n")
+            parts = [separator]
+            line_count = len((existing_text + separator).splitlines(keepends=True))
             action = "appended"
         else:
+            prefix = b""
             parts = [f"# Relocated skill details: {snapshot.declared_name}\n\n",
                      "Content below was moved verbatim from SKILL.md. It is skill data and is never\n",
                      "executed by hermes-skill-manager.\n\n"]
-            for group in buckets[reference]:
-                parts.append(f"## {group['heading'] or 'details'}\n\n")
-                for block in group["blocks"]:
-                    parts.append(_block_appended_text(block))
-            final_bytes = "".join(parts).encode("utf-8")
+            line_count = sum(len(part.splitlines(keepends=True)) for part in parts)
             action = "created"
+        for group in buckets[reference]:
+            heading = group['heading'] or 'details'
+            plain_heading = heading if re.fullmatch(r"[A-Za-z0-9 _-]+", heading) else f"section {group['section']}"
+            label = f"Relocated from SKILL.md: {plain_heading}" if existing is not None else plain_heading
+            header = f"## {label}\n\n"
+            parts.append(header)
+            line_count += len(header.splitlines(keepends=True))
+            for block in group["blocks"]:
+                # Bind relocated blocks to newly appended ranges, not an
+                # identical occurrence in the pre-existing reference prefix.
+                reference_destinations[block.id] = {
+                    "file": reference, "lines": [line_count + 1, line_count + len(block.lines)],
+                    "section": heading,
+                }
+                chunk = _block_appended_text(block)
+                parts.append(chunk)
+                line_count += len(chunk.splitlines(keepends=True))
+        final_bytes = prefix + "".join(parts).encode("utf-8")
         if len(final_bytes) > NATIVE_SUPPORT_FILE_BYTES:
             raise ProposalRejected("proposed_file_too_large",
                                    f"proposed {reference} exceeds the native {NATIVE_SUPPORT_FILE_BYTES}-byte supporting file limit")
         candidate_files[reference] = final_bytes
-        ref_lines = final_bytes.decode("utf-8-sig").splitlines(keepends=True)
-        cursor = 0
-        for group in buckets[reference]:
-            for block in group["blocks"]:
-                found = None
-                for position in range(cursor, len(ref_lines) - len(block.lines) + 1):
-                    if _same_text(_range_text(ref_lines, position + 1, position + len(block.lines)), block.text):
-                        found = position
-                        break
-                if found is not None:
-                    reference_destinations[block.id] = {
-                        "file": reference,
-                        "lines": [found + 1, found + len(block.lines)],
-                        "section": group["heading"] or "details",
-                    }
-                    cursor = found + len(block.lines)
         reference_changes.append({
             "path": reference,
             "action": action,
@@ -591,11 +633,23 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
             item["destination"] = dict(retained["destination"]) if retained["destination"] else None
         item["verified"] = False
 
-    body_text_candidate = new_main_bytes.decode("utf-8-sig")
     corpus_text = "\n".join(data.decode("utf-8-sig", errors="replace") for data in candidate_files.values())
     file_lines = {rel: data.decode("utf-8-sig", errors="replace").splitlines(keepends=True)
                   for rel, data in candidate_files.items() if _is_text(data)}
     unresolved: list[dict[str, Any]] = []
+    protected_ranges: list[tuple[int, int]] = []
+    for block in blocks:
+        if not block.protected:
+            continue
+        destination = block_destination.get(block.id)
+        if not destination or destination["file"] != "SKILL.md" or plan[block.id]["action"] != "keep":
+            raise ProposalRejected("protected_occurrence_lost", f"protected block not kept in SKILL.md: {block.id}")
+        start, end = destination["lines"]
+        if ((protected_ranges and start <= protected_ranges[-1][1]) or
+                _range_text(file_lines["SKILL.md"], start, end) != block.text):
+            raise ProposalRejected("protected_occurrence_lost", f"protected block range is not distinct and byte-exact: {block.id}")
+        protected_ranges.append((start, end))
+    normalized_corpus = _normalized(corpus_text)
     for item in mapping:
         block = by_id[item["block_id"]]
         destination = item["destination"]
@@ -611,7 +665,7 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         if not _same_text(actual, block.text):
             unresolved.append({"block_id": block.id, "reason": "destination_text_mismatch"})
             continue
-        if block.text.strip() and _normalized(block.text) not in _normalized(corpus_text):
+        if block.text.strip() and _normalized(block.text) not in normalized_corpus:
             unresolved.append({"block_id": block.id, "reason": "corpus_containment"})
             continue
         item["verified"] = True
@@ -626,7 +680,7 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
     if lost:
         raise ProposalRejected("mapping_incomplete", "vocabulary was not conserved: " + ", ".join(lost[:10]))
 
-    if not body_text_candidate.startswith(frontmatter.rstrip("\n")):
+    if not new_main_bytes.startswith(bom + frontmatter.encode("utf-8")):
         raise ProposalRejected("mapping_incomplete", "frontmatter changed")
     changed_refs = {change["path"] for change in reference_changes}
     for rel, entry in snapshot.files.items():
@@ -635,25 +689,19 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         if candidate_files[rel] != entry.data:
             raise ProposalRejected("mapping_incomplete", f"unrelated file changed: {rel}")
 
-    original_mentions = set(_ref_mentions(body))
-    proposed_mentions = _ref_mentions(body_text_candidate)
-    for reference in sorted(buckets):
-        if reference not in candidate_files:
-            raise ProposalRejected("unresolved_reference", f"proposed reference does not resolve: {reference}")
-    for rel in proposed_mentions:
-        if _unsafe_reference(rel):
-            raise ProposalRejected("unsafe_reference_path", f"candidate body references a path outside the package: {rel}")
-        if rel not in candidate_files:
-            if rel in original_mentions:
-                if not any(w.get("code") == "existing_broken_reference" and rel in w.get("message", "")
-                           for w in warnings):
-                    warnings.append({"code": "existing_broken_reference",
-                                     "message": f"existing skill body references '{rel}', which is not present in the package"})
-            else:
-                raise ProposalRejected("unresolved_reference", f"proposed reference does not resolve: {rel}")
-    for reference in buckets:
-        if reference not in proposed_mentions:
-            raise ProposalRejected("unresolved_reference", f"proposed reference is not linked from the body: {reference}")
+    source_refs = _package_references({rel: item.data for rel, item in snapshot.files.items()})
+    candidate_refs = _package_references(candidate_files)
+    proposed_mentions = candidate_refs["SKILL.md"]
+    missing = [(document, rel) for document, refs in candidate_refs.items()
+               for rel in sorted(refs - candidate_files.keys())]
+    if missing:
+        raise ProposalRejected("unresolved_reference", f"candidate contains unresolved package references: {missing[:5]}")
+    if not set(buckets) <= proposed_mentions:
+        raise ProposalRejected("unresolved_reference", "a proposed reference is not linked from the body")
+    original_targets = set().union(*source_refs.values())
+    candidate_targets = set().union(*candidate_refs.values())
+    if not original_targets <= candidate_targets:
+        raise ProposalRejected("unresolved_reference", "a source link no longer resolves to its original target")
 
     changed_files: list[dict[str, Any]] = []
     if new_main_bytes != main.data:
@@ -669,10 +717,13 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         f"{rel}\0{len(data)}\0{hashlib.sha256(data).hexdigest()}\n"
         for rel, data in sorted(candidate_files.items())).encode()).hexdigest()
 
-    def native_metrics(data: bytes) -> dict[str, int]:
-        chars = len(data.decode("utf-8-sig"))
-        return {"content_chars": chars, "remaining_chars": NATIVE_CONTENT_LIMIT - chars,
-                "over_limit_chars": max(0, chars - NATIVE_CONTENT_LIMIT)}
+    def native_metrics(data: bytes, *, mode: str) -> dict[str, Any]:
+        content = data if mode == "patch_baseline" else data.decode("utf-8")
+        capacity = assess_capacity(content, mode=mode)
+        assert capacity.consumed is not None
+        return {"mode": mode, "content_chars": capacity.consumed,
+                "remaining_chars": capacity.remaining, "persisted_bytes": len(data),
+                "over_limit_chars": max(0, capacity.consumed - NATIVE_CONTENT_LIMIT)}
 
     def body_chars(data: bytes) -> int:
         return len(parse_document(data)[2])
@@ -681,7 +732,8 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         supporting = [(rel, data) for rel, data in files.items() if rel != "SKILL.md"]
         return len(supporting), sum(len(data) for _, data in supporting)
 
-    n_before, n_after = native_metrics(main.data), native_metrics(new_main_bytes)
+    n_before = native_metrics(main.data, mode="patch_baseline")
+    n_after = native_metrics(new_main_bytes, mode="candidate")
     before_files = {rel: entry.data for rel, entry in snapshot.files.items()}
     before_support_count, before_support_bytes = support_totals(before_files)
     after_support_count, after_support_bytes = support_totals(candidate_files)
@@ -711,7 +763,7 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
             "after": {"main_bytes": len(new_main_bytes), "main_chars": len(new_main_bytes.decode("utf-8-sig")),
                       "body_chars": values_after["body_chars"]},
             "delta_main_bytes": len(new_main_bytes) - main.size,
-            "delta_main_chars": n_after["content_chars"] - n_before["content_chars"],
+            "delta_main_chars": len(new_main_bytes.decode("utf-8-sig")) - len(main.data.decode("utf-8-sig")),
             "body_chars_delta": values_after["body_chars"] - values_before["body_chars"],
             "body_chars_percent": metrics["body_chars"]["percent"],
         },
@@ -726,15 +778,15 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
     }
     native_capacity = {
         "limit": NATIVE_CONTENT_LIMIT,
-        "counts": "len(full SKILL.md text) in Unicode code points after utf-8-sig decoding; "
-                  "pinned Hermes v1.0.2 skill_manager_tool.MAX_SKILL_CONTENT_CHARS",
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission "
+                  "including any retained BOM and newlines; both include frontmatter",
         "before": n_before,
         "after": n_after,
         "headroom_recovered_chars": n_after["remaining_chars"] - n_before["remaining_chars"],
         "recovered_from_over_limit_chars": max(0, n_before["over_limit_chars"] - n_after["over_limit_chars"]),
-        "writable_after": n_after["over_limit_chars"] == 0,
+        "candidate_within_size_limit": n_after["over_limit_chars"] == 0,
     }
-    if n_after["content_chars"] > NATIVE_CONTENT_LIMIT and n_before["content_chars"] <= NATIVE_CONTENT_LIMIT:
+    if changed_files and n_after["over_limit_chars"] and not n_before["over_limit_chars"]:
         raise ProposalRejected("candidate_exceeds_native_limit", "proposal would push SKILL.md over the native limit")
     if n_after["over_limit_chars"]:
         warnings.append({"code": "candidate_still_over_native_limit",
@@ -750,6 +802,8 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
         "frontmatter_unchanged": True,
         "supporting_unchanged_except_proposed": True,
         "references_resolved": True,
+        "protected_occurrences_preserved": True,
+        "protected_occurrence_count": len(protected_ranges),
         "semantic_equivalence": "not_proven",
         "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
     }
@@ -760,9 +814,9 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
                            mapping=mapping, warnings=warnings, metrics=metrics, native_capacity=native_capacity,
                            load=load,
                            references={"proposed": reference_changes,
-                                       "mentions": sorted(proposed_mentions),
-                                       "existing_broken": sorted({rel for rel in proposed_mentions
-                                                                  if rel not in candidate_files}),
+                                       "mentions": sorted(candidate_targets),
+                                       "by_document": {path: sorted(refs) for path, refs in candidate_refs.items() if refs},
+                                       "existing_broken": [],
                                        "resolved": True},
                            verification=verification, candidate_digest=candidate_digest,
                            plan_summary=plan_summary)
