@@ -67,6 +67,10 @@ class PackagingTests(unittest.TestCase):
         wheels = sorted(dist.glob("hermes_skill_manager-*.whl"))
         self.assertEqual(len(wheels), 1)
         wheel = wheels[0]
+        from zipfile import ZipFile
+        with ZipFile(wheel) as archive:
+            for file in ("__init__.py", "plugin.yaml"):
+                self.assertIn(f"hermes_skill_manager/guidance_plugin/{file}", archive.namelist())
 
         venv_dir = self.tmp / "venv"
         try:

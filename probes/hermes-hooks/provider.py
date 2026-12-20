@@ -4,7 +4,7 @@ import json
 import threading
 
 
-def exercise(name, body, ref, concurrent=None):
+def exercise(name, body, ref, concurrent=None, *, observe=None, user_message=None):
     from run_agent import AIAgent
 
     def manage(action, **kw):
@@ -28,6 +28,8 @@ def exercise(name, body, ref, concurrent=None):
                 print("non-chat", self.path, sorted(req), flush=True)
                 self.send_error(400)
                 return
+            if observe is not None:
+                observe(req)
             hints.append("HSM_HINT" in json.dumps(req["messages"]))
             topics.append("HSM_TOPIC" in json.dumps(req["messages"]))
             index = len(hints)
@@ -62,8 +64,8 @@ def exercise(name, body, ref, concurrent=None):
                             api_key="fixture", provider="custom", model="fixture",
                             api_mode="chat_completions", enabled_toolsets=["skills"],
                             max_iterations=8, skip_memory=True, skip_context_files=True,
-                            quiet_mode=True)
-            result = agent.run_conversation("Review fixture instructions.")
+                            quiet_mode=True, platform="cli" if user_message is not None else None)
+            result = agent.run_conversation(user_message or "Review fixture instructions.")
             print("foreground", hints, result.get("completed"), flush=True)
             if concurrent:
                 assert waiting.wait(15)
