@@ -2,7 +2,7 @@
 
 Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise as the agent learns from new tasks.
 
-The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory and advisory growth and maintenance reports from profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory. Authoring guidance and compaction proposals are not implemented.
+The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory, advisory growth and maintenance reports, and reviewable local compaction proposals from profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory or proposals. Authoring guidance is not implemented here.
 
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 
@@ -57,11 +57,15 @@ hermes-skill-manager inventory maintenance --profile coder --json
 
 hermes-skill-manager adapter install --profile coder
 hermes-skill-manager adapter remove --profile coder
+
+hermes-skill-manager proposal generate --profile coder --skill demo
+hermes-skill-manager proposal generate --profile coder --skill demo --json
+hermes-skill-manager proposal generate --profile coder --skill demo --artifact-dir /path/to/review/proposal-1
 ```
 
-Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`.
+Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`. `proposal generate` never modifies native skills: it is a dry run unless `--artifact-dir` (outside the native skill store) is given.
 
-Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md) and the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md).
+Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md), the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md), and [reviewable compaction proposals](docs/proposals.md).
 
 ## Diagnostics and exit codes
 
@@ -254,7 +258,7 @@ The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `
 
 - **#5** growth tracking, scheduling, authoritative reconciliation and bounded durable notification transport.
 - **#6** opt-in guidance/request middleware experiments.
-- **#7** reviewable compaction proposals without modifying skills.
+- **#7** reviewable compaction proposals without modifying skills — `proposal generate` (dry run by default; private artifacts outside native skill directories; deterministic/fake providers; real model generation is opt-in with a bounded cost limit). No apply or rollback.
 - **#8** validation, explicit apply and rollback.
 - **#9** recurring maintenance qualification and release guide.
 - **#10** optional Engram integration, deferred until after the standalone release.
