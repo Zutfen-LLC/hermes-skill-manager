@@ -103,8 +103,8 @@ class MutationTests(unittest.TestCase):
 
     def test_recovery(self):
         replace = os.replace
-        for rollback_fails in (False, True):
-            root = self.home / str(rollback_fails)
+        for failure in ('publish', 'rollback', 'occupied'):
+            root = self.home / failure
             root.mkdir()
             _, path = adapter.install_adapter(root)
             manifest = path / 'plugin.yaml'
@@ -112,13 +112,18 @@ class MutationTests(unittest.TestCase):
             before = snapshot(path)
 
             def inject(src, dst):
-                if dst == path and ('install-' in src.name or rollback_fails):
+                if dst == path and ('install-' in src.name or failure == 'rollback'):
+                    if failure == 'occupied':
+                        path.mkdir()
+                        (path / 'notes').write_text('keep')
                     raise OSError('injected')
                 return replace(src, dst)
 
             with patch.object(os, 'replace', inject), self.assertRaises(adapter.AdapterOperationError) as error:
                 adapter.install_adapter(root, force=True)
-            if rollback_fails:
+            if failure == 'occupied':
+                self.assertEqual((path / 'notes').read_text(), 'keep')
+            if failure != 'publish':
                 backup, = path.parent.glob('.hsm-adapter-backup-*')
                 self.assertIn(str(backup), str(error.exception))
                 self.assertEqual(snapshot(backup), before)

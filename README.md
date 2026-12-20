@@ -138,6 +138,29 @@ hermes -p coder plugins remove hermes-skill-manager
 
 `hermes plugins remove` also cleans the native enable/disable lists. Alternatively, `hermes-skill-manager adapter remove --profile coder` deletes only the adapter directory and warns if native config still references it. Native skills and their files remain untouched in all removal paths.
 
+### Mutation safety and recovery
+
+Doctor and both manager mutations check the selected directory before use.
+A path ending in `profiles/<name>` is a named profile even via `--root` or
+`HERMES_HOME`. Use the real path, not a symlink. A regular identity file
+and a clear deletion check are required; a link alone is not identity.
+If refused, verify the selection and restore the profile through Hermes;
+do not clear tombstones to bypass the check. Other existing standalone
+roots need neither identity files nor a Hermes install or enabled plugin.
+
+The manager recognizes the three bundled files byte-for-byte except for
+the manifest version value. `--force` permits that version change only.
+Only regular CPython bytecode caches for the two modules under `__pycache__`
+are disposable. Extra files, links, local edits and unknown builds block
+removal and replacement even if doctor reports a structurally valid manifest.
+Stop other writers before changing plugins. Back up and move an unrecognized
+directory outside `plugins/`, inspect it for user data, then install afresh.
+If publication fails the manager tries to restore the previous directory.
+If rollback fails, keep the reported `.hsm-adapter-backup-*` directory;
+move any conflicting destination aside before renaming the backup to
+`hermes-skill-manager`. A cleanup warning after publication instead means
+the new adapter is installed; inspect the leftover backup before disposal.
+
 ### Adapter contract and compatibility boundary
 
 Tested target: **Hermes Agent v1.0.2** at revision `750c82d8c6ea29fe0d431cd71d4baef86692eb64`. Other releases are reported as `untested` or `unknown`; no compatibility beyond this tested revision is claimed.

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Optional
@@ -61,7 +62,14 @@ def _expand_user(raw: str, home: Path) -> Path:
 
 def _absolute(path: Path) -> Path:
     # abspath preserves symlink spelling instead of resolving to a different tree.
-    return Path(os.path.abspath(os.fspath(path)))
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    if ".." in path.parts:
+        try:
+            if path.resolve() != absolute.resolve():
+                raise ProfileSelectionError("ambiguous profile path")
+        except (OSError, RuntimeError):
+            raise ProfileSelectionError("ambiguous profile path") from None
+    return absolute
 
 
 def default_hermes_base(env: Optional[Mapping[str, str]] = None) -> Path:
@@ -99,7 +107,7 @@ def hermes_base_root(env: Optional[Mapping[str, str]] = None) -> Path:
     try:
         env_path.resolve().relative_to(native.resolve())
         return native
-    except (ValueError, OSError):
+    except (ValueError, OSError, RuntimeError):
         pass
     if env_path.parent.name == "profiles":
         return _absolute(env_path.parent.parent)
@@ -133,28 +141,54 @@ def validate_profile_name(name: str) -> str:
     return canon
 
 
-def profile_has_identity(root: Path) -> bool:
-    """Hermes named-profile identity markers, read-only."""
-    try:
-        if not root.is_dir():
-            return False
-        return any((root / marker).is_file() or (root / marker).is_symlink()
-                   for marker in PROFILE_IDENTITY_MARKERS)
-    except OSError:
-        return False
+@dataclass(frozen=True)
+class Eligibility:
+    reason: Optional[str] = None
+    identity: Optional[bool] = None
+    tombstoned: bool = False
 
 
-def profile_is_tombstoned(root: Path) -> bool:
+def _mode(path: Path) -> int:
+    # Path.exists/is_file may turn inspection errors into apparent absence.
     try:
-        return (root.parent / ".deleted" / root.name).exists()
-    except OSError:
-        return False
+        return path.lstat().st_mode
+    except FileNotFoundError:
+        return 0
+
+
+def profile_eligibility(root: Path) -> Eligibility:
+    """Read-only gate shared by diagnostics and both adapter operations."""
+    try:
+        if root.resolve(strict=True) != root.absolute():
+            return Eligibility("unsafe_alias")
+        if not stat.S_ISDIR(root.lstat().st_mode):
+            return Eligibility("not_a_directory")
+        if not os.access(root, os.R_OK | os.X_OK):
+            return Eligibility("unreadable")
+        if root.parent.name != "profiles":
+            return Eligibility()
+        if root.name == "default" or validate_profile_name(root.name) != root.name:
+            return Eligibility("invalid_name")
+        deleted = root.parent / ".deleted"
+        mode = _mode(deleted)
+        if mode and not stat.S_ISDIR(mode):
+            return Eligibility("inaccessible")
+        tombstone = bool(_mode(deleted / root.name))
+        identity = any(stat.S_ISREG(_mode(root / m)) for m in PROFILE_IDENTITY_MARKERS)
+        reason = None if identity else "missing_identity_markers"
+        if tombstone:
+            reason = "tombstoned"
+        return Eligibility(reason, identity, tombstone)
+    except FileNotFoundError:
+        return Eligibility("missing")
+    except (OSError, RuntimeError, ValueError):
+        return Eligibility("inaccessible")
 
 
 def _derive_name(root: Path, base: Path) -> Optional[str]:
     if root == base:
         return "default"
-    if root.parent == base / "profiles":
+    if root.parent.name == "profiles":
         return root.name
     return None
 
@@ -162,7 +196,7 @@ def _derive_name(root: Path, base: Path) -> Optional[str]:
 def _read_active_profile(base: Path) -> Optional[str]:
     path = base / "active_profile"
     try:
-        if not path.exists():
+        if not _mode(path):
             return None
         if path.is_symlink() or not path.is_file():
             raise ProfileSelectionError("active_profile is not a regular file")

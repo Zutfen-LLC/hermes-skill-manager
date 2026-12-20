@@ -210,6 +210,7 @@ print(json.dumps({"code": code, "forbidden": forbidden, "status": report["status
     def test_adapter_install_refuses_foreign_directory_and_missing_root(self) -> None:
         root = self.tmp / ".hermes" / "profiles" / "p1"
         root.mkdir(parents=True)
+        (root / "config.yaml").touch()  # Reach ownership validation, not the profile gate.
         foreign = root / "plugins" / "hermes-skill-manager"
         foreign.mkdir(parents=True)
         (foreign / "plugin.yaml").write_text("name: something-else\nversion: 0.1.0\n", encoding="utf-8")

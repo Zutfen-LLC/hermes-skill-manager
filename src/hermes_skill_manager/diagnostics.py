@@ -12,9 +12,9 @@ from .adapter import inspect_adapter
 from .config import inspect_manager_config, manager_dir, manager_state_dir
 from .hermes import inspect_hermes
 from .profiles import (
+    Eligibility,
     ProfileSelection,
-    profile_has_identity,
-    profile_is_tombstoned,
+    profile_eligibility,
     resolve_profile,
 )
 
@@ -53,20 +53,9 @@ def _profile_section(selection: ProfileSelection, env: Mapping[str, str]) -> tup
                 reason = "missing"
         except OSError:
             reason = "inaccessible"
-    identity_markers_present: Optional[bool] = None
-    tombstoned = False
-    if root is not None and is_dir and selection.named:
-        identity_markers_present = profile_has_identity(root)
-        tombstoned = profile_is_tombstoned(root)
-        if reason is None:
-            if tombstoned:
-                reason = "tombstoned"
-            elif not identity_markers_present:
-                reason = "missing_identity_markers"
-    available = bool(
-        is_dir and readable
-        and (not selection.named or (bool(identity_markers_present) and not tombstoned))
-    )
+    eligibility = profile_eligibility(root) if root is not None and not selection.error else Eligibility()
+    reason = eligibility.reason or reason
+    available = reason is None and is_dir and readable
     root_available = available
     skills: dict = {
         "path": str(root / "skills") if root is not None else None,
@@ -106,8 +95,8 @@ def _profile_section(selection: ProfileSelection, env: Mapping[str, str]) -> tup
         "readable": readable,
         "writable": writable,
         "reason": reason,
-        "identity_markers_present": identity_markers_present,
-        "tombstoned": tombstoned,
+        "identity_markers_present": eligibility.identity,
+        "tombstoned": eligibility.tombstoned,
         "skills_directory": skills,
         "manager_directory": {
             "path": str(manager_path) if manager_path is not None else None,
@@ -145,6 +134,8 @@ def build_report(selection: Optional[ProfileSelection] = None, *,
 
     if selection.error:
         checks.append(_check("profile.selection", "error", "profile selection is invalid"))
+    elif profile["reason"] in ("inaccessible", "unsafe_alias", "invalid_name"):
+        checks.append(_check("profile.filesystem", "error", "profile eligibility cannot be established"))
     elif not profile["exists"]:
         if selection.requested:
             checks.append(_check("profile.filesystem", "error",

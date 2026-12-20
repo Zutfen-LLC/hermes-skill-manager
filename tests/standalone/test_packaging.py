@@ -114,6 +114,14 @@ class PackagingTests(unittest.TestCase):
 
         profile = home / ".hermes" / "profiles" / "installed"
         profile.mkdir(parents=True)
+        # F01: an explicit named root must prove identity even in a clean wheel install.
+        refused = subprocess.run(
+            [str(script), "adapter", "install", "--root", str(profile)],
+            env=env, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(refused.returncode, 1, refused.stderr)
+        self.assertEqual(list(profile.iterdir()), [])
+        (profile / "config.yaml").touch()
         adapter_install = subprocess.run(
             [str(script), "adapter", "install", "--root", str(profile)],
             env=env, capture_output=True, text=True, timeout=30,

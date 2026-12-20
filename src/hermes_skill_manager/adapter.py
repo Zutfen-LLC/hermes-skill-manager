@@ -10,11 +10,13 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import stat
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Never, Optional
 
+from .profiles import profile_eligibility
 from .hermes import HermesConfigReport, _parse_scalar, _strip_yaml_comment
 
 ADAPTER_NAME = "hermes-skill-manager"
@@ -209,49 +211,108 @@ def _source_files() -> dict[str, bytes]:
     return result
 
 
+def _destination(root: Path) -> Path:
+    reason = profile_eligibility(root).reason
+    if reason == "missing":
+        raise AdapterOperationError("profile root does not exist")
+    if reason:
+        raise AdapterOperationError(f"unrecognized or ineligible profile root: {reason}")
+    plugins = root / "plugins"
+    try:
+        if not stat.S_ISDIR(plugins.lstat().st_mode):
+            raise AdapterOperationError("plugins must be a real directory")
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        raise AdapterOperationError("cannot inspect plugins directory") from exc
+    return plugins / ADAPTER_NAME
+
+
+def _installed(path: Path) -> bool:
+    try:
+        if not stat.S_ISDIR(path.lstat().st_mode):
+            _reject()
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        raise AdapterOperationError("cannot inspect adapter destination") from exc
+
+
+def _reject() -> Never:
+    raise AdapterOperationError("unrecognized adapter tree; preserve and move it aside manually")
+
+
+def _owned(path: Path, files: dict[str, bytes]) -> list[Path]:
+    """Recognize bundled payloads, not just a plausible plugin manifest."""
+    try:
+        valid, fields, _ = validate_adapter_tree(path)
+        if not valid or not fields:
+            _reject()
+        if {p.name for p in path.iterdir()} - set(ADAPTER_FILES) - {"__pycache__"}:
+            _reject()
+        for name, expected in files.items():
+            if name == "plugin.yaml":
+                # Permit version-only upgrades of the same adapter layout.
+                expected = re.sub(rb"(?m)^version: .+$", b"version: " + fields["version"].encode(), expected)
+            target = path / name
+            if target.stat().st_size != len(expected) or target.read_bytes() != expected:
+                _reject()
+        cache = path / "__pycache__"
+        try:
+            mode = cache.lstat().st_mode
+        except FileNotFoundError:
+            return []
+        if not stat.S_ISDIR(mode):
+            _reject()
+        entries = list(cache.iterdir())
+        for item in entries:
+            if not stat.S_ISREG(item.lstat().st_mode) or not re.fullmatch(
+                r"(?:__init__|notifications)\.cpython-\d+t?(?:\.opt-[12])?\.pyc", item.name
+            ):
+                _reject()
+            with item.open("rb") as handle:
+                header = handle.read(16)
+            if len(header) != 16 or header[2:4] != b"\r\n":
+                _reject()
+        return entries
+    except OSError as exc:
+        raise AdapterOperationError("cannot verify adapter ownership") from exc
+
+
+def _discard_owned(path: Path, files: dict[str, bytes]) -> None:
+    # Never recursively delete a user-facing tree, even after validation.
+    for item in _owned(path, files):
+        item.unlink()
+    cache = path / "__pycache__"
+    if cache.exists():
+        cache.rmdir()
+    for name in ADAPTER_FILES:
+        (path / name).unlink()
+    path.rmdir()
+
+
 def install_adapter(root: Path, force: bool = False) -> tuple[str, Path]:
     """Copy the adapter into a profile's plugin directory without touching config."""
-    try:
-        if not root.is_dir():
-            raise AdapterOperationError("profile root does not exist or is not a directory")
-    except OSError as exc:
-        raise AdapterOperationError("profile root is not accessible") from exc
+    destination = _destination(root)
+    plugins_dir = destination.parent
     files = _source_files()
-    plugins_dir = root / "plugins"
-    if plugins_dir.is_symlink():
-        raise AdapterOperationError("refusing to install through a symlinked plugins directory")
-    try:
-        if plugins_dir.exists() and not plugins_dir.is_dir():
-            raise AdapterOperationError("plugins path exists and is not a directory")
-        plugins_dir.mkdir(mode=0o755, exist_ok=True)
-    except OSError as exc:
-        raise AdapterOperationError("plugins directory could not be created") from exc
-
-    destination = plugins_dir / ADAPTER_NAME
-    if destination.is_symlink():
-        raise AdapterOperationError("adapter destination is a symlink; remove it explicitly first")
-    if destination.exists():
-        if not destination.is_dir():
-            raise AdapterOperationError("adapter destination exists and is not a directory")
-        existing_valid, existing_fields, _ = validate_adapter_tree(destination)
-        if not existing_fields or existing_fields.get("name") != ADAPTER_NAME:
-            raise AdapterOperationError("refusing to overwrite an unrecognized plugin directory")
-        identical = existing_valid and all(
-            (destination / filename).is_file()
-            and not (destination / filename).is_symlink()
-            and (destination / filename).read_bytes() == data
-            for filename, data in files.items()
-        )
+    replacing = _installed(destination)
+    if replacing:
+        _owned(destination, files)
+        try:
+            identical = (destination / "plugin.yaml").read_bytes() == files["plugin.yaml"]
+        except OSError as exc:
+            raise AdapterOperationError("cannot compare installed manifest") from exc
         if identical:
             return "already-installed", destination
         if not force:
-            raise AdapterOperationError(
-                "adapter is already installed with different contents; pass --force to replace"
-            )
+            raise AdapterOperationError("different adapter version; pass --force to replace")
 
     staging: Optional[Path] = None
     backup: Optional[Path] = None
     try:
+        plugins_dir.mkdir(mode=0o755, exist_ok=True)
         staging = Path(tempfile.mkdtemp(prefix=".hsm-adapter-install-", dir=plugins_dir))
         os.chmod(staging, 0o755)
         for filename, data in files.items():
@@ -259,54 +320,46 @@ def install_adapter(root: Path, force: bool = False) -> tuple[str, Path]:
             with target.open("wb") as handle:
                 handle.write(data)
             os.chmod(target, 0o644)
-        if destination.exists():
+        if replacing:
+            _owned(destination, files)
             backup = Path(tempfile.mkdtemp(prefix=".hsm-adapter-backup-", dir=plugins_dir))
-            backup.rmdir()
-            os.replace(destination, backup)
-        os.replace(staging, destination)
+            try:
+                os.replace(destination, backup)
+            except OSError:
+                backup.rmdir()  # Only the empty reservation, never a populated backup.
+                raise
+        try:
+            os.replace(staging, destination)
+        except OSError as exc:
+            if backup is not None:
+                try:
+                    if os.path.lexists(destination):
+                        raise FileExistsError(destination)
+                    os.replace(backup, destination)
+                except OSError:
+                    raise AdapterOperationError(f"installation failed; restore backup at {backup}") from exc
+            raise
         staging = None
         if backup is not None:
-            shutil.rmtree(backup, ignore_errors=False)
-            backup = None
-    except OSError as exc:
-        if backup is not None and not destination.exists() and backup.exists():
             try:
-                os.replace(backup, destination)
-                backup = None
-            except OSError:
-                pass
+                _discard_owned(backup, files)
+            except (OSError, AdapterOperationError) as exc:
+                raise AdapterOperationError(f"adapter installed; inspect leftover backup at {backup}") from exc
+    except OSError as exc:
         raise AdapterOperationError("adapter installation failed") from exc
     finally:
-        if staging is not None and staging.exists():
+        if staging is not None:
             shutil.rmtree(staging, ignore_errors=True)
-        if backup is not None and backup.exists() and destination.exists():
-            shutil.rmtree(backup, ignore_errors=True)
     return "installed", destination
 
 
 def remove_adapter(root: Path) -> tuple[str, Path]:
     """Remove only the adapter plugin directory; native config is untouched."""
-    try:
-        if not root.is_dir():
-            raise AdapterOperationError("profile root does not exist or is not a directory")
-    except OSError as exc:
-        raise AdapterOperationError("profile root is not accessible") from exc
-    plugins_dir = root / "plugins"
-    if plugins_dir.is_symlink():
-        raise AdapterOperationError("refusing to remove through a symlinked plugins directory")
-    destination = plugins_dir / ADAPTER_NAME
-    if not destination.exists() and not destination.is_symlink():
+    destination = _destination(root)
+    if not _installed(destination):
         return "not-installed", destination
     try:
-        if destination.is_symlink():
-            destination.unlink()
-            return "removed", destination
-        if not destination.is_dir():
-            raise AdapterOperationError("adapter destination is not a directory")
-        valid, fields, _ = validate_adapter_tree(destination)
-        if not fields or fields.get("name") != ADAPTER_NAME:
-            raise AdapterOperationError("refusing to remove an unrecognized plugin directory")
-        shutil.rmtree(destination)
+        _discard_owned(destination, _source_files())
     except OSError as exc:
         raise AdapterOperationError("adapter removal failed") from exc
     return "removed", destination
