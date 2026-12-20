@@ -2,7 +2,7 @@
 
 Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise as the agent learns from new tasks.
 
-The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory, advisory growth and maintenance reports, and reviewable local compaction proposals from profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory or proposals. Authoring guidance is not implemented here.
+The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory, advisory growth and maintenance reports from profile-local inventory history, and reviewable local compaction proposals directly from eligible physical packages. Proposals do not require inventory history or the optional observer-only adapter. [Experimental authoring guidance](docs/experimental-guidance.md) is separate from the adapter and disabled by default.
 
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 

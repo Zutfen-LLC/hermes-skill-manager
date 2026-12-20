@@ -36,4 +36,4 @@ package-dir = { "" = "src" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-hermes_skill_manager = ["adapter_plugin/plugin.yaml"]
+hermes_skill_manager = ["adapter_plugin/plugin.yaml", "guidance_plugin/plugin.yaml"]
