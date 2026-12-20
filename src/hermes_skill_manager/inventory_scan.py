@@ -16,6 +16,7 @@ FILE_LIMIT = 2**26
 BUDGET = 2**29
 ENTRY_LIMIT = 50000
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\Z')
+TOOL_NAME = re.compile(r'[a-z0-9][a-z0-9_.-]{0,63}\Z')
 NON_PACKAGE_DIRS = frozenset({'__pycache__', 'node_modules', 'venv', 'site-packages'})
 SUPPORT_DIRS = frozenset({'references', 'templates', 'assets', 'scripts'})
 
@@ -70,21 +71,36 @@ def parse_main(data):
     try:
         text = data.decode('utf-8')
     except UnicodeError:
-        return 'invalid_utf8', None, None
+        return 'invalid_utf8', None, None, None
     lines = text.splitlines(keepends=True)
     if not lines or lines[0].rstrip('\r\n') != '---':
-        return 'no_frontmatter', None, len(text)
+        return 'no_frontmatter', None, len(text), None
     end = next((i for i, line in enumerate(lines[1:], 1)
                 if line.rstrip('\r\n') == '---'), None)
     if end is None:
-        return 'unterminated_frontmatter', None, None
+        return 'unterminated_frontmatter', None, None, None
     names = re.findall(r'^name:[ \t]*([^\r\n]*?)[ \t]*\r?$', ''.join(lines[1:end]), re.M)
     token = names[0] if len(names) == 1 else ''
     if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
         token = token[1:-1]
     name = token if NAME.fullmatch(token) else None
+    # Keep display parsing independent of the much narrower identity subset.
+    # Hermes reads only 4000 characters and its curator strips indentation
+    # before selecting the first name; the manager also parses YAML.
+    header = lines[1:end]
+    significant = [line for line in header if line.strip() and not line.lstrip().startswith('#')]
+    native_name = name if (
+        name and len(''.join(lines[:end + 1]).replace('\r\n', '\n')) <= 4000
+        and all(line.endswith('\n') for line in lines[:end + 1])
+        and sum(line.strip().startswith('name:') for line in header) == 1
+        and any(line.startswith('name: ') and not following[0].isspace()
+                for line, following in zip(significant, [*significant[1:], '---']))
+        and all(line[0] in ' \t' or re.match(r'[A-Za-z_][\w.-]*:', line) for line in significant)
+        and (token.startswith(('"', "'")) or
+             (name[0].isalpha() and name.lower() not in {'null', 'true', 'false', 'yes', 'no', 'on', 'off'}))
+    ) else None
     return ('delimited_frontmatter' if name else 'unknown_name', name,
-            len(''.join(lines[end + 1:])))
+            len(''.join(lines[end + 1:])), native_name)
 
 
 def metadata(fd, errors):
@@ -114,7 +130,64 @@ def metadata(fd, errors):
         errors.append({'path': '.usage.json', 'reason': 'invalid_metadata'})
         usage = {}
     bundled = {line.partition(':')[0].strip() for line in manifest.splitlines() if ':' in line}
-    return usage, bundled
+    return usage, bundled, (usage_text, manifest)
+
+
+def _archive(package):
+    return package == '.archive' or package.startswith('.archive/')
+
+
+def _native_markers(packages, aliases, usage, bundled):
+    """Observe persisted markers, not native lookup precedence or authorization."""
+    names = {path: main[3][3] if main else None for path, main in packages.items()
+             if not _archive(path)}
+    # An unsupported header can hide a second claimant to any declared key.
+    if None in names.values():
+        return {}
+    claims = {}
+    spellings = {}
+    for path, name in names.items():
+        assert name is not None  # checked collectively above
+        keys = {name}
+        for route in (path or 'skills', *aliases.get(path, ())):
+            keys.update((route, PurePosixPath(route).name))
+        spellings[path] = keys
+        for key in keys:
+            claims.setdefault(key, set()).add(path)
+
+    def field(key, attr):
+        record = usage.get(key, {})
+        return record.get(attr) if isinstance(record, dict) else None
+
+    result = {}
+    for path, name in names.items():
+        keys = spellings[path]
+        bound = {key for key in keys if len(claims[key]) == 1}
+
+        def protection(attr):
+            # The native name guard and pin checks can consume different
+            # spellings. An independently bound positive is worth retaining;
+            # an alternate false is never a substitute for the declared key.
+            if any(field(key, attr) is True for key in bound if key == name or
+                   attr == 'locked' or TOOL_NAME.fullmatch(PurePosixPath(key).name)):
+                return True
+            if (bound == keys and field(name, attr) is False and
+                    all(isinstance(usage[key], dict) and
+                        (attr not in usage[key] or field(key, attr) is False)
+                        for key in keys if key in usage)):
+                return False
+            return None
+
+        ownership = 'unknown'
+        if name in bound:
+            created_by = field(name, 'created_by')
+            agent = created_by == 'agent' or field(name, 'agent_created') is True
+            builtin = name in bundled
+            ownership = ('conflicting' if agent and (builtin or created_by == 'installed') else
+                         'bundled' if builtin else 'agent-managed' if agent else
+                         'installed' if created_by == 'installed' else 'unknown')
+        result[path] = (protection('locked'), protection('pinned'), ownership)
+    return result
 
 
 class Walker:
@@ -201,7 +274,7 @@ def _observe_store(root, store, timestamp, source, budget, profile_fd):
         fd = open_store()
         try:
             if local:
-                usage, bundled = metadata(fd, walk.errors)
+                usage, bundled, raw_metadata = metadata(fd, walk.errors)
             walk.walk(fd)
         finally:
             os.close(fd)
@@ -209,7 +282,7 @@ def _observe_store(root, store, timestamp, source, budget, profile_fd):
         try:
             check = Walker(False, local)
             check.walk(fd)
-            if local and (usage, bundled) != metadata(fd, []):
+            if local and raw_metadata != metadata(fd, [])[2]:
                 usage, bundled = {}, set()
                 walk.issue('.usage.json', 'metadata_unavailable')
         finally:
@@ -237,31 +310,23 @@ def _observe_store(root, store, timestamp, source, budget, profile_fd):
         else:
             aliases.setdefault(relative, []).append(alias)
 
-    keys = {}
-    for package in walk.packages:
-        key = PurePosixPath(package).name or 'skills'
-        keys[key] = keys.get(key, 0) + 1
+    mains = {package: next((f for f in files if f[3] is not None), None)
+             for package, files in walk.packages.items()}
     rows = []
     unique_coverage = all(issue['reason'] in {'invalid_metadata', 'metadata_unavailable'}
                           for issue in walk.errors)
+    markers = _native_markers(mains, aliases, usage, bundled) if local and unique_coverage else {}
     for package, files in sorted(walk.packages.items()):
         key = PurePosixPath(package).name or 'skills'
-        main = next((f for f in files if f[3] is not None), None)
-        parsed, name, chars = main[3] if main else ('unavailable', None, None)
+        main = mains[package]
+        parsed, name, chars = main[3][:3] if main else ('unavailable', None, None)
         if unstable:
             main, parsed, name, chars = None, 'unavailable', None, None
         ok = main is not None and not any(
             not package or not p['path'] or p['path'] == package or p['path'].startswith(package + '/')
             for p in walk.errors if p['reason'] not in ('metadata_unavailable', 'invalid_metadata'))
-        archive = package.startswith('.archive/') or package == '.archive'
-        rec = usage.get(key) if keys[key] == 1 and unique_coverage and not archive else None
-        rec = rec if isinstance(rec, dict) else {}
-        agent = rec.get('created_by') == 'agent' or rec.get('agent_created') is True
-        builtin = key in bundled and keys[key] == 1 and unique_coverage and not archive
-        ownership = ('externally-managed' if not local else
-                     'conflicting' if builtin and agent else 'bundled' if builtin else
-                     'agent-managed' if agent else 'installed' if rec.get('created_by') == 'installed'
-                     else 'unknown')
+        archive = _archive(package)
+        locked, pinned, ownership = markers.get(package, (None, None, 'unknown'))
         supporting = [f for f in files if f[3] is None]
         prefix = len(package) + 1 if package else 0
         digest = hashlib.sha256(json.dumps(
@@ -272,9 +337,8 @@ def _observe_store(root, store, timestamp, source, budget, profile_fd):
         rows.append(dict(id=hashlib.sha256(os.fsencode(location)).hexdigest(),
             path=location, relative_path=str(physical.relative_to(root)) if physical.is_relative_to(root) else None,
             declared_name=name, display_name=name or key, aliases=aliases.get(package, []),
-            source='archive' if archive else source, ownership=ownership,
-            locked=rec.get('locked') if type(rec.get('locked')) is bool else None,
-            pinned=rec.get('pinned') if type(rec.get('pinned')) is bool else None,
+            source='archive' if archive else source, ownership=ownership if local else 'externally-managed',
+            locked=locked, pinned=pinned,
             observed_at=timestamp, parse_status=parsed, readability='observed' if ok else 'incomplete',
             main_digest=main[2] if main else None, main_bytes=main[1] if main else None,
             body_chars=chars, supporting_count=len(supporting) if ok else None,

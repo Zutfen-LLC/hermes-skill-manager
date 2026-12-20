@@ -141,6 +141,51 @@ class AdapterIntegrationTests(unittest.TestCase):
         report = json.loads(result.stdout)
         return result.returncode, report
 
+    def test_native_inventory_marker_key_semantics(self) -> None:
+        self._write_config()
+        skills = self.profile / 'skills'
+        folder = skills / 'category' / 'folder'
+        folder.mkdir(parents=True)
+        main = folder / 'SKILL.md'
+        main.write_text('---\nname: real-skill\n---\nbody\n')
+        (skills / 'alias').symlink_to('category/folder', target_is_directory=True)
+        usage = skills / '.usage.json'
+        usage.write_text(json.dumps({
+            'folder': dict(locked=False, pinned=False, created_by='agent'),
+            'real-skill': dict(locked=True, pinned=True, created_by='installed'),
+            'category/folder': dict(pinned=True), 'alias': dict(locked=True, pinned=True),
+        }))
+        manifest = skills / '.bundled_manifest'
+        manifest.write_text('real-skill:synthetic\n')
+        before = {path: path.read_bytes() for path in (main, usage, manifest, self.profile / 'config.yaml')}
+        script = '''
+from tools import skill_usage, skill_lock, skills_sync
+from tools.skill_manager_guards import _pinned_guard
+from tools.skill_manager_tool import _find_skill
+
+base = skill_usage._skills_dir()
+folder = base / 'category/folder'
+assert skill_usage.read_skill_name(folder / 'SKILL.md', 'folder') == 'real-skill'
+assert skill_usage._find_skill_dir('real-skill').resolve() == folder
+assert not skill_usage.is_curator_managed('real-skill')
+assert skill_usage.is_curator_managed('folder')
+assert {name for name, _ in skills_sync._discover_bundled_skills(base)} == {'real-skill'}
+assert skill_usage.is_bundled('real-skill') and not skill_usage.is_bundled('folder')
+for key in ('real-skill', 'category/folder', 'folder', 'alias'):
+    assert _find_skill(key)['path'].resolve() == folder, key
+assert skill_lock.is_locked_skill('real-skill') and skill_lock.is_locked_skill('alias')
+assert not skill_lock.is_locked_skill('folder')
+assert skill_lock.path_refusal([str(folder / 'SKILL.md')]) is None
+for key in ('real-skill', 'category/folder', 'alias'):
+    assert _pinned_guard(key), key
+assert _pinned_guard('folder') is None
+'''
+        result = subprocess.run([self.hermes_python, '-Bs', '-c', script],
+                                cwd=self.tmp, env=self._worker_env('inventory-markers'),
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual({path: path.read_bytes() for path in before}, before)
+
     def test_adapter_absent_and_disabled_preserve_native_operations(self) -> None:
         self._write_config()
         self._run_worker("absent", HSM_OPS_NAME="fixture-absent-ops")
