@@ -52,7 +52,8 @@ PROTECTED_HEADING_RE = re.compile(r"(?:^(?:if|when|whenever|unless)\b|\b(?:appro
 # Intentionally small positive grammar for descriptive prose. Arbitrary prose
 # with no known bad words is not automatically equivalent or safe.
 DESCRIPTION_RE = re.compile(r"^(?:The|This|These|That|Those) [A-Za-z0-9 -]+? "
-                            r"(?:is|are|was|were|contains?|describes?|records?|documents?|shows?|includes?) ")
+                            r"(?:contains?|describes?|documents?|shows?) ")
+OBLIGATION_RE = re.compile(r"\b(?:(?:is|are|was|were|be|been) to|sign[- ]off|authorization|consent)\b", re.I)
 PAST_INCIDENT_RE = re.compile(r"^20\d\d-\d\d-\d\d: (?:Session )?[Ii]ncident #\d+: (?:the|a|an) "
                               r"[a-z0-9 -]+? (?:restarted|stalled|returned|failed|recovered|recorded|blocked|"
                               r"occurred|drained|documented|verified|was|were) ")
@@ -147,7 +148,8 @@ def _flags_for(text: str) -> list[str]:
         flags.append("mandatory")
     if COMMAND_RE.search(text):
         flags.append("command")
-    if ACTION_RE.match(text) or re.search(r"\b(?:shall|always|should|prerequisite|permission|safety|safeguards?)\b", text, re.I):
+    if (ACTION_RE.match(text) or OBLIGATION_RE.search(text) or
+            re.search(r"\b(?:shall|always|should|prerequisite|permission|safety|safeguards?)\b", text, re.I)):
         flags.append("instruction_or_uncertain")
     if STRUCTURE_RE.search(text) or "](" in text or "][" in text:
         flags.append("structured")

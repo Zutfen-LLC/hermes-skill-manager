@@ -209,6 +209,14 @@ class F03Occurrences(ProposalTestBase):
         report = proposals.run_proposal(self.root, 'demo')
         self.assertEqual(report['proposal']['plan']['actions']['deduplicate'], 1)
 
+    def test_declarative_obligation_is_not_plain_description(self):
+        instruction = 'The reviewer is to obtain written sign-off from the change owner and log the outcome.'
+        self.write('demo', body=f'## Procedure\n\n{instruction}\n\n{instruction}\n')
+        report = proposals.run_proposal(self.root, 'demo')
+        self.assertEqual(report['status'], 'no_changes')
+        self.assertEqual(report['proposal']['plan']['actions']['deduplicate'], 0)
+        self.assertEqual(report['proposal']['verification']['protected_occurrence_count'], 3)
+
     def test_fence_length_and_setext_trigger_are_protected_contexts(self):
         body = (f'When to Use\n===========\n\n{PROSE}\n\n{PROSE}\n\n'
                 f'## Examples\n\n````text\n```\n\n{PROSE}\n\n{PROSE}\n````\n')
