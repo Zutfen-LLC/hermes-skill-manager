@@ -122,7 +122,7 @@ This copies `plugin.yaml`, `__init__.py` and `notifications.py` into `<profile-r
 HERMES_HOME="$HOME/.hermes/profiles/coder" hermes plugins enable hermes-skill-manager
 ```
 
-or add `hermes-skill-manager` under `plugins.enabled` in the profile's native `config.yaml`. Restart Hermes sessions/gateway processes after changing plugin enablement.
+or add `hermes-skill-manager` under `plugins.enabled` and remove it from `plugins.disabled` in the profile's native `config.yaml`. Restart Hermes sessions/gateway processes after changing plugin enablement.
 
 Use the exact guidance printed by the manager for your selected root, not the
 example path above. Commands bind the absolute, shell-quoted `HERMES_HOME`. A

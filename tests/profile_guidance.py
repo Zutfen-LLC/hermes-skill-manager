@@ -47,6 +47,14 @@ class ProfileGuidanceCases:
         tail = ["plugins", "enable", "hermes-skill-manager"] if action == "enable" else ["config", "edit"]
         self.assertEqual(parts[1:], ["hermes", *flags, *tail])
 
+    def check_manual_instruction(self, output, root, action):
+        self.assertIn(str(root / "config.yaml"), output)
+        if action == "enable":
+            self.assertIn("add hermes-skill-manager to plugins.enabled", output)
+            self.assertIn("remove it from plugins.disabled", output)
+        else:
+            self.assertIn("remove hermes-skill-manager from plugins.enabled and plugins.disabled", output)
+
     def exercise(self, root, args, extra=None, fallback=False, reference="enabled"):
         extra = extra or {}
         if root not in self.roots:
@@ -56,6 +64,10 @@ class ProfileGuidanceCases:
             self.roots.append(root)
         for manager_action, native_action in (("install", "enable"), ("remove", "remove")):
             with self.subTest(manager_action=manager_action):
+                if fallback and manager_action == "install":
+                    config = root / "config.yaml"
+                    config.write_text(config.read_text().replace(
+                        "keep-disabled]", "keep-disabled, hermes-skill-manager]"))
                 if manager_action == "remove":
                     (root / "config.yaml").write_text(
                         "plugins:\n  enabled: [keep-enabled]\n  disabled: [keep-disabled]\n"
@@ -70,6 +82,7 @@ class ProfileGuidanceCases:
                     self.assertNotIn("`HERMES_HOME=", result.stdout)
                     self.assertIn(str(root / "config.yaml"), result.stdout)
                     self.assertIn("cannot reliably", result.stdout)
+                    self.check_manual_instruction(result.stdout, root, native_action)
                 else:
                     commands = re.findall(r"`([^`]+(?: plugins enable hermes-skill-manager| config edit))`", result.stdout)
                     self.assertEqual(len(commands), 1, result.stdout)

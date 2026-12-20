@@ -78,3 +78,40 @@ class NativeProfileGuidanceTests(ProfileGuidanceCases, unittest.TestCase):
         self.assertEqual(probe.returncode, 0, probe.stderr)
         self.assertNotEqual((root / "config.yaml").read_bytes(), before)
         print(f"NATIVE_PROFILE_BOUND action={action} root={root}", flush=True)
+
+    def check_manual_instruction(self, output, root, action):
+        super().check_manual_instruction(output, root, action)
+        # A literal-$ root cannot safely pass through native CLI normalization.
+        # Apply exactly the printed list edits to its literal config path and
+        # ask the pinned loader gate to verify disabled -> load eligibility.
+        script = f"import sys; sys.path.insert(0, {str(self.imports)!r})\n" + '''
+from pathlib import Path
+import hermes_yaml as yaml
+from hermes_cli.plugins_manifest import parse_manifest_file
+from hermes_cli.plugins_discovery import gate_manifest
+root, action = Path(sys.argv[1]), sys.argv[2]
+path = root / 'config.yaml'
+config = yaml.safe_load(path.read_text())
+p = config['plugins']
+name = 'hermes-skill-manager'
+if action == 'enable':
+    plugin = root / 'plugins' / name
+    manifest = parse_manifest_file(plugin / 'plugin.yaml', plugin, 'user', '')
+    assert manifest is not None
+    assert gate_manifest(manifest, set(p['disabled']), set(p['enabled'])).error == 'disabled via config'
+    p['enabled'].append(name)
+    p['disabled'].remove(name)
+    assert gate_manifest(manifest, set(p['disabled']), set(p['enabled'])).action == 'load'
+else:
+    for key in ('enabled', 'disabled'):
+        p[key] = [n for n in p.get(key, []) if n != name]
+assert 'keep-enabled' in p['enabled'] and 'keep-disabled' in p['disabled']
+assert name not in p['disabled']
+assert (name in p['enabled']) == (action == 'enable')
+path.write_text(yaml.safe_dump(config))
+'''
+        result = subprocess.run([str(self.python), "-IB", "-c", script, str(root), action],
+                                env=self.native_env, cwd=self.tmp, capture_output=True,
+                                text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(f"NATIVE_MANUAL_BOUND action={action} root={root}", flush=True)

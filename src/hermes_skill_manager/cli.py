@@ -119,7 +119,7 @@ def _native_hermes_prefix(selection: ProfileSelection) -> Optional[str]:
 def _manual_native_instruction(selection: ProfileSelection, *, remove: bool) -> str:
     assert selection.root is not None
     action = ("remove hermes-skill-manager from plugins.enabled and plugins.disabled"
-              if remove else "add hermes-skill-manager to plugins.enabled")
+              if remove else "add hermes-skill-manager to plugins.enabled and remove it from plugins.disabled")
     reason = (
         "Adapter files are already removed; Hermes v1.0.2 cannot reliably clean "
         "a missing plugin with plugins remove. "
