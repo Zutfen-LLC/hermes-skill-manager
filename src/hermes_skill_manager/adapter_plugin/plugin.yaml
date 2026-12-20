@@ -1,0 +1,8 @@
+name: hermes-skill-manager
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: "Optional observer-only adapter for Hermes Skill Manager."
+provides_hooks:
+  - on_skill_lifecycle
+  - post_tool_call
