@@ -83,6 +83,14 @@ def build_parser() -> argparse.ArgumentParser:
     remove = adapter_sub.add_parser("remove", help="remove the adapter files from the profile")
     _add_selection_args(remove)
 
+    inventory = subparsers.add_parser("inventory", help="observe or report local skill packages")
+    inventory_sub = inventory.add_subparsers(dest="inventory_command", required=True)
+    for action, help_text in (("scan", "observe skills and save a snapshot"),
+                              ("report", "read inventory history without scanning")):
+        command = inventory_sub.add_parser(action, help=help_text)
+        _add_selection_args(command)
+        command.add_argument("--json", action="store_true", dest="json_output")
+
     return parser
 
 
@@ -179,6 +187,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             print(render_human(report))
         return int(report["exit_code"])
+
+    if args.command == "inventory":
+        from .inventory import render_inventory, run_inventory
+
+        selection = _resolve_for_cli(parser, args)
+        result = run_inventory(selection, scan=args.inventory_command == "scan")
+        print(json.dumps(result, indent=2, sort_keys=True) if args.json_output else render_inventory(result))
+        return {"complete": 0, "partial": 3}.get(result["status"], 1)
 
     if args.command == "adapter":
         if not getattr(args, "adapter_command", None):

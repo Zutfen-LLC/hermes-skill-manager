@@ -1,0 +1,46 @@
+# Local skill inventory (schema 1)
+
+```sh
+hermes-skill-manager inventory scan --profile coder
+hermes-skill-manager inventory scan --root /srv/synthetic/profile --json
+hermes-skill-manager inventory report --profile coder --json
+```
+
+`scan` observes disk and publishes a snapshot. `report` reads SQLite only, does not refresh data, and does not create a database. Both use the existing profile selection and eligibility checks. Exit codes: 0 complete within the stated filesystem scope, 1 unavailable or storage/selection error, 2 usage error, 3 partial observation. An empty existing `skills/` is an observed empty store. A missing root is not.
+
+## Scope
+
+The scanner walks `<profile>/skills`, including nested categories and the native `.archive/` store (separately marked inactive). It measures packages identified by `SKILL.md`. A `SKILL.md` under a package's `references`, `templates`, `assets` or `scripts` is supporting data, not an additional package. Hidden paths (except the root archive) and dependency/cache directories `venv`, `node_modules`, `site-packages`, `__pycache__` are outside the accounting scope. A nested package outside the support directories is reported separately and makes the parent incomplete. Staging queues, curator state, unrelated profile directories, installation catalogs and plugin directories are not searched.
+
+For the pinned Hermes v1.0.2 format, the scanner understands a narrow subset of `config.yaml`: a top-level plain `skills:` mapping with `external_dirs` as a literal scalar, inline list or block list and `create_dir` as a literal scalar. Only non-overlapping absolute directories outside the selected profile (and outside the native base when selecting a named profile) are admitted; an exact reference to the local skills root is ignored. Up to eight entries are accepted. Links in root paths, env/home interpolation, relative roots, YAML aliases/merges and complex forms are unsupported. Prefer simple paths; known unsupported declarations are reported as coverage gaps. The scanner is not a general YAML interpreter and may not recognize every alternate spelling of a declaration. It does not reproduce project trust, plugin namespaces, platform filters, all native source discovery, or name resolution. Native lookup precedence (trusted project, local profile, create dir, external dirs) does not suppress any distinct physical package in this inventory. `native_coverage` is always `not_evaluated`.
+
+A direct directory symlink inside an observed root to an independently discovered package in that root is recorded as an alias without following it. Alias chains, cross-root links, parent-relative links, linked main/support files and escapes are not followed. Unsupported links in scope are flagged rather than silently counted. Aliases do not add storage. Bind mounts and hard links are not resolved to physical allocation: these are logical package-entry sizes, not disk blocks.
+
+## Identity and measurements
+
+An inventory ID is SHA-256 of the canonical, non-aliased path's filesystem bytes. It denotes a location in one profile's history, not an application-level identity. In-place edits and atomic file replacement at the location retain it. Moving/renaming a package, including archiving it, produces a different ID. Reusing a location reuses the ID but does not establish continuity of the underlying package (`continuity: location-only`). No name, inode, or digest matching infers a rename. Declared name (simple frontmatter scalar only), display name (declared name or directory fallback), path, profile-relative path, aliases and source remain separate.
+
+- `main_bytes`: exact bytes of the regular `SKILL.md`. `main_digest`: SHA-256 of those bytes.
+- `body_chars`: Unicode code points after the closing `---` line, including original newlines, using strict UTF-8. Without an opening delimiter the entire text is measured; an empty body is zero. Invalid UTF-8 or unterminated frontmatter makes this value unknown. Frontmatter recognition is delimiter/name extraction, not complete YAML validation.
+- `supporting_count` and `supporting_bytes`: regular in-scope files other than the main file, and their summed logical byte lengths. `package_bytes` is main plus supporting bytes.
+- `package_digest`: SHA-256 of compact ASCII JSON containing a sorted array of `[package-relative path, byte length, lowercase SHA-256]` entries, including the main file. File paths use `/`; metadata, alias spelling, timestamps, absolute paths and empty directories are not inputs. A matching digest is net content equality in this accounting scope, not proof that no intermediate change occurred.
+
+Reads use no-follow descriptors, bounded buffers, regular-file checks, and stat comparisons including a second directory walk. Limits: depth 48, 50,000 entries per root, 4 MiB main, 64 MiB per support file and 512 MiB of measured content per invocation. A sparse file is charged logical bytes. This is race detection, not a filesystem-wide atomic snapshot; writers can still change things after observation. No native locks are acquired. Invalid/unavailable individual values are JSON null; observed sums may be partial and have a separate `complete` flag.
+
+## Native markers and privacy
+
+For uniquely named local package directories, `.usage.json` can establish explicit boolean `locked` and `pinned`. Absence, non-booleans, ambiguous keys, external packages and archive entries do not establish false. Lock concerns mutation; pin is separate and does not block all edits. `created_by: agent` (or legacy `agent_created: true`) means curator-managed, not proof of authorship, since native adoption writes this marker. An explicit `created_by: installed` is reported as installed. Local `.bundled_manifest` marks known bundled directory names; overlap with agent management is conflicting. Hub lockfiles and historical suppression markers are not interpreted. External ownership describes the configured source, not who wrote it. Nothing here grants edit authority.
+
+Only manager-owned inventory state is written. No source contents, native config values other than admitted root paths, support content, pending proposals, usage counters, sessions or credentials are stored. Path names, declared names, digests and timestamps are private metadata; do not publish a real profile's JSON without reviewing it. Scan/report require no Hermes imports, adapter notifications, model or network.
+
+## Storage, reporting and recovery
+
+Linux with `/proc/self/fd` is required. `<profile>/skill-manager/state/inventory.sqlite3` uses SQLite rollback journal mode, private owned manager/state directories (0700 on creation) and a 0600 database; do not make them group/world-accessible. Profile binding uses the absolute root and directory device/inode. A moved profile/restored directory is a different binding even if its name is unchanged.
+
+The scanner pins the profile directory for local reads and checks the profile and state identity again before publication. Database and sidecar checks assume no hostile process with the same UID is concurrently rewriting the private state directory. Do not move or alter that directory while SQLite has it open.
+
+Schema 1 (`user_version`) has `profile` (binding), `scans` (ID, UTC observation timestamp, status, coverage and summary JSON), `packages` (ID/location key), and `observations` (scan/package association and measured JSON). A single transaction inserts the scan and observations; interrupted transactions cannot publish a partial set of rows. SQLite contention waits up to 500 ms before returning a storage error. History is append-only in this slice; retention policy is deferred. Do not automate exact comparisons across changes in scope or partial coverage.
+
+JSON fields when available: `schema_version`, `profile`, `scan_id`, `observed_at`, `status`, `coverage`, `scope`, `native_coverage`, `roots`, `discovered`, `observed`, `unobservable`, `errors` (fixed reason codes and scoped paths), `totals` (`observed_sum` and `complete` per metric), and `skills` (per-package rows). `last_complete_scan_id` identifies the last complete scan if any; `last_complete` includes that historical snapshot when the latest is partial. `unavailable`/`error` responses omit counts. A partial snapshot never asserts disappearance or erases the last complete snapshot; a complete scan establishes only the observed membership of its stated scope. `report` displays the stored timestamp, not a claim of freshness; there is no staleness threshold yet.
+
+For corruption, an unsupported schema, moved/copied binding or unsafe files: stop all inventory commands, keep the DB and any sidecars together, and investigate on a private copy. Do not delete journal files to bypass an error. Retry contention after the active writer finishes. To start fresh, preserve the entire manager `state` directory outside the profile, then run `scan` against the verified profile; history is not imported automatically. To remove inventory, stop inventory commands and archive or remove only the verified manager-owned inventory files (and its sidecars if present), independently of native skills and adapter removal. Never remove an unrecognized state directory or a symlink target as recovery.

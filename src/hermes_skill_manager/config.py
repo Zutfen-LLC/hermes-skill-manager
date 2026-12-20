@@ -3,7 +3,7 @@
 Manager configuration is profile-local and separate from native Hermes files::
 
     <profile-root>/skill-manager/config.json   # configuration (optional)
-    <profile-root>/skill-manager/state/        # reserved for future state (#4), never created here
+    <profile-root>/skill-manager/state/        # managed by inventory, never created here
 
 The current schema is intentionally minimal: only ``schema_version`` exists,
 because no feature settings are implemented in this slice. Missing
