@@ -226,6 +226,32 @@ assert main(['inventory', 'report', '--root', sys.argv[1], '--json']) == 0
             writer.execute('DELETE FROM observations')
         self.assertIn('inconsistent', self.run_scan(False)['error'])
 
+    def test_corrupt_totals_and_orphan_observations_are_rejected(self):
+        self.run_scan()
+        with closing(sqlite3.connect(self.db)) as writer, writer:
+            original, = writer.execute('SELECT summary FROM scans').fetchone()
+            modified = json.loads(original)
+            modified['totals']['main_bytes']['observed_sum'] += 1
+            writer.execute('UPDATE scans SET summary=?', (json.dumps(modified),))
+        self.assertIn('inconsistent inventory', self.run_scan(False)['error'])
+        with closing(sqlite3.connect(self.db)) as writer, writer:
+            writer.execute('UPDATE scans SET summary=?', (original,))
+            writer.execute("INSERT INTO observations VALUES(1,'orphan','{}')")
+        self.assertIn('inconsistent package', self.run_scan(False)['error'])
+
+    def test_config_disappearing_after_lookup_is_partial(self):
+        config = self.root / 'config.yaml'
+        config.write_text('skills: {}\n')
+
+        def vanish(fd, name, *args, **kwargs):
+            config.unlink()
+            return read_file(fd, name, *args, **kwargs)
+
+        with patch('hermes_skill_manager.inventory_roots.read_file', side_effect=vanish):
+            result = self.run_scan()
+        self.assertEqual(result['coverage'], 'partial')
+        self.assertIn('configured_roots_not_established', {e['reason'] for e in result['errors']})
+
     def test_unsupported_roots_and_uncertain_protection(self):
         (self.root / 'config.yaml').write_text("'skills':\n  'external_dirs': [/srv/synthetic]\n")
         skills = self.root / 'skills'

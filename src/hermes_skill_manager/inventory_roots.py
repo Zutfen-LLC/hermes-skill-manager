@@ -4,7 +4,7 @@ import os
 import re
 
 from .hermes import _UnknownYaml, _parse_inline_list, _strip_yaml_comment
-from .inventory_scan import open_dir, read_file
+from .inventory_scan import open_dir, read_file, signature
 
 LITERAL = re.compile(r"[A-Za-z0-9_./ -]+\Z")
 
@@ -78,14 +78,16 @@ def configured_stores(root, profile_fd=None):
     try:
         fd = open_dir(root) if profile_fd is None else os.dup(profile_fd)
         try:
-            data = read_file(fd, 'config.yaml', 2**20, capture=True)[2]
+            try:
+                initial = os.stat('config.yaml', dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                return [], []
+            data = read_file(fd, 'config.yaml', 2**20, signature(initial), capture=True)[2]
         finally:
             os.close(fd)
         entries = _parse_config(data.decode('utf-8'))
         if len(entries) > 8:
             raise ValueError
-    except FileNotFoundError:
-        return [], []
     except (ValueError, OSError, _UnknownYaml):
         return [], [{'path': 'config.yaml', 'reason': 'configured_roots_not_established'}]
 

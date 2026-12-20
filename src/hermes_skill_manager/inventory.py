@@ -88,17 +88,32 @@ def _schema(conn, binding, initialize):
         raise InventoryError('inventory database belongs to a different profile binding')
 
 
+def _totals(skills, coverage):
+    return {metric: {'observed_sum': sum(row[metric] for row in skills
+                                        if row[metric] is not None),
+                     'complete': coverage == 'complete' and all(row[metric] is not None for row in skills)}
+            for metric in METRICS}
+
+
 def _load(conn, scan_id):
     row = conn.execute('SELECT summary,status,coverage,observed_at FROM scans WHERE id=?',
                        (scan_id,)).fetchone()
     result = json.loads(row[0])
     result['scan_id'] = scan_id
-    result['skills'] = [json.loads(detail) for detail, in conn.execute(
-        'SELECT o.detail FROM observations o JOIN packages p ON p.id=o.package_id '
-        'WHERE o.scan_id=? ORDER BY p.path, p.id', (scan_id,))]
+    skills = []
+    for package_id, path, detail in conn.execute(
+            'SELECT o.package_id, p.path, o.detail FROM observations o '
+            'LEFT JOIN packages p ON p.id=o.package_id '
+            'WHERE o.scan_id=? ORDER BY p.path, o.package_id', (scan_id,)):
+        skill = json.loads(detail)
+        if path is None or skill['id'] != package_id or skill['path'] != json.loads(path):
+            raise InventoryError('inconsistent package identity; preserve the database for recovery')
+        skills.append(skill)
+    result['skills'] = skills
     observed = sum(skill['readability'] == 'observed' for skill in result['skills'])
     if (result['discovered'] != len(result['skills']) or result['observed'] != observed
             or result['unobservable'] != len(result['skills']) - observed
+            or result['totals'] != _totals(skills, result['coverage'])
             or (result['status'], result['coverage'], result['observed_at']) != row[1:]
             or (result['status'] == 'complete' and
                 (result['coverage'] != 'complete' or result['errors'] or
@@ -122,11 +137,7 @@ def _report(conn):
 def _publish(conn, root, profile_fd):
     report = observe(root, profile_fd)
     skills = report.pop('skills')
-    report['totals'] = {metric: {'observed_sum': sum(row[metric] for row in skills
-                                                   if row[metric] is not None),
-                                 'complete': report['coverage'] == 'complete' and
-                                 all(row[metric] is not None for row in skills)}
-                         for metric in METRICS}
+    report['totals'] = _totals(skills, report['coverage'])
     scan_id = conn.execute('INSERT INTO scans(observed_at,status,coverage,summary) VALUES(?,?,?,?)',
                            (report['observed_at'], report['status'], report['coverage'],
                             json.dumps(report))).lastrowid
