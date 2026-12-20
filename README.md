@@ -2,7 +2,7 @@
 
 Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise as the agent learns from new tasks.
 
-The standalone Python CLI (`hermes-skill-manager`) provides diagnostics and a filesystem inventory with profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory. Growth reporting, guidance and proposals are not implemented.
+The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory and advisory growth and maintenance reports from profile-local history. The optional observer-only Hermes adapter has bounded, transient notifications and is not needed for inventory. Authoring guidance and compaction proposals are not implemented.
 
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 
@@ -52,6 +52,8 @@ hermes-skill-manager doctor --root /path/to/profile --json
 
 hermes-skill-manager inventory scan --profile coder
 hermes-skill-manager inventory report --profile coder --json
+hermes-skill-manager inventory reconcile --profile coder
+hermes-skill-manager inventory maintenance --profile coder --json
 
 hermes-skill-manager adapter install --profile coder
 hermes-skill-manager adapter remove --profile coder
@@ -59,7 +61,7 @@ hermes-skill-manager adapter remove --profile coder
 
 Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`.
 
-Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md).
+Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md) and the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md).
 
 ## Diagnostics and exit codes
 

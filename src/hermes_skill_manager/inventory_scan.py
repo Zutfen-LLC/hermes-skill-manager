@@ -68,17 +68,18 @@ def read_file(fd, name, limit, expected=None, capture=False):
 
 
 def parse_main(data):
+    from .maintenance import analyze
     try:
         text = data.decode('utf-8')
     except UnicodeError:
-        return 'invalid_utf8', None, None, None
+        return 'invalid_utf8', None, None, None, None
     lines = text.splitlines(keepends=True)
     if not lines or lines[0].rstrip('\r\n') != '---':
-        return 'no_frontmatter', None, len(text), None
+        return 'no_frontmatter', None, len(text), None, analyze(text)
     end = next((i for i, line in enumerate(lines[1:], 1)
                 if line.rstrip('\r\n') == '---'), None)
     if end is None:
-        return 'unterminated_frontmatter', None, None, None
+        return 'unterminated_frontmatter', None, None, None, None
     names = re.findall(r'^name:[ \t]*([^\r\n]*?)[ \t]*\r?$', ''.join(lines[1:end]), re.M)
     token = names[0] if len(names) == 1 else ''
     quoted = len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'"
@@ -101,8 +102,9 @@ def parse_main(data):
         and (quoted or
              (name[0].isalpha() and name.lower() not in {'null', 'true', 'false', 'yes', 'no', 'on', 'off'}))
     ) else None
+    body = ''.join(lines[end + 1:])
     return ('delimited_frontmatter' if name else 'unknown_name', name,
-            len(''.join(lines[end + 1:])), native_name)
+            len(body), native_name, analyze(body))
 
 
 def metadata(fd, errors):
@@ -346,7 +348,7 @@ def _observe_store(root, store, timestamp, source, budget, profile_fd):
             body_chars=chars, supporting_count=len(supporting) if ok else None,
             supporting_bytes=sum(f[1] for f in supporting) if ok else None,
             package_bytes=sum(f[1] for f in files) if ok else None, package_digest=digest,
-            continuity='location-only'))
+            continuity='location-only', analysis=main[3][4] if main else None))
     return rows, [dict(issue, root=str(store)) for issue in walk.errors], walk.remaining
 
 

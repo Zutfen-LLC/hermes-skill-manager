@@ -84,6 +84,8 @@ sys.path.insert(0, sys.argv.pop(1))
 from hermes_skill_manager.cli import main
 assert main(['inventory', 'scan', '--root', sys.argv[1], '--json']) == 0
 assert main(['inventory', 'report', '--root', sys.argv[1], '--json']) == 0
+assert main(['inventory', 'reconcile', '--root', sys.argv[1], '--json']) == 0
+assert main(['inventory', 'maintenance', '--root', sys.argv[1], '--json']) == 0
 '''
         process = subprocess.run([sys.executable, '-IB', '-c', script, str(ROOT / 'src'),
                                   str(self.root)], capture_output=True, text=True,
