@@ -1,0 +1,5 @@
+name: hsm-probe
+version: 0.0.1
+manifest_version: 2
+api_version: 1
+description: Disposable synthetic hook recorder
