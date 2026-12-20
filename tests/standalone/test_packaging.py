@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+from hashlib import sha256
 import json
 import os
 import shutil
@@ -131,6 +132,31 @@ class PackagingTests(unittest.TestCase):
             )
             self.assertEqual(inventory.returncode, 0, inventory.stderr + inventory.stdout)
             self.assertEqual(json.loads(inventory.stdout)["discovered"], 1)
+        main_file = profile / "skills/SKILL.md"
+        main_file.write_text("é" * 4500, encoding="utf-8")
+        metadata = profile / "skills/.usage.json"
+        metadata.write_text("{}", encoding="utf-8")
+        hashes = {p: sha256(p.read_bytes()).hexdigest() for p in (main_file, metadata)}
+
+        def preview(action, *args, code=0):
+            result = subprocess.run(
+                [str(script), "inventory", action, "--root", str(profile), *args],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+            return result.stdout
+
+        preview("reconcile", "--retain-scans", "3")
+        report = json.loads(preview("maintenance", "--json"))
+        candidate, = report["candidates"]
+        self.assertEqual(candidate["body_chars"], 4500)
+        self.assertEqual(candidate["band"], "normal")
+        self.assertEqual(candidate["growth"]["body_chars"]["delta"], 4490)
+        selected = json.loads(preview("maintenance", "--location", candidate["id"], "--json"))
+        self.assertEqual(len(selected["history"]), 2)
+        self.assertIn("rapid_absolute_growth", preview("maintenance"))
+        preview("maintenance", "--body-thresholds", "12000", "12000", "24000", "40000", code=2)
+        self.assertEqual(hashes, {p: sha256(p.read_bytes()).hexdigest() for p in hashes})
         adapter_install = subprocess.run(
             [str(script), "adapter", "install", "--root", str(profile)],
             env=env, capture_output=True, text=True, timeout=30,

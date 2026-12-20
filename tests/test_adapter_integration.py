@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -229,6 +230,33 @@ assert _pinned_guard('folder') is None
         self.assertTrue((self.profile / "skills" / "learn-consumer-error" / "SKILL.md").exists())
         self._run_worker("saturation", HSM_OPS_NAME="fixture-saturation-ops")
         self.assertTrue((self.profile / "skills" / "fixture-saturation-ops" / "SKILL.md").exists())
+
+    def test_busy_reconciliation_does_not_block_native_learning(self) -> None:
+        self._install_adapter()
+        config = self._write_config(enabled=True)
+        (self.profile / "skills").mkdir()
+        args = ["inventory", "reconcile", "--root", str(self.profile), "--json"]
+        first = self._manager_cli(args)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        db = self.profile / "skill-manager/state/inventory.sqlite3"
+        conn = sqlite3.connect(db)
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            busy = self._manager_cli(args)
+            self.assertEqual(busy.returncode, 1, busy.stdout + busy.stderr)
+            self.assertIn("SQLITE_BUSY", json.loads(busy.stdout)["error"])
+            self._run_worker("consumer_error", HSM_OPS_NAME="fixture-busy-ops", timeout=180)
+            self.assertEqual(conn.execute("SELECT count(*) FROM scans").fetchone(), (1,))
+        finally:
+            conn.close()
+        self.assertTrue((self.profile / "skills" / "learn-consumer-error" / "SKILL.md").exists())
+        last = self._manager_cli(args)
+        self.assertEqual(last.returncode, 0, last.stdout + last.stderr)
+        current = self._manager_cli(["inventory", "maintenance", "--root", str(self.profile), "--json"])
+        self.assertEqual(current.returncode, 0, current.stdout + current.stderr)
+        self.assertTrue(any(row["display_name"] == "learn-consumer-error" and row["change"] == "newly_observed"
+                            for row in json.loads(current.stdout)["locations"]))
+        self.assertTrue(config.is_file())
 
     def test_missing_hook_data_and_invalid_manager_config_do_not_break_native_ops(self) -> None:
         self._install_adapter()

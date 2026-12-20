@@ -7,6 +7,7 @@ import stat
 
 from .config import MANAGER_DIR_NAME, MANAGER_STATE_NAME
 from .inventory_scan import DIR, observe, open_dir
+from . import maintenance
 from .profiles import profile_eligibility
 
 DB = 'inventory.sqlite3'
@@ -146,13 +147,53 @@ def _publish(conn, root, profile_fd):
                      (row['id'], json.dumps(row['path'])))
         conn.execute('INSERT INTO observations VALUES(?,?,?)',
                      (scan_id, row['id'], json.dumps(row)))
+    return scan_id, report
 
 
-def run_inventory(selection, scan):
+def _retain(conn, limit):
+    # Keep two complete observations even through a long run of partial scans.
+    expired = """SELECT id FROM scans WHERE id NOT IN (SELECT id FROM scans ORDER BY id DESC LIMIT ?)
+        AND id NOT IN (SELECT id FROM scans WHERE status='complete' ORDER BY id DESC LIMIT 2)"""
+    conn.execute(f'DELETE FROM observations WHERE scan_id IN ({expired})', (limit,))
+    count = conn.execute(f'DELETE FROM scans WHERE id IN ({expired})', (limit,)).rowcount
+    conn.execute('DELETE FROM packages WHERE id NOT IN (SELECT package_id FROM observations)')
+    return count
+
+
+def _maintenance(conn, latest, location, thresholds, absolute, proportional):
+    prior_id, = conn.execute("SELECT max(id) FROM scans WHERE status='complete' AND id<?",
+                             (latest['scan_id'],)).fetchone()
+    previous = _load(conn, prior_id) if prior_id is not None else None
+    history = []
+    for scan_id, observed_at, status, coverage, summary, detail in conn.execute(
+            'SELECT s.id,s.observed_at,s.status,s.coverage,s.summary,o.detail FROM scans s '
+            'LEFT JOIN observations o ON o.scan_id=s.id AND o.package_id=? ORDER BY s.id DESC', (location,)):
+        entry = dict(scan_id=scan_id, observed_at=observed_at, status=status, coverage=coverage)
+        if location is not None:
+            if detail is not None:
+                entry['location'] = json.loads(detail)
+                if entry['location']['id'] != location:
+                    raise InventoryError('inconsistent package history; preserve the database for recovery')
+            else:
+                entry['membership'] = ('not_observed' if status == 'complete' and
+                                       maintenance.compatible(latest, json.loads(summary)) else 'unknown')
+        history.append(entry)
+    report = maintenance.build(latest, previous, history, thresholds, absolute, proportional)
+    if location is not None:
+        for key in ('locations', 'candidates', 'no_longer_observed'):
+            report[key] = [row for row in report[key] if row['id'] == location]
+        report['location_filter'] = location
+    return report
+
+
+def run_inventory(selection, scan, *, retention=maintenance.RETENTION, assessment=False,
+                  location=None, thresholds=maintenance.THRESHOLDS,
+                  absolute=maintenance.ABS_RATE, proportional=maintenance.PCT_RATE):
     root = selection.root
     result = {'schema_version': VERSION, 'profile': {'root': str(root) if root else None,
                                                        'name': selection.name}}
     try:
+        maintenance.validate_policy(retention, thresholds, absolute, proportional)
         if selection.error or root is None:
             raise InventoryError(selection.error or 'profile unavailable')
         eligibility = profile_eligibility(root)
@@ -182,12 +223,19 @@ def run_inventory(selection, scan):
                 conn.execute('BEGIN IMMEDIATE' if scan else 'BEGIN')
                 _schema(conn, binding, scan)
                 if scan:
-                    _publish(conn, root, profile_fd)
+                    _report(conn)  # Do not prune past a malformed established baseline.
+                    scan_id, summary = _publish(conn, root, profile_fd)
+                    expired = _retain(conn, retention)
+                    summary['retention'] = {'recent_limit': retention, 'expired_observations': expired}
+                    conn.execute('UPDATE scans SET summary=? WHERE id=?', (json.dumps(summary), scan_id))
                     with _state(root, False) as (current_state, _, current_binding):
                         if (current_binding != binding or not os.path.samestat(os.fstat(fd), os.fstat(current_state))
                                 or _check_files(current_state) != exists):
                             raise InventoryError('profile or inventory storage moved during scan')
-                result.update(_report(conn))
+                report = _report(conn)
+                if assessment and 'skills' in report:
+                    report = _maintenance(conn, report, location, thresholds, absolute, proportional)
+                result.update(report)
     except FileNotFoundError:
         result['status'] = 'error' if scan else 'unavailable'
         if scan:
@@ -207,6 +255,8 @@ def render_inventory(result):
     if 'error' in result:
         lines.append(result['error'])
     if 'skills' in result:
+        if 'retention' in result and result['retention']['expired_observations']:
+            lines.append(f"Expired stored observations: {result['retention']['expired_observations']}")
         lines.append(f"Scan {result['scan_id']} at {result['observed_at']}; "
                      f"coverage: {result['coverage']} ({result['scope']}; not native coverage)")
         lines.append(f"Discovered {result['discovered']}; measured {result['observed']}; "
