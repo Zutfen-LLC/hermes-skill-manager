@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from typing import Optional, Sequence
 
@@ -95,15 +96,24 @@ def _resolve_for_cli(parser: argparse.ArgumentParser, args: argparse.Namespace) 
         parser.error(str(exc))
 
 
-def _adapter_config_warning(root) -> Optional[str]:
-    config = inspect_hermes_config(root)
+def _native_hermes_prefix(selection: ProfileSelection) -> str:
+    if selection.name and selection.name != "default":
+        return f"hermes -p {selection.name}"
+    if selection.source == "explicit-root" and selection.root is not None:
+        return f"HERMES_HOME={shlex.quote(str(selection.root))} hermes"
+    return "hermes"
+
+
+def _adapter_config_warning(selection: ProfileSelection) -> Optional[str]:
+    config = inspect_hermes_config(selection.root)
     if not config.lists_known or config.enabled_names is None or config.disabled_names is None:
         return None
     if ADAPTER_NAME in config.enabled_names or ADAPTER_NAME in config.disabled_names:
+        prefix = _native_hermes_prefix(selection)
         return (
             "Native Hermes config still references hermes-skill-manager; run "
-            "`hermes plugins remove hermes-skill-manager` for the profile (or remove it from "
-            "plugins.enabled/plugins.disabled) to finish cleanup."
+            f"`{prefix} plugins remove hermes-skill-manager` for the profile "
+            "(or remove it from plugins.enabled/plugins.disabled) to finish cleanup."
         )
     return None
 
@@ -153,8 +163,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 return 0
             print(f"Installed adapter at {destination}")
             print("Native Hermes config was not modified.")
-            print("Enable it with Hermes's native command: "
-                  "`hermes plugins enable hermes-skill-manager` for this profile.")
+            prefix = _native_hermes_prefix(selection)
+            print(f"Enable it with Hermes's native command: "
+                  f"`{prefix} plugins enable hermes-skill-manager` for this profile.")
             return 0
         if args.adapter_command == "remove":
             try:
@@ -167,7 +178,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 return 0
             print(f"Removed adapter from {destination}")
             print("Native Hermes config was not modified.")
-            warning = _adapter_config_warning(selection.root)
+            warning = _adapter_config_warning(selection)
             if warning:
                 print(f"warning: {warning}")
             return 0

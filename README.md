@@ -63,7 +63,7 @@ Examples use synthetic profile names and paths. The CLI never modifies native He
 - `manager`: package version, Python runtime and compatibility.
 - `profile`: selected profile name/root, selection source, availability, readability/writability, skills directory and manager paths.
 - `config`: manager configuration path, status (`missing`, `valid`, `invalid`, `unreadable`, `unavailable`) and schema version.
-- `hermes`: presence (`detected`, `not_found`, `unknown`), install root, version/revision (from `install-stamp.json` when present), compatibility and native plugin-list parse status. Hermes is detected read-only at `$HOME/.hermes/hermes-agent` (or `<profile-root>/hermes-agent`); nothing from Hermes is imported or executed. Plugin names are not echoed.
+- `hermes`: presence (`detected`, `not_found`, `unknown`), install root, version/revision (from `install-stamp.json` when present), compatibility and native plugin-list parse status. Hermes is detected read-only at `${HERMES_HOME:-$HOME/.hermes}/hermes-agent` (and the derived Hermes root's `hermes-agent`); nothing from Hermes is imported or executed. Plugin names are not echoed.
 - `adapter`: installation state, manifest validity, configured enablement and `runtime_loaded: "unverified"`.
 - `checks`: named checks with statuses `ok`, `unknown`, `unavailable`, `incompatible` or `error`.
 - `status` and `exit_code`.
@@ -81,10 +81,17 @@ The adapter is never reported as operational merely because files exist. Diagnos
 Profile selection precedence (highest first):
 
 1. `--root PATH` (explicit profile root).
-2. `--profile NAME` (`default` or `$HOME/.hermes/profiles/<name>`).
+2. `--profile NAME` (`default` or `<hermes-root>/profiles/<name>`).
 3. `HERMES_HOME` (must be an absolute path).
-4. Sticky `$HOME/.hermes/active_profile` file (Hermes convention).
-5. Default `$HOME/.hermes`.
+4. Sticky `<hermes-root>/active_profile` file (Hermes convention).
+5. Default `<hermes-root>` (`$HOME/.hermes` when `HERMES_HOME` is unset).
+
+`<hermes-root>` follows Hermes's rules: when `HERMES_HOME` is unset it is `$HOME/.hermes`; a `HERMES_HOME` under `$HOME/.hermes` keeps that native root; a custom absolute `HERMES_HOME` is the root itself (or the parent of its `profiles/` directory when it points at `<root>/profiles/<name>`). Profile names are normalized like Hermes: `default` is case-insensitive, other names are lowercased and must match `[a-z0-9][a-z0-9_-]{0,63}` without reserved names (`hermes`, `default`, `test`, `tmp`, `root`, `sudo`). Named profile directories must exist with a Hermes identity marker (`config.yaml`, `.env`, `SOUL.md`, `profile.yaml`, `auth.json` or `state.db`) and not be tombstoned to count as available. Example:
+
+```sh
+# custom deployment root: named profiles live under /srv/team-hermes/profiles/
+HERMES_HOME=/srv/team-hermes hermes-skill-manager doctor --profile coder --json
+```
 
 Manager-owned files are profile-local and separate from native Hermes files:
 

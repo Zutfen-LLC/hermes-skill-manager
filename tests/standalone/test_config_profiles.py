@@ -21,7 +21,8 @@ from hermes_skill_manager.config import (  # noqa: E402
 )
 from hermes_skill_manager.hermes import inspect_hermes_config, parse_plugin_lists  # noqa: E402
 from hermes_skill_manager.profiles import (  # noqa: E402
-    ProfileSelectionError, default_hermes_base, resolve_profile, validate_profile_name,
+    ProfileSelectionError, default_hermes_base, hermes_base_root, normalize_profile_name,
+    resolve_profile, validate_profile_name,
 )
 
 
@@ -35,17 +36,28 @@ class ProfileResolutionTests(unittest.TestCase):
         self.assertTrue(root_selected.requested)
 
         profile_selected = resolve_profile(profile="coder", env=env)
-        self.assertEqual(profile_selected.root, Path("/home/fixture/.hermes/profiles/coder"))
+        self.assertEqual(profile_selected.root, Path("/srv/env-home/profiles/coder"))
         self.assertEqual(profile_selected.name, "coder")
         self.assertEqual(profile_selected.source, "explicit-profile")
+        self.assertTrue(profile_selected.named)
 
         default_profile = resolve_profile(profile="default", env=env)
-        self.assertEqual(default_profile.root, Path("/home/fixture/.hermes"))
+        self.assertEqual(default_profile.root, Path("/srv/env-home"))
         self.assertEqual(default_profile.name, "default")
+        self.assertFalse(default_profile.named)
 
         env_selected = resolve_profile(env=env)
         self.assertEqual(env_selected.root, Path("/srv/env-home"))
+        self.assertEqual(env_selected.name, "default")
         self.assertEqual(env_selected.source, "hermes_home")
+
+        # Mixed-case input normalizes like Hermes.
+        cased = resolve_profile(profile="Coder", env={"HOME": "/home/fixture"})
+        self.assertEqual(cased.name, "coder")
+        self.assertEqual(cased.root, Path("/home/fixture/.hermes/profiles/coder"))
+        default_cased = resolve_profile(profile="Default", env={"HOME": "/home/fixture"})
+        self.assertEqual(default_cased.name, "default")
+        self.assertEqual(default_cased.root, Path("/home/fixture/.hermes"))
 
         with tempfile.TemporaryDirectory(prefix="hsm003-profiles-") as tmp:
             home = Path(tmp)
@@ -57,6 +69,12 @@ class ProfileResolutionTests(unittest.TestCase):
             self.assertEqual(sticky.name, "sticky")
             self.assertEqual(sticky.root, base / "profiles" / "sticky")
             self.assertTrue(sticky.requested)
+            self.assertTrue(sticky.named)
+
+            (base / "active_profile").write_text("Default\n", encoding="utf-8")
+            normalized = resolve_profile(env={"HOME": str(home)})
+            self.assertEqual(normalized.name, "default")
+            self.assertEqual(normalized.root, base)
 
             (base / "active_profile").unlink()
             default = resolve_profile(env={"HOME": str(home)})
@@ -64,6 +82,40 @@ class ProfileResolutionTests(unittest.TestCase):
             self.assertEqual(default.name, "default")
             self.assertEqual(default.root, base)
             self.assertFalse(default.requested)
+
+    def test_custom_hermes_home_root_and_profile_shaped_value(self) -> None:
+        env = {"HOME": "/home/fixture", "HERMES_HOME": "/srv/team-hermes"}
+        self.assertEqual(hermes_base_root(env), Path("/srv/team-hermes"))
+        self.assertEqual(
+            resolve_profile(profile="coder", env=env).root,
+            Path("/srv/team-hermes/profiles/coder"),
+        )
+        self.assertEqual(resolve_profile(profile="default", env=env).root, Path("/srv/team-hermes"))
+
+        profile_env = {"HOME": "/home/fixture",
+                       "HERMES_HOME": "/srv/team-hermes/profiles/coder"}
+        self.assertEqual(hermes_base_root(profile_env), Path("/srv/team-hermes"))
+        self.assertEqual(
+            resolve_profile(profile="coder", env=profile_env).root,
+            Path("/srv/team-hermes/profiles/coder"),
+        )
+        self.assertEqual(
+            resolve_profile(profile="default", env=profile_env).root,
+            Path("/srv/team-hermes"),
+        )
+        selected = resolve_profile(env=profile_env)
+        self.assertEqual(selected.root, Path("/srv/team-hermes/profiles/coder"))
+        self.assertEqual(selected.name, "coder")
+        self.assertTrue(selected.named)
+
+        # HERMES_HOME under the native home keeps the native root (profile mode).
+        native_profile_env = {"HOME": "/home/fixture",
+                              "HERMES_HOME": "/home/fixture/.hermes/profiles/coder"}
+        self.assertEqual(hermes_base_root(native_profile_env), Path("/home/fixture/.hermes"))
+        self.assertEqual(
+            resolve_profile(profile="coder", env=native_profile_env).root,
+            Path("/home/fixture/.hermes/profiles/coder"),
+        )
 
     def test_root_name_derivation(self) -> None:
         env = {"HOME": "/home/fixture"}
@@ -76,8 +128,12 @@ class ProfileResolutionTests(unittest.TestCase):
     def test_invalid_selection_errors(self) -> None:
         with self.assertRaises(ProfileSelectionError):
             resolve_profile(profile="p1", root="/tmp/x", env={"HOME": "/tmp/h"})
-        for bad in ("", ".", "..", "../escape", "a/b", "a\\b", "-leading", "x" * 65, "a b"):
-            with self.assertRaises(ProfileSelectionError):
+        self.assertEqual(normalize_profile_name(" Coder "), "coder")
+        self.assertEqual(validate_profile_name(" Default "), "default")
+        self.assertEqual(validate_profile_name("Coder"), "coder")
+        for bad in ("", "   ", ".", "..", "../escape", "a/b", "a\\b", "-leading",
+                    "x" * 65, "a b", "a.b", "root", "hermes", "test", "tmp", "sudo"):
+            with self.assertRaises(ProfileSelectionError, msg=bad):
                 validate_profile_name(bad)
         with self.assertRaises(ProfileSelectionError):
             resolve_profile(profile="bad name", env={"HOME": "/tmp/h"})
@@ -117,6 +173,32 @@ class ProfileResolutionTests(unittest.TestCase):
             self.assertEqual(report["profile"]["requested"], False)
             profile_check = next(c for c in report["checks"] if c["id"] == "profile.filesystem")
             self.assertEqual(profile_check["status"], "unavailable")
+
+    def test_named_profile_must_carry_hermes_identity_markers(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="hsm003-profiles-") as tmp:
+            home = Path(tmp)
+            root = home / ".hermes" / "profiles" / "ghost"
+            root.mkdir(parents=True)
+            result, report = run_json(["doctor", "--profile", "ghost", "--json"], home)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(report["profile"]["available"], False)
+            self.assertEqual(report["profile"]["reason"], "missing_identity_markers")
+            self.assertEqual(report["profile"]["identity_markers_present"], False)
+            self.assertEqual(report["adapter"]["state"], "unavailable")
+
+            (root / "SOUL.md").write_text("# synthetic\n", encoding="utf-8")
+            result, report = run_json(["doctor", "--profile", "ghost", "--json"], home)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(report["profile"]["available"], True)
+            self.assertEqual(report["profile"]["identity_markers_present"], True)
+
+            tombstone = home / ".hermes" / "profiles" / ".deleted"
+            tombstone.mkdir()
+            (tombstone / "ghost").write_text("deleted\n", encoding="utf-8")
+            result, report = run_json(["doctor", "--profile", "ghost", "--json"], home)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(report["profile"]["reason"], "tombstoned")
+            self.assertTrue(report["profile"]["tombstoned"])
 
     def test_root_that_is_a_file_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory(prefix="hsm003-profiles-") as tmp:

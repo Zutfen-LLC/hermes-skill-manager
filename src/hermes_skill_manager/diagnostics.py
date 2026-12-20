@@ -11,7 +11,12 @@ from . import PACKAGE_NAME, __version__
 from .adapter import inspect_adapter
 from .config import inspect_manager_config, manager_dir, manager_state_dir
 from .hermes import inspect_hermes
-from .profiles import ProfileSelection, resolve_profile
+from .profiles import (
+    ProfileSelection,
+    profile_has_identity,
+    profile_is_tombstoned,
+    resolve_profile,
+)
 
 SCHEMA_VERSION = 1
 PYTHON_REQUIREMENT = ">=3.11"
@@ -48,8 +53,21 @@ def _profile_section(selection: ProfileSelection, env: Mapping[str, str]) -> tup
                 reason = "missing"
         except OSError:
             reason = "inaccessible"
-    available = bool(is_dir and readable)
-    root_available = bool(is_dir and readable)
+    identity_markers_present: Optional[bool] = None
+    tombstoned = False
+    if root is not None and is_dir and selection.named:
+        identity_markers_present = profile_has_identity(root)
+        tombstoned = profile_is_tombstoned(root)
+        if reason is None:
+            if tombstoned:
+                reason = "tombstoned"
+            elif not identity_markers_present:
+                reason = "missing_identity_markers"
+    available = bool(
+        is_dir and readable
+        and (not selection.named or (bool(identity_markers_present) and not tombstoned))
+    )
+    root_available = available
     skills: dict = {
         "path": str(root / "skills") if root is not None else None,
         "exists": False,
@@ -80,6 +98,7 @@ def _profile_section(selection: ProfileSelection, env: Mapping[str, str]) -> tup
         "root": str(root) if root is not None else None,
         "selection_source": selection.source,
         "requested": selection.requested,
+        "named_profile": selection.named,
         "error": selection.error,
         "available": available,
         "exists": exists,
@@ -87,6 +106,8 @@ def _profile_section(selection: ProfileSelection, env: Mapping[str, str]) -> tup
         "readable": readable,
         "writable": writable,
         "reason": reason,
+        "identity_markers_present": identity_markers_present,
+        "tombstoned": tombstoned,
         "skills_directory": skills,
         "manager_directory": {
             "path": str(manager_path) if manager_path is not None else None,
@@ -135,6 +156,12 @@ def build_report(selection: Optional[ProfileSelection] = None, *,
         checks.append(_check("profile.filesystem", "error", "profile root is not a directory"))
     elif not profile["readable"]:
         checks.append(_check("profile.filesystem", "error", "profile root is not readable"))
+    elif profile["reason"] == "missing_identity_markers":
+        checks.append(_check("profile.filesystem", "error",
+                             "named profile directory lacks Hermes identity markers"))
+    elif profile["reason"] == "tombstoned":
+        checks.append(_check("profile.filesystem", "error",
+                             "named profile directory is marked deleted"))
     else:
         checks.append(_check("profile.filesystem", "ok", "profile root is readable"))
 

@@ -98,8 +98,9 @@ def write_manager_config(root: Path, content) -> Path:
 
 def fake_hermes_install(home: Path, *, version: str | None = "1.0.2",
                         revision: str | None = "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
-                        required_files: bool = True, stamp: bool = True) -> Path:
-    install = home / ".hermes" / "hermes-agent"
+                        required_files: bool = True, stamp: bool = True,
+                        install_root: Path | None = None) -> Path:
+    install = install_root if install_root is not None else home / ".hermes" / "hermes-agent"
     (install / "hermes_cli").mkdir(parents=True, exist_ok=True)
     (install / "hermes_cli" / "plugins_manifest.py").write_text("# fixture\n", encoding="utf-8")
     (install / "hermes_constants.py").write_text("# fixture\n", encoding="utf-8")

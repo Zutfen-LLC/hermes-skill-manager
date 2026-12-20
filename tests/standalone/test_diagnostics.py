@@ -58,6 +58,29 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(report["hermes"]["stamp_status"], "missing")
         self.assertEqual(report["hermes"]["compatibility"], "unknown")
 
+    def test_custom_hermes_home_resolves_named_profile_and_install(self) -> None:
+        custom_root = self.tmp / "team-hermes"
+        profile_root = custom_root / "profiles" / "coder"
+        write_profile_config(profile_root, "plugins:\n  enabled: []\n")
+        fake_hermes_install(self.tmp, install_root=custom_root / "hermes-agent")
+        env = {"HERMES_HOME": str(custom_root)}
+
+        result, report = run_json(["doctor", "--profile", "Coder", "--json"], self.tmp, env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["profile"]["root"], str(profile_root))
+        self.assertEqual(report["profile"]["name"], "coder")
+        self.assertTrue(report["profile"]["named_profile"])
+        self.assertEqual(report["profile"]["identity_markers_present"], True)
+        self.assertEqual(report["hermes"]["presence"], "detected")
+        self.assertEqual(report["hermes"]["install_root"], str(custom_root / "hermes-agent"))
+        self.assertEqual(report["hermes"]["compatibility"], "supported")
+
+        result, report = run_json(["doctor", "--json"], self.tmp, env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["profile"]["root"], str(custom_root))
+        self.assertEqual(report["profile"]["name"], "default")
+        self.assertEqual(report["hermes"]["compatibility"], "supported")
+
     def test_incompatible_hermes_tree_and_unrecognized_candidate(self) -> None:
         root = self.tmp / ".hermes" / "profiles" / "p1"
         write_profile_config(root, "plugins:\n  enabled: []\n")

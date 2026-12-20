@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Optional
 
-from .profiles import default_hermes_base
+from .profiles import ProfileSelectionError, default_hermes_base, hermes_base_root, hermes_env_home
 
 TESTED_VERSION = "1.0.2"
 TESTED_REVISION = "750c82d8c6ea29fe0d431cd71d4baef86692eb64"
@@ -339,10 +339,19 @@ def _read_stamp(root: Path) -> tuple[str, Optional[str], Optional[str]]:
     return "valid", version, revision
 
 
-def _candidate_roots(profile_root: Optional[Path], env: Mapping[str, str]) -> list[Path]:
-    candidates = [default_hermes_base(env) / "hermes-agent"]
-    if profile_root is not None:
-        candidates.append(profile_root / "hermes-agent")
+def _candidate_roots(env: Mapping[str, str]) -> list[Path]:
+    candidates: list[Path] = []
+    try:
+        env_home = hermes_env_home(env)
+        if env_home is not None:
+            candidates.append(env_home / "hermes-agent")
+    except ProfileSelectionError:
+        env_home = None
+    try:
+        candidates.append(hermes_base_root(env) / "hermes-agent")
+    except ProfileSelectionError:
+        pass
+    candidates.append(default_hermes_base(env) / "hermes-agent")
     unique: list[Path] = []
     seen: set[str] = set()
     for candidate in candidates:
@@ -357,7 +366,7 @@ def inspect_hermes(profile_root: Optional[Path], env: Optional[Mapping[str, str]
     env = os.environ if env is None else env
     config = inspect_hermes_config(profile_root)
     first_unrecognized: Optional[Path] = None
-    for candidate in _candidate_roots(profile_root, env):
+    for candidate in _candidate_roots(env):
         try:
             if not candidate.is_dir():
                 continue
