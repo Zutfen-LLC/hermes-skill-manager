@@ -90,9 +90,13 @@ class F01Costs(ProposalTestBase):
 
 
 class F02Identity(ProposalTestBase):
+    refusal_attempt = 0
+
     def refuse(self, selector='cat/demo', reason=None):
         before = snapshot(self.root)
-        out = self.tmp / 'artifacts'
+        self.refusal_attempt += 1
+        out = self.tmp / f'artifacts-{self.refusal_attempt}'
+        existing = set(self.tmp.iterdir())
         transmit = unittest.mock.Mock()
         report = proposals.run_proposal(self.root, selector, artifact_dir=out,
                                        provider_config=ProviderConfig(name='fake', max_cost_usd=1, on_call=transmit))
@@ -102,7 +106,7 @@ class F02Identity(ProposalTestBase):
             self.assertEqual(report['reason'], reason)
         self.assertFalse(out.exists())
         self.assertEqual(snapshot(self.root), before)
-        self.assertEqual(list(self.tmp.iterdir()), [self.root])
+        self.assertEqual(set(self.tmp.iterdir()), existing)
 
     def test_declared_collision_with_other_basename(self):
         self.write('cat/demo', 'declared')
@@ -168,7 +172,7 @@ class F02Identity(ProposalTestBase):
 
         report = proposals.run_proposal(self.root, 'cat/demo', artifact_dir=out,
                                        provider_config=ProviderConfig(name='fake', max_cost_usd=1, on_call=add_peer))
-        self.assertEqual(report['reason'], 'protection_changed')
+        self.assertEqual(report.get('reason'), 'protection_changed')
         self.assertFalse(out.exists())
         self.assertEqual(snapshot(self.root), wrote_peer[0])
         self.assertEqual(snapshot(self.root / 'skills' / 'cat' / 'demo'), source)
@@ -190,6 +194,7 @@ class F03Occurrences(ProposalTestBase):
                 self.write('demo', body=body)
                 before = snapshot(self.root)
                 report = proposals.run_proposal(self.root, 'demo')
+                self.assertIn('proposal', report, report.get('reason'))
                 result = report['proposal']
                 self.assertEqual(result['plan']['actions']['deduplicate'], 0)
                 self.assertTrue(any('duplicate' in row['code'] for row in result['warnings']))
@@ -261,7 +266,7 @@ class AdditionalReview(ProposalTestBase):
         for out in (external / 'artifact', create):
             with self.subTest(out=out):
                 report = proposals.run_proposal(self.root, 'demo', artifact_dir=out, provider_config=config)
-                self.assertEqual(report['reason'], 'artifact_inside_native_skills')
+                self.assertEqual(report.get('reason'), 'artifact_inside_native_skills')
                 self.assertFalse(out.exists())
         transmit.assert_not_called()
         self.assertEqual(snapshot(self.root), before)
