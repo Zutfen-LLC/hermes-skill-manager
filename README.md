@@ -2,11 +2,13 @@
 
 Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise as the agent learns from new tasks.
 
-**Status — planning.** There is no installable plugin yet. The [first milestone](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/1) is a local, read-only report showing which skills are growing and why.
+**Status — foundation implemented, inventory not yet shipped.** This repository currently ships a standalone Python CLI (`hermes-skill-manager`) with read-only diagnostics and profile/configuration resolution, plus an optional observer-only Hermes adapter with bounded, transient notifications. Inventory scanning, SQLite storage, growth reporting, guidance and proposals are planned in later issues and are **not** implemented yet.
+
+No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 
 ## Why skill size matters
 
-Hermes loads the full `SKILL.md` when it uses a skill. A troubleshooting procedure that accumulates a new incident report after every run can eventually bury the instructions the agent needs. [Hermes already supports on-demand references and advisory linting](https://hermesagent.com/docs/user-guide/features/skills). This plugin will track changes over time and help maintainers decide where to consolidate.
+Hermes loads the full `SKILL.md` when it uses a skill. A troubleshooting procedure that accumulates a new incident report after every run can eventually bury the instructions the agent needs. [Hermes already supports on-demand references and advisory linting](https://hermesagent.com/docs/user-guide/features/skills). This project will track changes over time and help maintainers decide where to consolidate.
 
 For example, three reports about failed CI retries might all teach the same rule.
 
@@ -14,26 +16,186 @@ For example, three reports about failed CI retries might all teach the same rule
 
 Keep that rule beside the verification step. Put provider-specific commands in a linked reference and leave individual run histories in the issue tracker. If a particular failure requires a different recovery step, preserve that exception.
 
-## Planned workflow
+## Install and remove the standalone CLI
 
-1. **Measure growth.** Compare local snapshots of each skill, including its supporting files. Surface rapid growth, repeated paragraphs and possible incident logs.
-2. **Guide updates.** Encourage Hermes to revise the relevant step when it learns something new. Size thresholds are advisory. A long, necessary procedure can stay long.
-3. **Review proposed changes.** Inspect a diff showing which rules moved, what stayed in the main instructions and how much the whole package changed.
-4. **Apply and recover.** Recheck the source, permissions and locks before applying an approved change. Verify a backup first and support rollback.
+Supported Python versions: Python 3.11 and later (declared `>=3.11`; locally exercised on CPython 3.11, 3.13 and 3.14; automated CI runs standalone tests on 3.13 and native Hermes integration on 3.14). Runtime dependencies: none beyond the standard library.
+
+```sh
+git clone https://github.com/Zutfen-LLC/hermes-skill-manager
+cd hermes-skill-manager
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+hermes-skill-manager --version
+hermes-skill-manager doctor
+```
+
+Remove the CLI:
+
+```sh
+python -m pip uninstall hermes-skill-manager
+rm -rf .venv
+```
+
+`python -m hermes_skill_manager` is an equivalent module entry point.
+
+## CLI commands
+
+```sh
+hermes-skill-manager --help
+hermes-skill-manager --version
+
+hermes-skill-manager doctor
+hermes-skill-manager doctor --json
+hermes-skill-manager doctor --profile coder
+hermes-skill-manager doctor --root /path/to/profile --json
+
+hermes-skill-manager adapter install --profile coder
+hermes-skill-manager adapter remove --profile coder
+```
+
+Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`.
+
+## Diagnostics and exit codes
+
+`doctor` is read-only. It does not create profile, manager or state directories. With `--json` it emits a stable document (`schema_version: 1`) containing:
+
+- `manager`: package version, Python runtime and compatibility.
+- `profile`: selected profile name/root, selection source, availability, readability/writability, skills directory and manager paths.
+- `config`: manager configuration path, status (`missing`, `valid`, `invalid`, `unreadable`, `unavailable`) and schema version.
+- `hermes`: presence (`detected`, `not_found`, `unknown`), install root, version/revision (from `install-stamp.json` when present), compatibility and native plugin-list parse status. Hermes is detected read-only at `$HOME/.hermes/hermes-agent` (or `<profile-root>/hermes-agent`); nothing from Hermes is imported or executed. Plugin names are not echoed.
+- `adapter`: installation state, manifest validity, configured enablement and `runtime_loaded: "unverified"`.
+- `checks`: named checks with statuses `ok`, `unknown`, `unavailable`, `incompatible` or `error`.
+- `status` and `exit_code`.
+
+Exit codes:
+
+- `0`: diagnostics completed; the state is supported. An absent Hermes installation, absent adapter, or uninitialized default profile is a supported standalone state.
+- `1`: actionable problem — invalid/unreadable manager configuration, invalid adapter installation, or an unavailable/inaccessible explicitly selected profile (`--profile`, `--root`, `HERMES_HOME`, sticky `active_profile`), or an incompatible component.
+- `2`: command-line usage error.
+
+The adapter is never reported as operational merely because files exist. Diagnostics distinguishes verified compatibility with the tested Hermes revision from `untested`, `unknown`, `unavailable` and `incompatible` states. No credentials, unrelated environment variables or private file contents are included.
+
+## Profiles and configuration
+
+Profile selection precedence (highest first):
+
+1. `--root PATH` (explicit profile root).
+2. `--profile NAME` (`default` or `$HOME/.hermes/profiles/<name>`).
+3. `HERMES_HOME` (must be an absolute path).
+4. Sticky `$HOME/.hermes/active_profile` file (Hermes convention).
+5. Default `$HOME/.hermes`.
+
+Manager-owned files are profile-local and separate from native Hermes files:
+
+```text
+<profile-root>/skill-manager/config.json   # optional manager configuration
+<profile-root>/skill-manager/state/        # reserved for future state; not created in this slice
+```
+
+The current minimal configuration schema is:
+
+```json
+{"schema_version": 1}
+```
+
+Missing configuration is valid and means defaults. Malformed JSON, a non-object, unknown keys, a missing/invalid `schema_version`, an oversized file or a symlink are reported as invalid. Nothing is created or modified during diagnostics, profiles do not share manager configuration, and native Hermes configuration is never written implicitly.
+
+## Optional Hermes adapter
+
+Install the adapter files:
+
+```sh
+hermes-skill-manager adapter install --profile coder
+```
+
+This copies `plugin.yaml`, `__init__.py` and `notifications.py` into `<profile-root>/plugins/hermes-skill-manager`. It does **not** enable the plugin or edit `config.yaml`. Enable it through Hermes's supported plugin configuration, for example:
+
+```sh
+hermes -p coder plugins enable hermes-skill-manager
+```
+
+or add `hermes-skill-manager` under `plugins.enabled` in the profile's native `config.yaml`. Restart Hermes sessions/gateway processes after changing plugin enablement.
+
+Disable it with:
+
+```sh
+hermes -p coder plugins disable hermes-skill-manager
+```
+
+Remove it:
+
+```sh
+hermes -p coder plugins remove hermes-skill-manager
+```
+
+`hermes plugins remove` also cleans the native enable/disable lists. Alternatively, `hermes-skill-manager adapter remove --profile coder` deletes only the adapter directory and warns if native config still references it. Native skills and their files remain untouched in all removal paths.
+
+### Adapter contract and compatibility boundary
+
+Tested target: **Hermes Agent v1.0.2** at revision `750c82d8c6ea29fe0d431cd71d4baef86692eb64`. Other releases are reported as `untested` or `unknown`; no compatibility beyond this tested revision is claimed.
+
+The adapter uses supported plugin registration only and registers two observer hooks:
+
+- `on_skill_lifecycle`: keeps bounded routing metadata (`action`, `skill_name`, `provenance`).
+- `post_tool_call`: keeps only `tool_name` and `status` for `skill_manage` / `skill_view`.
+
+It does **not** register policy/directive hooks, request middleware, tools, commands, lifecycle persistence or authoring guidance. It performs no inference calls, network access, synchronous database operations or filesystem inventory scans inside callbacks. Notification payloads never retain raw tool arguments, skill bodies, results or session content.
+
+### Notification boundary and limitations
+
+Notifications are **advisory, transient and process-local**. This slice deliberately has no durable notification transport. The adapter uses a thread-safe bounded ring buffer (default capacity 64, maximum 1024; overflow evicts the oldest cached notification and increments a dropped counter). An optional injected consumer (used in tests) is isolated: consumer exceptions are counted and contained. This is sufficient for a future inventory reconciler to treat hints as dirty signals, but callbacks must never be treated as authoritative persistence.
+
+### Failure behavior
+
+- Callback exceptions and consumer exceptions are contained and counted; they do not propagate into native operation.
+- Missing hook registration or missing optional payload fields are tolerated; each hook registers independently and each callback accepts missing fields.
+- Saturation drops notifications rather than growing without bound.
+- Missing/invalid manager configuration or unavailable manager state does not affect the adapter or native skill operations.
+- Only observer hooks are used: native foreground/background writes, usage ownership and autonomous skill learning continue with the adapter absent, disabled, healthy, failing or removed. The repository's integration suite exercises actual persisted native skill operations and reuses the deterministic background-review fixture from the research spike.
+
+### Retained local state
+
+- `doctor` creates and retains no files.
+- Adapter installation retains only the plugin files under `<profile-root>/plugins/hermes-skill-manager`.
+- Adapter notifications retain no files; the in-memory buffer disappears with the process.
+- Future inventory state is planned for `<profile-root>/skill-manager/state/` in #4 and is not created yet.
+
+## Development and tests
+
+Standalone tests need only Python's standard library plus optional packaging tools for the wheel/clean-install test:
+
+```sh
+python -m unittest discover -s tests/standalone -p 'test_*.py' -v
+```
+
+Native integration tests require an already provisioned pinned Hermes v1.0.2 checkout and dependency environment. They stay separate from standalone tests and never touch production profiles:
+
+```sh
+HSM_IMPORTS=/path/to/hermes-agent-at-750c82d8 \
+HSM_PYTHON=/path/to/that-runtime/bin/python \
+python -m unittest discover -s tests -v
+```
+
+The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `tests/test_hooks.py` are preserved. GitHub Actions runs a standalone job without Hermes and a pinned Hermes integration job in disposable profiles, using job logs only (no successful-run artifacts, no secrets, no external inference).
 
 ## Design commitments
 
-- Use [supported Hermes plugin hooks](https://hermesagent.com/docs/developer-guide/plugins) and periodic scans. Keep native learning enabled without patching Hermes.
-- Keep inventory in profile-local SQLite. Ordinary skill use and scheduled scans require no additional model calls. Sending content to a model for maintenance requires explicit opt-in.
-- Let Hermes continue if monitoring fails. Leave the original skill untouched when a change cannot be validated.
+- Use supported Hermes plugin hooks and periodic scans. Keep native learning enabled without patching Hermes.
+- Keep data local by default. Ordinary skill use and diagnostics require no model calls; sending content to a model for later maintenance features will require explicit opt-in.
+- Let Hermes continue if monitoring fails. Keep the adapter optional, independently removable, and observer-only.
 - Preserve required checks, permissions, approvals and recovery steps. Never truncate a file to meet a size target.
-- Keep native skill files usable after uninstall. The standalone plugin will work without an Engram account or service.
+- Keep native skill files usable after uninstall. No Engram account, service or dependency.
 
-## Development
+## Roadmap boundaries (not implemented here)
 
-Start with the [hook compatibility investigation](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/2). It will establish which foreground and background edits the plugin can observe on a tested Hermes release. The [roadmap](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/1) tracks the preview, maintenance features and release criteria.
-
-Use synthetic skills in public issues and tests. Keep private instructions, credentials, machine paths and session transcripts out of examples.
+- **#4** inventory skill bodies/supporting files in local SQLite and report physical identity/protection state.
+- **#5** growth tracking, scheduling, authoritative reconciliation and bounded durable notification transport.
+- **#6** opt-in guidance/request middleware experiments.
+- **#7** reviewable compaction proposals without modifying skills.
+- **#8** validation, explicit apply and rollback.
+- **#9** recurring maintenance qualification and release guide.
+- **#10** optional Engram integration, deferred until after the standalone release.
 
 ## License
 

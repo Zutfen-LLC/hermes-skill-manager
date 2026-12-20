@@ -1,0 +1,129 @@
+"""Build a wheel and verify a clean standalone installation of the console script."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import venv
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from support import ROOT  # noqa: E402
+
+REQUIRE_PACKAGING = os.environ.get("HSM_REQUIRE_PACKAGING") == "1"
+
+
+class PackagingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="hsm003-packaging-"))
+        self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
+
+    def _skip_or_fail(self, reason: str) -> None:
+        if REQUIRE_PACKAGING:
+            self.fail(reason)
+        self.skipTest(reason)
+
+    def test_build_wheel_clean_install_and_console_script(self) -> None:
+        try:
+            import setuptools  # noqa: F401
+            import wheel  # noqa: F401
+        except ImportError:
+            self._skip_or_fail("setuptools and wheel are required to build the distribution")
+        dist = self.tmp / "dist"
+        dist.mkdir()
+        source = self.tmp / "source"
+        source.mkdir()
+        shutil.copy2(ROOT / "pyproject.toml", source / "pyproject.toml")
+        shutil.copy2(ROOT / "README.md", source / "README.md")
+        shutil.copy2(ROOT / "LICENSE", source / "LICENSE")
+        shutil.copytree(
+            ROOT / "src", source / "src",
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info"),
+        )
+        build_env = dict(os.environ)
+        for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "PYTHONSTARTUP"):
+            build_env.pop(key, None)
+        build_env.update({
+            "PIP_NO_INDEX": "1",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        })
+        build = subprocess.run(
+            [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation",
+             "--wheel-dir", str(dist), str(source)],
+            cwd=str(self.tmp), env=build_env, capture_output=True, text=True, timeout=180,
+        )
+        print(build.stdout)
+        if build.returncode != 0:
+            print(build.stderr)
+        self.assertEqual(build.returncode, 0, "wheel build failed")
+        wheels = sorted(dist.glob("hermes_skill_manager-*.whl"))
+        self.assertEqual(len(wheels), 1)
+        wheel = wheels[0]
+
+        venv_dir = self.tmp / "venv"
+        try:
+            venv.EnvBuilder(with_pip=True, clear=True).create(venv_dir)
+        except (Exception, SystemExit) as exc:  # ensurepip missing on some system pythons
+            self._skip_or_fail(f"could not create clean venv with pip: {exc}")
+        python = venv_dir / "bin" / "python"
+        pip = venv_dir / "bin" / "pip"
+        if not python.exists() or not pip.exists():
+            self._skip_or_fail("clean venv did not provide python/pip")
+        install = subprocess.run(
+            [str(pip), "install", "--no-index", "--no-deps", "--disable-pip-version-check",
+             str(wheel)],
+            cwd=str(self.tmp), env=build_env, capture_output=True, text=True, timeout=120,
+        )
+        print(install.stdout)
+        if install.returncode != 0:
+            print(install.stderr)
+        self.assertEqual(install.returncode, 0, "clean install failed")
+
+        script = venv_dir / "bin" / "hermes-skill-manager"
+        self.assertTrue(script.is_file(), "console script was not installed")
+        home = self.tmp / "home"
+        home.mkdir()
+        env = {
+            "HOME": str(home), "TMPDIR": str(home), "PATH": "/usr/bin:/bin",
+            "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8",
+        }
+        version = subprocess.run([str(script), "--version"], env=env, capture_output=True,
+                                 text=True, timeout=30)
+        self.assertEqual(version.returncode, 0, version.stderr)
+        self.assertEqual(version.stdout.strip(), "hermes-skill-manager 0.1.0")
+
+        help_result = subprocess.run([str(script), "--help"], env=env, capture_output=True,
+                                     text=True, timeout=30)
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("doctor", help_result.stdout)
+
+        doctor = subprocess.run([str(script), "doctor", "--json"], env=env, capture_output=True,
+                                text=True, timeout=30)
+        self.assertEqual(doctor.returncode, 0, doctor.stderr)
+        report = json.loads(doctor.stdout)
+        self.assertEqual(report["manager"]["version"], "0.1.0")
+        self.assertEqual(report["hermes"]["presence"], "not_found")
+        self.assertEqual(report["status"], "ok")
+
+        profile = home / ".hermes" / "profiles" / "installed"
+        profile.mkdir(parents=True)
+        adapter_install = subprocess.run(
+            [str(script), "adapter", "install", "--root", str(profile)],
+            env=env, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(adapter_install.returncode, 0, adapter_install.stderr)
+        installed_files = sorted(
+            p.name for p in (profile / "plugins" / "hermes-skill-manager").iterdir()
+        )
+        self.assertEqual(installed_files, ["__init__.py", "notifications.py", "plugin.yaml"])
+
+
+if __name__ == "__main__":
+    unittest.main()
