@@ -28,7 +28,7 @@ from .proposal_source import NATIVE_SUPPORT_FILE_BYTES, PackageSnapshot, Proposa
 HEADING_RE = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*(?:\r\n|\r|\n)?\Z")
 SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*(?:\r\n|\r|\n)?\Z")
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-DATE_PREFIX_RE = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:20\d\d-\d\d-\d\d\b|(?:session|incident)\s*(?:id|#|:))", re.I)
+DATED_INCIDENT_RE = re.compile(r"^20\d\d-\d\d-\d\d: (?:Session )?Incident #\d+: ", re.I)
 INCIDENT_HEADING_RE = re.compile(
     r"incident|postmortem|post-mortem|outage|session (?:report|log|notes?|summary|history)|"
     r"run (?:log|history)|history|historical|change\s?log|lessons? learned|retro(?:spective)?", re.I)
@@ -41,7 +41,7 @@ MANDATORY_RE = re.compile(
     r"\b(?:must|never|required?|requires?|mandatory|do not|don't|forbidden|prohibit(?:ed|s)?|"
     r"approval|approve[sd]?|security|credential|credentials|secret|secrets|recovery|rollback|"
     r"restore|backup|verify|verification|checks?|checking|only (?:if|after|when)|unless|except|before (?:any|applying|proceeding))\b", re.I)
-COMMAND_RE = re.compile(r"`[^`\n]*[ \t][^`\n]*`|!\s*`")
+COMMAND_RE = re.compile(r"`")  # Inline literals may be commands even without arguments.
 ACTION_RE = re.compile(
     r"^(?:if|when|whenever|unless|before|after|otherwise|always|ensure|verify|check|confirm|"
     r"run|use|keep|save|record|restore|stop|start|wait|capture|attach|obtain|ask|submit|"
@@ -57,6 +57,27 @@ OBLIGATION_RE = re.compile(r"\b(?:(?:is|are|was|were|be|been) to|sign[- ]off|aut
 PAST_INCIDENT_RE = re.compile(r"^20\d\d-\d\d-\d\d: (?:Session )?[Ii]ncident #\d+: (?:the|a|an) "
                               r"[a-z0-9 -]+? (?:restarted|stalled|returned|failed|recovered|recorded|blocked|"
                               r"occurred|drained|documented|verified|was|were) ")
+# Relocation evidence is deliberately narrower than general English. A heading
+# only routes an already-eligible paragraph. Do not admit arbitrary text after
+# a descriptive opener, date label, clause boundary, or optional-looking label.
+PLAIN_WORDS = r"[a-z0-9]+(?:[-'][a-z0-9]+)*"
+NOUN_PHRASE = rf"{PLAIN_WORDS}(?: {PLAIN_WORDS})*?"
+DESCRIPTION_SENTENCE_RE = re.compile(
+    rf"{NOUN_PHRASE} (?:contains?|describes?|documents?|shows?) {NOUN_PHRASE}"
+    r"(?::(?: [a-z]+[0-9][a-z0-9]*)+)?\.", re.I)
+OPTIONAL_SENTENCE_RE = re.compile(
+    rf"(?:(?:optional|auxiliary) detail: )?(?:the|a|an) {NOUN_PHRASE} may "
+    rf"(?:inspect|browse|view|consult) {NOUN_PHRASE}(?: once {NOUN_PHRASE} has {PLAIN_WORDS})?\.", re.I)
+INCIDENT_SENTENCE_RE = re.compile(
+    rf"(?:the|a|an) {NOUN_PHRASE} (?:restarted|stalled|returned|failed|recovered|recorded|blocked|occurred|drained|"
+    rf"documented|was restarted|were restarted)(?: {NOUN_PHRASE})?\.", re.I)
+INCIDENT_CLAUSE_RE = re.compile(r"\b(and|or|but)\b ", re.I)
+NARRATIVE_LINK_RE = re.compile(r"\b(?:and|or|but|when|once|before|after|while|that|how|requires?)\b", re.I)
+RECORD_SENTENCE_RE = re.compile(r"The record is in (?:references|templates|assets|scripts)/[a-z0-9_./-]+\.", re.I)
+OPERATIONAL_CLAUSE_RE = re.compile(
+    r"\b(?:if|unless|otherwise|until|abort|halt|freeze|quiesce|instead|then|first|next|prior to|ahead of|"
+    r"precede[sd]?|prerequisite|begins? (?:by|with)|is a condition of|(?:has|have) to|needs? to|"
+    r"(?:nonzero|exit code))\b", re.I)
 REFERENCE_RE = re.compile(r"(?<![\w/\\])(?:\.\.?/)*(?:references|templates|assets|scripts)/[\w./%+~\\-]+", re.I)
 MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
                               r"(?:[ \t]+[\"'][^\n]*?[\"'])?\s*\)")
@@ -66,6 +87,7 @@ REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
 
 DEDUP_MIN_CHARS = 40
 RELOCATE_MIN_CHARS = 60
+RELOCATE_MAX_CHARS = 2048  # Keep longer narrative for review and bound the grammar's work.
 OVERLAP_MIN_CHARS = 160
 OVERLAP_THRESHOLD = 0.55
 OVERLAP_LIMIT = 50
@@ -148,12 +170,42 @@ def _flags_for(text: str) -> list[str]:
         flags.append("mandatory")
     if COMMAND_RE.search(text):
         flags.append("command")
-    if (ACTION_RE.match(text) or OBLIGATION_RE.search(text) or
+    if (any(ACTION_RE.match(part.lstrip()) for part in re.split(r"[.!?;]\s+|\n", text)) or
+            OBLIGATION_RE.search(text) or
             re.search(r"\b(?:shall|always|should|prerequisite|permission|safety|safeguards?)\b", text, re.I)):
         flags.append("instruction_or_uncertain")
     if STRUCTURE_RE.search(text) or "](" in text or "][" in text:
         flags.append("structured")
     return flags
+
+
+def _relocation_kind(text: str, section_kind: str) -> Optional[str]:
+    """Positive evidence for a whole plain paragraph, not a general NLP classifier."""
+    text = text.strip()
+    if len(text) > RELOCATE_MAX_CHARS or OPERATIONAL_CLAUSE_RE.search(text):
+        return None
+    dated = DATED_INCIDENT_RE.match(text)
+    if dated:
+        narrative, separator, record = text[dated.end():].partition(". ")
+        if separator and not RECORD_SENTENCE_RE.fullmatch(record):
+            return None
+        if separator:
+            narrative += "."
+        clauses = INCIDENT_CLAUSE_RE.split(narrative.removesuffix("."))
+        historical = (narrative.endswith(".") and all(join.lower() == "and" for join in clauses[1::2])
+                      and all(INCIDENT_SENTENCE_RE.fullmatch(clause.strip() + ".") for clause in clauses[::2]))
+        if historical or (DESCRIPTION_SENTENCE_RE.fullmatch(narrative) and not NARRATIVE_LINK_RE.search(narrative)):
+            return "incident"
+        return None
+    if section_kind == "conditional" and DESCRIPTION_SENTENCE_RE.fullmatch(text):
+        # In present-tense descriptions, conjunctions and subordinate clauses
+        # can introduce a separate instruction even without a sentence break.
+        if not NARRATIVE_LINK_RE.search(text):
+            return section_kind
+    if section_kind == "conditional" and OPTIONAL_SENTENCE_RE.fullmatch(text):
+        if [word.lower() for word in NARRATIVE_LINK_RE.findall(text)] in ([], ["once"]):
+            return "conditional"
+    return None
 
 
 def parse_blocks(body: str, body_start_line: int) -> list[Block]:
@@ -241,18 +293,24 @@ def build_sections(blocks: list[Block]) -> list[Section]:
                 continue
             if block.protected:
                 continue
+            kind = _relocation_kind(block.text, section.kind)
+            if kind is None:
+                # Keep the existing, separate exact-descriptive-dedup policy.
+                # Elsewhere, uncertainty is a first-class preservation reason.
+                if section.kind in ("incident", "conditional") or DATED_INCIDENT_RE.match(block.text):
+                    descriptive = (len(block.text) <= RELOCATE_MAX_CHARS
+                                   and not OPERATIONAL_CLAUSE_RE.search(block.text)
+                                   and DESCRIPTION_SENTENCE_RE.fullmatch(block.text.strip())
+                                   and not NARRATIVE_LINK_RE.search(block.text))
+                    if not descriptive:
+                        block.protected = True
+                        block.flags.append("relocation_uncertain")
+                continue
             if len(block.text.strip()) < RELOCATE_MIN_CHARS:
                 continue
-            standalone = bool(DATE_PREFIX_RE.match(block.text.lstrip()))
-            if section.kind == "incident" or standalone:
-                block.relocation_allowed = True
-                block.suggested_reference = "references/incident-history.md"
-            elif section.kind == "conditional":
-                block.relocation_allowed = True
-                block.suggested_reference = f"references/{_slug(heading_text or 'details')}.md"
-            elif section.kind == "normal" and " " in block.text and DATE_PREFIX_RE.match(block.text.lstrip()):
-                block.relocation_allowed = True
-                block.suggested_reference = "references/incident-history.md"
+            block.relocation_allowed = True
+            block.suggested_reference = ("references/incident-history.md" if kind == "incident" else
+                                         f"references/{_slug(heading_text or 'details')}.md")
     return sections
 
 
@@ -639,6 +697,9 @@ def apply_plan(snapshot: PackageSnapshot, blocks: list[Block], sections: list[Se
     file_lines = {rel: data.decode("utf-8-sig", errors="replace").splitlines(keepends=True)
                   for rel, data in candidate_files.items() if _is_text(data)}
     unresolved: list[dict[str, Any]] = []
+    # Check the actual assembly ranges, not the public mapping or corpus.
+    # Protected headings are included in this ordered walk, so a matching
+    # paragraph elsewhere cannot stand in for the original occurrence.
     protected_ranges: list[tuple[int, int]] = []
     for block in blocks:
         if not block.protected:
