@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import re
 import shlex
 import sys
@@ -112,6 +113,14 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     proposal_sub = proposal.add_subparsers(dest="proposal_command", required=True)
+    for command, help_text in (("validate", "independently reconstruct a proposal without writing"),
+                               ("apply", "check an explicitly reviewed proposal; refuse unsupported writes")):
+        review_parser = proposal_sub.add_parser(command, help=help_text)
+        review_parser.add_argument("--root", required=True, metavar="PATH")
+        review_parser.add_argument("--skill", required=True, metavar="SELECTOR")
+        review_parser.add_argument("--artifact-dir", required=True, type=Path)
+        review_parser.add_argument("--reviewed-digest", required=command == "apply")
+        review_parser.add_argument("--json", action="store_true", dest="json_output")
     generate = proposal_sub.add_parser("generate", help="build a proposal for one explicit skill")
     _add_selection_args(generate)
     generate.add_argument("--skill", required=True, metavar="SELECTOR",
@@ -261,6 +270,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return {"complete": 0, "partial": 3}.get(result["status"], 1)
 
     if args.command == "proposal":
+        if args.proposal_command in ("validate", "apply"):
+            from .proposal_review import review
+
+            report = review(Path(args.root), args.skill, args.artifact_dir, args.reviewed_digest,
+                            apply=args.proposal_command == "apply")
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json_output else
+                  "\n".join(f"{key.upper()}: {value}" for key, value in report.items()))
+            return 0 if report["status"] == "validated" else 1
         from .proposal_provider import ProviderConfig
         from .proposals import public_report, render_proposal, run_proposal
 

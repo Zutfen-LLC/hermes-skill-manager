@@ -1,6 +1,6 @@
 # Reviewable compaction proposals
 
-`hermes-skill-manager proposal generate` selects **one** explicit skill, revalidates it directly from the physical profile store, and builds a private, local compaction candidate. Native skill files are never modified by this command. There is no apply, backup, rollback or ledger write here; those remain separate work.
+`hermes-skill-manager proposal generate` selects **one** explicit skill, revalidates it directly from the physical profile store, and builds a private, local compaction candidate. Native skill files are never modified by this command. See [review validation and native intervention limits](native-intervention.md) for HSM-008.
 
 The default is a dry run: the command computes and reports the candidate but writes nothing. Pass `--artifact-dir` to publish the proposal artifacts to a new (or existing empty, private) directory outside and not containing the local, configured external or configured create skill stores.
 
@@ -112,7 +112,7 @@ candidate/<changed references>
 ## Limitations
 
 - No semantic equivalence proof; lint and structural mapping are advisory.
-- No apply, backup, rollback, validation of behavior before/after, or #8 work.
+- No supported application, backup or rollback at the pinned Hermes revision. Read-only validation is not behavioral equivalence or write authority.
 - No live profile access or production installation in repository tests/fixtures.
 - External/create directories are not proposal sources. Destination checks recognize a conservative subset of on-disk literal root config; they cannot attest to a running Hermes session’s cached last-good config or active project/scope roots. Archive packages, symlinked packages and non-regular package entries are unsupported.
 - Native lint reuse is content-only (`skill_dir=None`). It requires a caller-trusted Git checkout at the pin, matches the exact linter and direct `skill_utils` source digests, and executes the checked linter bytes. The imported dependencies, configuration and Python environment are trusted, not sandboxed or wholly attested. An install stamp alone is insufficient.
