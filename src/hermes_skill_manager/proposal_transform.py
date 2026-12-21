@@ -463,6 +463,7 @@ def _eligible_python_fences(text: str) -> Iterator[tuple[int, int]]:
     """Find closed root-level Python fences only where structure is known."""
     active: Optional[tuple[str, bool, int]] = None
     frontmatter = False
+    possible_container = False
     for source_line in _REFERENCE_LINE_RE.finditer(text):
         start, end = source_line.span()
         line = source_line[1]
@@ -486,16 +487,26 @@ def _eligible_python_fences(text: str) -> Iterator[tuple[int, int]]:
             indent, marker, info = opening.groups()
             if marker[0] == "`" and "`" in info:
                 return
+            if indent and possible_container:
+                # This may belong to a list (even after a lazy paragraph
+                # continuation). Treating it as a root opener could consume
+                # the actual root opener at the end of the list, then mistake
+                # a delimiter inside that block for a new Python fence.
+                return
             # Structural state belongs to all fences, including excluded ones.
             active = (marker, not indent and info.strip(" \t") == "python", end)
+            possible_container = False  # An unindented fence breaks out of a container.
         elif line.strip(" \t"):
             # A plain one-line quote/list item cannot lazily continue into
             # an unindented fence. Other container lines, HTML, template-like
             # syntax and unknown markup do not establish a later safe restart.
             container = _ROOT_CONTAINER_MARKER_RE.match(line)
             content = line[container.end():] if container else line
-            if not _SIMPLE_MARKDOWN_ROOT_RE.fullmatch(content) or any(ch in content for ch in "<{}"):
+            if (not _SIMPLE_MARKDOWN_ROOT_RE.fullmatch(content) or any(ch in content for ch in "<{}")
+                    or (container and _ROOT_CONTAINER_MARKER_RE.match(content))):
                 return  # Only exemption discovery stops; references still run.
+            if container:
+                possible_container = True
 
 
 def _python_index_spans(body: str, offset: int) -> set[tuple[int, int]]:

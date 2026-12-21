@@ -52,12 +52,12 @@ command.
 HSM-025 FIX1 recognizes `value = table[row][column]` as indexing only in a
 bounded subset. The opener must be unindented at the document root, with
 exactly `python` as its info string (apart from horizontal whitespace). It
-needs a same-marker closer at least as long. Indented or differently labelled
-outer fences still consume their body and closer; inner delimiters cannot
-make them eligible. Unsupported outer structure (such as raw HTML, template
-markup, nested containers or nontrivial frontmatter) stops recognition without
-stopping the reference check. Markdown under a `templates/` path component
-does not qualify.
+needs a same-marker closer at least as long. Recognized outer fences consume
+their body and closer even if indented or differently labelled. Inner delimiters
+cannot make them eligible. Unsupported outer structure (such as raw HTML,
+template markup, ambiguous indentation after a list or quote, nested containers
+or nontrivial frontmatter) stops recognition without stopping the reference
+check. Markdown under a `templates/` path component does not qualify.
 
 The entire fence body must be at most 4,096 characters and contain only plain
 ASCII, blank lines, line comments and complete, unindented assignments of the
