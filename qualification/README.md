@@ -36,11 +36,14 @@ Actual-profile qualification is owner-authorized and intentionally not reproduci
 
 ```sh
 python qualification/hsm009/live_profile.py --root $PROFILE --manager /path/to/venv/bin/hermes-skill-manager \
-    --private-dir /private/evidence/dir --sanitized-out aggregate.json --hermes-checkout $PROFILE/hermes-agent
+    --private-dir /private/evidence/dir --sanitized-out /private/aggregate.json --hermes-checkout $PROFILE/hermes-agent
 ```
 
-The complete evidence (skill names, paths, candidate bytes, diffs) stays in `--private-dir`. The aggregate is written only
-after a gate confirms that no skill name, package digest or profile path appears in it.
+Use absolute, new destinations with existing owner-controlled parents, outside the profile and configured stores.
+The complete evidence stays in `--private-dir`; the aggregate excludes private receipts and passes a leak gate.
+The pinned parser independently checks approval, inline shell, and configured stores before qualification. Proposal
+results come from the actual read-only profile. The skills-only copy is a counterfactual for inventory growth, not a
+semantically equivalent profile; it contributes no proposal results. No actual-profile apply command is invoked.
 
 ## What the numbers do and do not mean
 

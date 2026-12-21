@@ -144,7 +144,7 @@ class LiveProfileHarnessTests(unittest.TestCase):
         self.assertIn("--net", cmd)
         self.assertIn("--user", cmd)
         script = next(part for part in cmd if "remount,bind,ro" in part)
-        self.assertIn('mount -o remount,bind,ro "$0" "$0"', script)
+        self.assertIn('mount -o remount,bind,ro "$p" "$p"', script)
         self.assertEqual(cmd[-3:], ["/profile", "tool", "--flag"])
 
     def test_ledger_history_reconstructs_size_over_windows(self):
@@ -234,7 +234,12 @@ class LiveProfileHarnessTests(unittest.TestCase):
             self.assertEqual(aggregate["population"]["active"], 4)
             self.assertGreaterEqual(aggregate["sample"]["statuses"]["proposed"], 1)
             self.assertEqual(aggregate["sample"]["validated"], aggregate["sample"]["statuses"]["proposed"])
-            self.assertEqual(aggregate["sample"]["apply_refusals"]["attempted"], aggregate["sample"]["apply_refusals"]["refused_unsupported"])
+            # F03 supersedes apply-refusal sampling: actual qualification never calls apply.
+            self.assertNotIn("apply_refusals", aggregate["sample"])
+            self.assertEqual(aggregate["sample"]["layer"], "actual profile")
+            self.assertEqual(aggregate["fresh_isolated_reconcile"]["layer"], "counterfactual")
+            self.assertNotIn("before", aggregate["inventory_state"])
+            self.assertNotIn("last_line_fields", aggregate["scheduler"])
             self.assertEqual(aggregate["native_hash_verification"]["changed"], 0)
             self.assertTrue(aggregate["inventory_state"]["database_unchanged"])
             # complete material stays private, owner-only

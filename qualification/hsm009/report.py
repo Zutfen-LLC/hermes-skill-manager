@@ -144,10 +144,10 @@ def live(d: dict[str, Any]) -> str:
             f"`{d['sample_actual_profile']['statuses']}`; reasons `{d['sample_actual_profile']['rejection_reasons']}`.", ""]
     if d["sample_actual_profile"].get("finding"):
         out.append(f"Finding: {d['sample_actual_profile']['finding']}.")
-    out += ["", f"Configuration semantics (real YAML parser): `{d['config_equivalence']}`.", "", "### Coverage probe on an isolated equivalent copy",
+    out += ["", f"Configuration comparison: `{d['config_equivalence']}`.", "", "### Coverage probe (see scope below)",
             "", f"{d['coverage_probe']['scope']}: statuses `{d['coverage_probe']['statuses']}`; reasons `{d['coverage_probe']['reasons']}`.", "",
-            "### Review sample (isolated copy; ≤10)", "", f"Selected {d['sample']['selected']}: `{d['sample']['statuses']}`; validated {d['sample']['validated']}; "
-            f"deterministic repeat {d['sample']['deterministic_repeat_all']}; apply refusals `{d['sample']['apply_refusals']}`.", ""]
+            "### Review sample (≤10)", "", f"Selected {d['sample']['selected']}: `{d['sample']['statuses']}`; validated {d['sample']['validated']}; "
+            f"deterministic repeat {d['sample']['deterministic_repeat_all']}.", ""]
     out.append(table(["#", "Selected for", "Full-file chars", "Status", "Reason", "Protected occurrences preserved", "References resolved"],
                      [[i["item"], i["selected_for"], i["full_file_chars_before"], i["status"], i["reason"] or "", i["protected_occurrences_preserved"],
                        i["references_resolved"]] for i in d["sample"]["per_item"]]))
@@ -157,7 +157,7 @@ def live(d: dict[str, Any]) -> str:
             f"without {n['changed_without_ledger_entry']}; `config.yaml` unchanged {n['config_yaml_unchanged']}; native learning suspended: {n['native_learning_suspended']}.",
             f"* {n['manager_write_prevention']}.",
             f"* Inventory database: unchanged {d['inventory_state']['database_unchanged']}; integrity `{d['inventory_state']['integrity_on_copy']['integrity_check']}` "
-            f"(checked on a copy); mode {d['inventory_state']['after']['db_mode']}, directory {d['inventory_state']['after']['dir_mode']}; {d['inventory_state']['after']['db_bytes']:,} bytes; "
+            f"(checked on a copy); "
             f"{d['inventory_state']['integrity_on_copy']['scans']} scans.",
             f"* Scheduler (read-only): `{json.dumps(d['scheduler'].get('timer'), sort_keys=True)}`; service `{json.dumps(d['scheduler'].get('service'), sort_keys=True)}`; "
             f"recorded runs {d['scheduler'].get('recorded_runs')}; timer-triggered runs {d['scheduler'].get('timer_triggered_runs')}; "

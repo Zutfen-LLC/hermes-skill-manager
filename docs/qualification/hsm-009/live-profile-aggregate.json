@@ -1,9 +1,7 @@
 {
   "config_equivalence": {
-    "checked": true,
-    "external_dirs_configured": 0,
-    "inline_shell_false": true,
-    "write_approval_false": true
+    "configuration_omitted": true,
+    "established": false
   },
   "coverage_probe": {
     "active_inventory_agent_managed_unlocked_unpinned": 119,
@@ -22,7 +20,7 @@
       "ownership_not_agent_managed": 15,
       "unresolved_reference": 13
     },
-    "scope": "top maintenance-ranked ACTIVE candidates, dry run only, isolated copy, no artifacts retained; qualification-only",
+    "scope": "Historical counterfactual coverage probe (configuration omitted); not actual-profile evidence",
     "statuses": {
       "no_changes": 10,
       "proposed": 0,
@@ -37,6 +35,7 @@
       "total": 23.696715
     }
   },
+  "evidence_disposition": "Historical, superseded. The skills-only proposal arm did not preserve configuration and is counterfactual.",
   "finished_utc": "2026-12-21T04:22:39+00:00",
   "fresh_isolated_reconcile": {
     "body_chars_delta_total": 5269,
@@ -91,28 +90,6 @@
     }
   },
   "inventory_state": {
-    "after": {
-      "db_bytes": 4165632,
-      "db_mode": "0o600",
-      "db_sha256": "8904442b220982bd162e580cccc46bce5a8f28e3c17a9988edeb887d129b863e",
-      "dir_mode": "0o700",
-      "entries": [
-        "inventory.sqlite3"
-      ],
-      "manager_dir_mode": "0o700",
-      "owner_is_service_account": true
-    },
-    "before": {
-      "db_bytes": 4165632,
-      "db_mode": "0o600",
-      "db_sha256": "8904442b220982bd162e580cccc46bce5a8f28e3c17a9988edeb887d129b863e",
-      "dir_mode": "0o700",
-      "entries": [
-        "inventory.sqlite3"
-      ],
-      "manager_dir_mode": "0o700",
-      "owner_is_service_account": true
-    },
     "database_unchanged": true,
     "integrity_on_copy": {
       "free_pages": 0,
@@ -637,7 +614,7 @@
     "copy_matched_live_at_start": 7,
     "deterministic_repeat_all": true,
     "digest_binding_checked_all": true,
-    "layer": "isolated copy of the profile's skill stores (real content/markers; config semantics re-expressed literally)",
+    "layer": "historical counterfactual (configuration omitted)",
     "packages_unchanged_across_manager_calls": true,
     "per_item": [
       {
@@ -1047,20 +1024,6 @@
   "scheduler": {
     "all_lines_match_allowlisted_key_value_shape": true,
     "journal_contains_path_or_home": false,
-    "last_line_fields": {
-      "child_cpu_ms": "914",
-      "child_outcome": "complete",
-      "child_peak_rss_kib": "30388",
-      "coverage": "complete",
-      "discovered": "407",
-      "duration_ms": "925",
-      "errors": "0",
-      "exit": "0",
-      "observed": "407",
-      "problem": "none",
-      "status": "complete",
-      "unobservable": "0"
-    },
     "recorded_runs": 1,
     "service": {
       "ActiveState": "inactive",

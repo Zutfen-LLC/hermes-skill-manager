@@ -4,8 +4,8 @@ The profile is mounted read-only inside a private user/mount/network namespace f
 the manager cannot write native files or reach a network. Complete evidence (names, paths, candidates, diffs) is
 written only to ``--private-dir``; ``--sanitized-out`` receives aggregate, name-free results.
 
-    python live_profile.py --root ~/.hermes --manager /path/to/venv/bin/hermes-skill-manager \
-        --private-dir ~/private-evidence --sanitized-out aggregate.json --hermes-checkout ~/.hermes/hermes-agent
+    python -B live_profile.py --root ~/.hermes --manager /path/to/venv/bin/hermes-skill-manager \
+        --private-dir ~/private-evidence --sanitized-out ~/aggregate.json --hermes-checkout ~/.hermes/hermes-agent
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import sqlite3
+import stat
 import statistics
 import subprocess
 import sys
@@ -26,30 +27,71 @@ from pathlib import Path
 from typing import Any, Optional
 
 REPO = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True  # refused invocations must not populate import caches
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "src"))
 
 from qualification.hsm009.common import PIN, dump_json, run_measured_wait4, summarize, tree_hashes  # noqa: E402
 
+from hermes_skill_manager.proposal_source import _native_config, _skills_setting  # noqa: E402
+
 LIMIT = 100_000
 SEED_BANDS = (1_000, 4_000, 12_000, 16_000, 24_000, 40_000, 80_000, 90_000, 95_000, LIMIT)
-UNSHARE = ["unshare", "--user", "--map-root-user", "--mount", "--net", "sh", "-c",
-           'mount --bind "$0" "$0" && mount -o remount,bind,ro "$0" "$0" && exec "$@"']
+UNSHARE = ["unshare", "--user", "--map-root-user", "--mount", "--net", "sh", "-c"]
 
 
 UNSANDBOXED = False  # tests only; main() refuses it unless HSM009_TEST_ONLY=1
 
 
-def sandboxed(root: Path, cmd: list[str]) -> list[str]:
-    """Wrap a command so the whole native profile is read-only and the network namespace is empty."""
+def sandboxed(root: Path, cmd: list[str], stores: tuple[Path, ...] = (), *, writable=False) -> list[str]:
+    """Isolate the network even for a writable, invocation-owned copy."""
     if UNSANDBOXED:
         return list(cmd)
-    return UNSHARE[:-1] + [UNSHARE[-1], str(root)] + cmd
+    protected = (() if writable else (root,)) + stores
+    return UNSHARE + [
+        'mount --make-rprivate / || exit; n=$1; shift; '
+        'while [ "$n" -gt 0 ]; do p=$1; shift; '
+        'mount --bind "$p" "$p" && mount -o remount,bind,ro "$p" "$p" || exit; '
+        'n=$((n-1)); done; exec "$@"', 'qualification', str(len(protected)),
+        *map(str, protected), *cmd]
 
 
-def manager_run(root: Path, manager: str, args: list[str], home: Path, timeout: float = 300.0) -> dict[str, Any]:
+def _destination_parent(path: Path, excluded: tuple[Path, ...]) -> int:
+    """Return a pinned parent FD; require a new target under trusted directories."""
+    if (not path.is_absolute() or path.anchor != "/" or ".." in path.parts or not path.name
+        or any(path.is_relative_to(source) or source.is_relative_to(path) for source in excluded)):
+        raise ValueError("unsafe qualification destination")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open("/", flags)
+    uid = os.geteuid()
+    try:
+        for part in path.parts[1:-1]:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+            st = os.fstat(fd)
+            # A root-owned sticky directory permits pre-existing entries, but cannot
+            # rename a child we own. No new target may be parented directly by it.
+            sticky_root = st.st_uid == 0 and st.st_mode & stat.S_ISVTX
+            if st.st_uid not in (0, uid) or (st.st_mode & 0o022 and not sticky_root):
+                raise ValueError("unsafe qualification destination")
+        st = os.fstat(fd)
+        if st.st_uid != uid or st.st_mode & 0o022:
+            raise ValueError("unsafe qualification destination")
+        try:
+            os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return fd
+        raise ValueError("unsafe qualification destination")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def manager_run(root: Path, manager: str, args: list[str], home: Path, timeout: float = 300.0, *, stores=(), writable=False) -> dict[str, Any]:
     env = {"HOME": str(home), "PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8", "LANG": "C.UTF-8",
            "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1"}
-    result = run_measured_wait4(sandboxed(root, [manager, *args]), env=env, cwd=str(home), timeout=timeout)
+    result = run_measured_wait4(sandboxed(root, [manager, *args], stores, writable=writable), env=env, cwd=str(home), timeout=timeout)
     try:
         result["json"] = json.loads(result["stdout"])
     except ValueError:
@@ -85,6 +127,12 @@ def diff_manifest(before: dict, after: dict) -> dict[str, list[str]]:
     changed = sorted(p for p in before.keys() & after.keys() if before[p][2] != after[p][2])
     return {"changed": changed, "added": sorted(after.keys() - before.keys()),
             "removed": sorted(before.keys() - after.keys())}
+
+
+def store_membership(root: Path) -> dict[str, tuple[int, Optional[str]]]:
+    return {entry.relative_to(root).as_posix():
+            (stat.S_IFMT(entry.lstat().st_mode), os.readlink(entry) if entry.is_symlink() else None)
+            for entry in root.rglob("*")}
 
 
 def body_and_full(data: bytes) -> tuple[int, int]:
@@ -329,8 +377,8 @@ def metrics_of(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def sample_stage(cli_root: Path, manager: str, home: Path, sample: list[dict[str, Any]], stored: list[dict[str, Any]],
-                 review: Optional[Path], live_root: Path) -> list[dict[str, Any]]:
-    """Dry-run every sampled package; with ``review`` also write, validate, digest-check and apply-refuse proposals."""
+                 review: Optional[Path], live_root: Path, *, runner=manager_run) -> list[dict[str, Any]]:
+    """Dry-run every sampled package; with ``review`` also write, validate, digest-check proposals."""
     results = []
     for index, row in enumerate(sample, start=1):
         selector = row["relative_path"].removeprefix("skills/")
@@ -341,8 +389,8 @@ def sample_stage(cli_root: Path, manager: str, home: Path, sample: list[dict[str
         independent = {"regular_files_only": all(not p.is_symlink() and (p.is_file() or p.is_dir()) for p in files),
                        "main_present": (package / "SKILL.md").is_file(),
                        "copy_matches_live_at_start": tree_hashes(live_package) == pre if cli_root != live_root else None}
-        dry1 = manager_run(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector, "--json"], home)
-        dry2 = manager_run(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector, "--json"], home)
+        dry1 = runner(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector, "--json"], home)
+        dry2 = runner(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector, "--json"], home)
         j1, j2 = dry1["json"] or {}, dry2["json"] or {}
         src = j1.get("source") or {}
         independent["source_identity_reported"] = bool(src.get("identity"))
@@ -355,47 +403,25 @@ def sample_stage(cli_root: Path, manager: str, home: Path, sample: list[dict[str
                                         and j1.get("status") == j2.get("status")}
         if review is not None and j1.get("status") == "proposed":
             artifact = review / f"{index:02d}"
-            gen = manager_run(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector,
+            gen = runner(cli_root, manager, ["proposal", "generate", "--root", str(cli_root), "--skill", selector,
                                                   "--artifact-dir", str(artifact), "--json"], home)
-            val = manager_run(cli_root, manager, ["proposal", "validate", "--root", str(cli_root), "--skill", selector,
+            val = runner(cli_root, manager, ["proposal", "validate", "--root", str(cli_root), "--skill", selector,
                                                   "--artifact-dir", str(artifact), "--json"], home)
             vj = val["json"] or {}
-            again = manager_run(cli_root, manager, ["proposal", "validate", "--root", str(cli_root), "--skill", selector,
+            again = runner(cli_root, manager, ["proposal", "validate", "--root", str(cli_root), "--skill", selector,
                                                     "--artifact-dir", str(artifact), "--reviewed-digest",
                                                     vj.get("review_digest") or "0" * 64, "--json"], home)
-            app = manager_run(cli_root, manager, ["proposal", "apply", "--root", str(cli_root), "--skill", selector,
-                                                  "--artifact-dir", str(artifact), "--reviewed-digest",
-                                                  vj.get("review_digest") or "0" * 64, "--json"], home)
-            aj = app["json"] or {}
             item.update(artifact_rc=gen["rc"], artifact_wall_s=gen["wall_s"], validate_status=vj.get("status"),
                         validate_reason=vj.get("reason"), validate_wall_s=val["wall_s"], validate_cpu_s=val["cpu_s"],
                         validate_peak_rss_kib=val["peak_rss_kib"],
                         digest_binding_checked=(again["json"] or {}).get("review_digest_matched"),
                         semantic_equivalence=vj.get("semantic_equivalence"),
                         candidate_digest_matches_dry_run=vj.get("candidate_digest") == (j1.get("proposal") or {}).get("candidate_digest"),
-                        apply_status=aj.get("status"), apply_rc=app["rc"], apply_persisted=aj.get("persisted"),
-                        apply_native_approval_staged=aj.get("native_approval_staged"),
-                        apply_application_supported=aj.get("application_supported"),
                         artifact_files=sorted(str(p.relative_to(artifact)) for p in artifact.rglob("*") if p.is_file()),
                         artifacts_private=all(oct(p.stat().st_mode & 0o777) == "0o600" for p in artifact.rglob("*") if p.is_file()))
         item["package_unchanged_across_calls"] = pre == tree_hashes(package)
         results.append(item)
     return results
-
-
-def config_equivalence(root: Path, yaml_python: Optional[str]) -> dict[str, Any]:
-    """Semantic values of the real config via a real YAML parser (booleans/counts only; nothing else is kept)."""
-    if not yaml_python:
-        return {"checked": False}
-    code = ("import yaml,json,sys;c=yaml.safe_load(open(sys.argv[1])) or {};s=c.get('skills') or {};"
-            "print(json.dumps({'write_approval':s.get('write_approval'),'inline_shell':s.get('inline_shell'),"
-            "'external_dirs':len(s.get('external_dirs') or [])}))")
-    done = subprocess.run([yaml_python, "-c", code, str(root / "config.yaml")], capture_output=True, text=True, timeout=60)
-    if done.returncode != 0:
-        return {"checked": False}
-    values = json.loads(done.stdout)
-    return {"checked": True, "write_approval_false": values["write_approval"] is False,
-            "inline_shell_false": values["inline_shell"] is False, "external_dirs_configured": values["external_dirs"]}
 
 
 def find_leaks(aggregate: dict[str, Any], skills: list[dict[str, Any]], root: Path) -> list[str]:
@@ -412,6 +438,44 @@ def find_leaks(aggregate: dict[str, Any], skills: list[dict[str, Any]], root: Pa
     return leaked
 
 
+def verify_native_settings(root: Path, checkout: Path, python: str, text: str,
+                           stores: tuple[Path, ...]) -> dict[str, Any]:
+    head = subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True, timeout=15).stdout.strip()
+    if head != PIN:
+        raise ValueError("native parser is not pinned")
+    code = '''
+import json
+from pathlib import Path
+import os
+from agent.skill_utils import get_external_skills_dirs, get_skill_create_dir
+from approval.write_approval import write_approval_enabled
+from hermes_cli.config import load_config_readonly
+from hermes_yaml import safe_load
+config = Path(os.environ["HERMES_HOME"]) / "config.yaml"
+if config.exists():
+    document = safe_load(config.read_bytes())
+    if document is not None and not isinstance(document, dict):
+        raise ValueError("unsupported configuration root")
+s = load_config_readonly().get("skills") or {}
+create = get_skill_create_dir()
+print(json.dumps({"approval": write_approval_enabled("skills"),
+    "inline_shell": bool(s.get("inline_shell", False)),
+    "stores": [str(p) for p in get_external_skills_dirs()] + ([str(create)] if create else [])}))
+'''
+    env = {"HOME": str(Path.home()), "HERMES_HOME": str(root), "PYTHONPATH": str(checkout),
+           "PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+    done = subprocess.run(sandboxed(root, [python, "-Bs", "-c", code]), cwd="/",
+                          env=env, capture_output=True, text=True, check=True, timeout=60)
+    native = json.loads(done.stdout)
+    expected = {_skills_setting(text, name) for name in ("write_approval", "inline_shell")}
+    if ("unknown" in expected or native["approval"] != (_skills_setting(text, "write_approval") == "on")
+            or native["inline_shell"] != (_skills_setting(text, "inline_shell") == "on")
+            or set(native["stores"]) != {str(s) for s in stores}):
+        raise ValueError("native configuration interpretation differs")
+    return native
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True)
@@ -423,9 +487,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--growth-scans", type=int, default=10, help="extra reconciliations in isolated state to measure database growth")
     parser.add_argument("--probe-size", type=int, default=40, help="bounded dry-run coverage probe over top-ranked active candidates")
     parser.add_argument("--unsandboxed-for-tests", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--yaml-python", help="interpreter with PyYAML, used only to read the real config semantically")
+    parser.add_argument("--yaml-python", help="pinned Hermes dependency interpreter (defaults to checkout/.venv/bin/python)")
     args = parser.parse_args(argv)
     global UNSANDBOXED
+    UNSANDBOXED = False
     if args.unsandboxed_for_tests:
         if os.environ.get("HSM009_TEST_ONLY") != "1":
             raise SystemExit("--unsandboxed-for-tests is for synthetic test profiles only")
@@ -434,10 +499,36 @@ def main(argv: Optional[list[str]] = None) -> int:
         raise SystemExit("sample size is bounded at ten")
     root = Path(args.root).resolve()
     private = Path(args.private_dir)
-    private.mkdir(parents=True, exist_ok=True, mode=0o700)
-    private.chmod(0o700)
-    if str(private).startswith(str(root)):
-        raise SystemExit("private evidence must live outside the native profile")
+    sanitized = Path(args.sanitized_out)
+    try:
+        config_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            _text, stores, config_digest = _native_config(config_fd, root)
+        finally:
+            os.close(config_fd)
+        protected = (root, *stores)
+        private_fd = _destination_parent(private, (*protected, sanitized))
+        try:
+            output_fd = _destination_parent(sanitized, (*protected, private))
+            try:
+                checkout = Path(args.hermes_checkout).resolve()
+                native_settings = (None if UNSANDBOXED else verify_native_settings(
+                    root, checkout, args.yaml_python or str(checkout / ".venv/bin/python"), _text, stores))
+                os.mkdir(private.name, mode=0o700, dir_fd=private_fd)
+            except BaseException:
+                os.close(output_fd)
+                raise
+        finally:
+            os.close(private_fd)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        raise SystemExit("unsafe qualification destination or unsupported native configuration") from None
+    os.umask(0o077)
+    mounted_stores = tuple(s for s in stores if s.is_dir() and not s.is_relative_to(root))
+
+    def run(cli_root, manager, args, home, **kwargs):
+        return manager_run(cli_root, manager, args, home,
+                           stores=mounted_stores if cli_root == root else (root, *mounted_stores), **kwargs)
+
     home = private / "home"
     home.mkdir(exist_ok=True, mode=0o700)
     started = datetime.now(timezone.utc)
@@ -446,9 +537,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     # --- identity -----------------------------------------------------------------------------------------
     stamp = json.loads((Path(args.hermes_checkout) / "install-stamp.json").read_text(encoding="utf-8"))
     head = subprocess.run(["git", "-C", args.hermes_checkout, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    tracked_dirty = bool(subprocess.run(["git", "-C", args.hermes_checkout, "status", "--porcelain", "--untracked-files=no"],
+    tracked_dirty = bool(subprocess.run(["git", "--no-optional-locks", "-C", args.hermes_checkout, "status", "--porcelain", "--untracked-files=no"],
                                         capture_output=True, text=True).stdout.strip())
-    doctor = manager_run(root, args.manager, ["doctor", "--root", str(root), "--json"], Path.home())
+    doctor = run(root, args.manager, ["doctor", "--root", str(root), "--json"], home)
     out["identity"] = {"hermes_head_matches_pin": head == PIN, "install_stamp_matches_pin": stamp.get("commit") == PIN,
                        "install_stamp_version": stamp.get("displayVersion"), "tracked_files_dirty": tracked_dirty,
                        "doctor_exit": doctor["rc"], "profile_available": ((doctor["json"] or {}).get("profile") or {}).get("available"),
@@ -460,13 +551,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     ledger_lines_before = sum(1 for _ in open(root / "skills" / ".curator_ledger.jsonl", "rb"))
     t0 = time.monotonic()
     native_before = manifest(root / "skills")
+    membership_before = store_membership(root / "skills")
     config_before = sha256_file(root / "config.yaml")
     out["manifest_seconds"] = round(time.monotonic() - t0, 2)
 
     # --- inventory report / maintenance (stored observations, read-only) ----------------------------------
-    report_run = manager_run(root, args.manager, ["inventory", "report", "--root", str(root), "--json"], home)
-    maint_run = manager_run(root, args.manager, ["inventory", "maintenance", "--root", str(root), "--json"], home)
-    text_run = manager_run(root, args.manager, ["inventory", "maintenance", "--root", str(root)], home)
+    report_run = run(root, args.manager, ["inventory", "report", "--root", str(root), "--json"], home)
+    maint_run = run(root, args.manager, ["inventory", "maintenance", "--root", str(root), "--json"], home)
+    text_run = run(root, args.manager, ["inventory", "maintenance", "--root", str(root)], home)
     report, maint = report_run["json"] or {}, maint_run["json"] or {}
     dump_json(private / "inventory-report.json", report)
     dump_json(private / "maintenance.json", maint)
@@ -535,12 +627,20 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     # --- fresh observation in isolated manager state (copy of the profile's skills; production DB untouched) ---
     iso = private / "isolated-profile"
-    shutil.rmtree(iso, ignore_errors=True)
     iso.mkdir(mode=0o700)
     copy_started = datetime.now(timezone.utc)
     shutil.copytree(root / "skills", iso / "skills", symlinks=True)
-    fresh = run_measured_wait4([args.manager, "inventory", "reconcile", "--root", str(iso), "--json"],
-                               env={"HOME": str(home), "PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"}, cwd=str(home))
+    for entry in (iso / "skills").rglob("*"):
+        if not entry.is_symlink():
+            entry.chmod(0o700 if entry.is_dir() else 0o600)
+    (iso / "skills").chmod(0o700)
+    copied = manifest(iso / "skills")
+    if (membership_before != store_membership(iso / "skills") or
+            diff_manifest(native_before, copied) != {"changed": [], "added": [], "removed": []}):
+        raise SystemExit("source membership or hashes changed before isolated observation")
+    # This intentionally different configuration is used only for inventory growth.
+    # It is never used for actual-profile or equivalent proposal claims.
+    fresh = run(iso, args.manager, ["inventory", "reconcile", "--root", str(iso), "--json"], home, writable=True)
     fresh_json = json.loads(fresh["stdout"]) if fresh["stdout"].strip().startswith("{") else {}
     fresh_by_path = {s["relative_path"]: s for s in fresh_json.get("skills", [])}
     stored_by_path = {s["relative_path"]: s for s in skills}
@@ -563,8 +663,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     sizes = [iso_db.stat().st_size]
     repeat_walls = []
     for _ in range(args.growth_scans):
-        again = run_measured_wait4([args.manager, "inventory", "reconcile", "--root", str(iso), "--json"],
-                                   env={"HOME": str(home), "PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"}, cwd=str(home))
+        again = run(iso, args.manager, ["inventory", "reconcile", "--root", str(iso), "--json"], home, writable=True)
+        if again["rc"] != 0:
+            raise SystemExit("counterfactual reconcile failed")
         repeat_walls.append(again["wall_s"])
         sizes.append(iso_db.stat().st_size)
     out["isolated_database_growth"] = {
@@ -584,10 +685,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     id_to_row = {r["id"]: r for r in active}
     probe_status: dict[str, str] = {}
     probe_details = []
+    probe_receipts = []
     for cand in probe_rows:
         selector = cand["relative_path"].removeprefix("skills/")
-        got = manager_run(iso, args.manager, ["proposal", "generate", "--root", str(iso), "--skill", selector, "--json"], home)
+        got = run(root, args.manager, ["proposal", "generate", "--root", str(root), "--skill", selector, "--json"], home)
         data = got["json"] or {}
+        probe_receipts.append({"selector": selector, "result": got})
         probe_status[cand["id"]] = data.get("status") or "error"
         metrics = metrics_of(data)
         probe_details.append({"status": data.get("status"), "reason": data.get("reason"), "wall_s": got["wall_s"],
@@ -597,12 +700,13 @@ def main(argv: Optional[list[str]] = None) -> int:
                               "package_delta": (metrics.get("package_bytes") or {}).get("delta"),
                               "capacity_recovered": (metrics.get("native_capacity") or {}).get("headroom_recovered_chars")})
     dump_json(private / "coverage-probe.json", [{**d, "relative_path": c["relative_path"]} for d, c in zip(probe_details, probe_rows)])
+    dump_json(private / "coverage-receipts.json", probe_receipts)
     reason_counts: dict[str, int] = {}
     for d in probe_details:
         key = str(d["reason"] or d["status"])
         reason_counts[key] = reason_counts.get(key, 0) + 1
     out["coverage_probe"] = {
-        "scope": "top maintenance-ranked ACTIVE candidates, dry run only, isolated copy, no artifacts retained; qualification-only",
+        "scope": "top maintenance-ranked ACTIVE candidates, dry run only, actual profile, no artifacts retained; qualification-only",
         "bound": args.probe_size, "probed": len(probe_details),
         "statuses": {k: sum(1 for d in probe_details if d["status"] == k) for k in ("proposed", "no_changes", "rejected")},
         "reasons": dict(sorted(reason_counts.items())),
@@ -617,16 +721,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     selection_private = [{"index": i, "relative_path": r["relative_path"], "selected_for": r["selected_for"]}
                          for i, r in enumerate(sample, start=1)]
     dump_json(private / "selection.json", selection_private)
-    # Layer 1: the actual profile, exactly as configured (dry run only; profile mounted read-only).
-    actual_results = sample_stage(root, args.manager, home, sample, skills, None, root)
+    actual_results = sample_stage(root, args.manager, home, sample, skills, review, root, runner=run)
     dump_json(private / "sample-actual-profile.json", actual_results)
-    # Layer 2: an isolated copy of the same skill stores, with the config's *semantic* values re-expressed literally
-    # (only needed if the manager's literal-only config reader refuses the real file). Content, markers and
-    # protection metadata are the real ones; nothing leaves this host.
-    equivalence = config_equivalence(root, args.yaml_python)
-    equivalent_results = sample_stage(iso, args.manager, home, sample, skills, review, root)
-    dump_json(private / "sample-equivalent-copy.json", equivalent_results)
-    results = equivalent_results
+    equivalence = {"established": False, "isolated_equivalent_probe_performed": False,
+                   "counterfactual_inventory_only": True}
+    results = actual_results
 
     # --- after observations --------------------------------------------------------------------------
     state_after = read_only_state(root)
@@ -665,6 +764,19 @@ def main(argv: Optional[list[str]] = None) -> int:
                               "database_unchanged": state_before["db_sha256"] == state_after["db_sha256"] and state_before["mtime_ns"] == state_after["mtime_ns"],
                               "integrity_on_copy": db_integrity_on_copy(root, private)}
     out["scheduler"] = scheduler_observation()
+    dump_json(private / "preservation-receipt.json", {
+        "before": native_before, "after": native_after, "copy": copied, "delta": delta,
+        "membership_before": membership_before,
+        "membership_after": store_membership(root / "skills"),
+        "configuration_digest": config_digest, "effective_native_settings": native_settings,
+        "state_before": state_before, "state_after": state_after,
+        "scheduler": out["scheduler"],
+    })
+    for key in ("before", "after"):
+        out["inventory_state"].pop(key)
+    out["scheduler"].pop("last_line_fields", None)
+    out["fresh_isolated_reconcile"]["layer"] = "counterfactual"
+    out["isolated_database_growth"]["layer"] = "counterfactual"
 
     # --- sanitized aggregate sample results ----------------------------------------------------------------
     proposed = [r for r in results if r["dry_run"]["status"] == "proposed"]
@@ -685,11 +797,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         "statuses": {k: sum(1 for r in actual_results if r["dry_run"]["status"] == k) for k in ("proposed", "no_changes", "rejected")},
         "rejection_reasons": reasons,
         "packages_unchanged_across_manager_calls": all(r["package_unchanged_across_calls"] for r in actual_results),
-        "finding": ("fail-closed: the manager's literal-only native config reader refuses the real config when a quoted "
-                    "scalar contains a token beginning with *, & or ! ; approval state becomes 'unknown' and every "
-                    "package is rejected") if "native_write_approval_unknown" in reasons else None}
+    }
     out["sample"] = {
-        "layer": "isolated copy of the profile's skill stores (real content/markers; config semantics re-expressed literally)",
+        "layer": "actual profile",
         "copy_matched_live_at_start": sum(1 for r in results if r["independent"].get("copy_matches_live_at_start")),
         "requested_maximum": args.sample_size, "selected": len(results),
         "selection_reasons": {k: sum(1 for r in results if r["selected_for"] == k) for k in sorted({r["selected_for"] for r in results})},
@@ -700,10 +810,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         "deterministic_repeat_all": all(r["deterministic_repeat"] for r in results),
         "candidate_digest_matches_dry_run_all": all(r.get("candidate_digest_matches_dry_run") for r in proposed),
         "digest_binding_checked_all": all(r.get("digest_binding_checked") for r in proposed),
-        "apply_refusals": {"attempted": len(proposed), "refused_unsupported": sum(1 for r in proposed if r.get("apply_status") == "unsupported"
-                                                                                   and r.get("apply_persisted") is False
-                                                                                   and r.get("apply_native_approval_staged") is False
-                                                                                   and r.get("apply_rc") == 1)},
         "semantic_equivalence": sorted({str(r.get("semantic_equivalence")) for r in proposed}),
         "artifacts_private_0600": all(r.get("artifacts_private") for r in proposed),
         "packages_unchanged_across_manager_calls": all(r["package_unchanged_across_calls"] for r in results),
@@ -729,7 +835,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "dry_run_peak_rss_kib": summarize([r["dry_run_peak_rss_kib"] for r in results]),
         "validate": summarize([r["validate_wall_s"] for r in proposed if r.get("validate_wall_s")]),
         "validate_peak_rss_kib": summarize([r["validate_peak_rss_kib"] for r in proposed if r.get("validate_peak_rss_kib")]),
-        "inference_requests": 0, "network_namespace_empty": True, "remote_provider_calls": 0, "spend_usd": 0.0}
+        "inference_requests": 0, "network_namespace_empty": not UNSANDBOXED, "remote_provider_calls": 0, "spend_usd": 0.0}
     dump_json(private / "full-evidence.json", out)
     out["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -742,7 +848,12 @@ def main(argv: Optional[list[str]] = None) -> int:
               f"(tokens listed in the private evidence directory)", file=sys.stderr)
         return 2
     out.pop("manifest_seconds", None)
-    dump_json(Path(args.sanitized_out), out)
+    fd = os.open(sanitized.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                 0o600, dir_fd=output_fd)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(out, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    os.close(output_fd)
     print("live qualification complete; aggregate written")
     return 0
 

@@ -228,17 +228,53 @@ def _load_hub(store_fd: int, store: Path, errors: list[dict[str, str]]) -> tuple
         return None, None
 
 
-def _strip_comment(value: str) -> str:
+def _scan_config_line(line: str) -> tuple[str, str]:
+    """Return the literal line and a parallel view with quoted bytes masked."""
+    masked = list(line)
+    i = 0
     quote = None
-    for position, char in enumerate(value):
+    while i < len(line):
+        char = line[i]
         if quote:
-            if char == quote:
-                quote = None
-        elif char in "\"'":
+            masked[i] = "x"
+            if quote == '"' and char == "\\":
+                i += 1
+                if i == len(line) or line[i] not in '0abtnvfre "/\\N_LPxuU':
+                    raise ValueError("native_config_malformed_quote")
+                masked[i] = "x"
+                digits = {"x": 2, "u": 4, "U": 8}.get(line[i], 0)
+                if digits:
+                    escaped = line[i + 1:i + 1 + digits]
+                    if len(escaped) != digits or not re.fullmatch(r"[0-9a-fA-F]+", escaped):
+                        raise ValueError("native_config_malformed_quote")
+                    codepoint = int(escaped, 16)
+                    if codepoint > 0x10ffff or 0xd800 <= codepoint <= 0xdfff:
+                        raise ValueError("native_config_malformed_quote")
+                    masked[i + 1:i + 1 + digits] = ["x"] * digits
+                    i += digits
+            elif char == quote:
+                if quote == "'" and line[i + 1:i + 2] == "'":
+                    i += 1
+                    masked[i] = "x"
+                else:
+                    quote = None
+                    tail = line[i + 1:]
+                    if tail and not (tail[0] in " \t,]}:" and
+                                     (not tail.strip() or tail.lstrip()[0] in "#,]}:")):
+                        raise ValueError("native_config_malformed_quote")
+        elif char == "#" and (i == 0 or line[i - 1] in " \t"):
+            return line[:i], "".join(masked[:i])
+        elif char in "\"'" and (not line[:i].strip() or line[:i].rstrip()[-1] in ":[{,-"):
             quote = char
-        elif char == "#" and (position == 0 or value[position - 1] in " \t"):
-            return value[:position]
-    return value
+            masked[i] = "x"
+        i += 1
+    if quote:
+        raise ValueError("native_config_malformed_quote")
+    return line, "".join(masked)
+
+
+def _strip_comment(value: str) -> str:
+    return _scan_config_line(value)[0]
 
 
 def _skills_setting(text: str, key: str) -> str:
@@ -260,6 +296,7 @@ def _skills_setting(text: str, key: str) -> str:
     found: list[str] = []
     child_indent: Optional[int] = None
     field = None
+    nested_allowed = False
     for raw in lines[section_indexes[0] + 1:]:
         line = _strip_comment(raw)
         if not line.strip():
@@ -270,6 +307,9 @@ def _skills_setting(text: str, key: str) -> str:
         if child_indent is None:
             child_indent = depth
         if depth != child_indent:
+            if (depth < child_indent or not nested_allowed or
+                    re.match(r"\s*(?:write_approval|inline_shell|external_dirs|create_dir)\s*:", line)):
+                return "unknown"
             continue
         if field == "external_dirs" and line.lstrip().startswith("- "):
             # Valid indentless block sequence, already validated by _native_config.
@@ -278,12 +318,20 @@ def _skills_setting(text: str, key: str) -> str:
         if not match:
             return "unknown"
         field, value = match.groups()
+        nested_allowed = not value.strip()
         if field != key:
             continue
         value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        quoted = len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'"
+        if quoted:
+            if key == "inline_shell":
+                return "unknown"  # native Python truthiness is not YAML boolean coercion
+            value = value[1:-1].strip()
         lowered = value.lower()
+        if not quoted and lowered in {"0", "1"}:
+            return "unknown"  # native approval only treats quoted numeric strings as booleans
+        if key == "inline_shell" and lowered not in {"true", "false", "yes", "no", "on", "off"}:
+            return "unknown"
         found.append("on" if lowered in TRUTHY else "off" if lowered in FALSY else "unknown")
     if not found:
         return "off"
@@ -298,25 +346,43 @@ def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...], str
     text = data.decode("utf-8-sig") if data is not None else ""
     top_keys = set()
     for raw in text.splitlines():
-        line = _strip_comment(raw).rstrip()
+        line, syntax = _scan_config_line(raw)
         if not line.strip():
             continue
-        if ("\t" in line[:len(line) - len(line.lstrip())] or
-                re.search(r"(?:^|\s)(?:<<\s*:|[&*!][^\s]+)", line)):
-            raise ValueError("YAML indirection or tab indentation")
+        if "\t" in line[:len(line) - len(line.lstrip())]:
+            raise ValueError("native_config_unsupported_indentation")
+        node = syntax.lstrip()
+        # Peel block sequence and mapping prefixes before checking the node
+        # indicator. Punctuation farther into a plain scalar is content.
+        while True:
+            prefix = re.match(r"(?:-\s+|[A-Za-z_][A-Za-z0-9_.-]*:\s+)", node)
+            if not prefix:
+                break
+            node = node[prefix.end():]
+        if (re.match(r"(?:<<\s*:|[&*!])", node) or
+                node.startswith(("[", "{")) and re.search(r"(?:[\s\[\]{},:]|^)(?:<<\s*:|[&*!])", node)):
+            raise ValueError("native_config_yaml_indirection")
         if not line.startswith(" "):
             top = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_.-]*):(?:\s.*)?", line)
-            if not top or top[1] in top_keys:
-                raise ValueError("ambiguous config mapping")
+            if not top:
+                raise ValueError("native_config_unsupported_mapping")
+            if top[1] in top_keys:
+                raise ValueError("native_config_duplicate_mapping")
             top_keys.add(top[1])
-    entries = _parse_config(text)
+    try:
+        entries = _parse_config(text)
+    except (ValueError, _UnknownYaml):
+        raise ValueError("native_config_ambiguous_skills_mapping") from None
     paths = []
     for value, _ in entries:
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        quoted = len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'"
+        if quoted:
             value = value[1:-1]
         value = value.strip()
-        if not re.fullmatch(r"[A-Za-z0-9_./ -]+", value) or value in ("null", "~"):
-            raise ValueError("unsupported configured store path")
+        if (not re.fullmatch(r"[A-Za-z0-9_./ -]+", value)
+                or not quoted and (value.lower() in TRUTHY | FALSY | {"null"}
+                                   or re.match(r"^[+-]?[0-9]", value) and "/" not in value)):
+            raise ValueError("native_config_unsupported_store_path")
         paths.append((root / value).resolve())
     digest = hashlib.sha256(b"absent" if data is None else b"present\0" + data).hexdigest()
     return text, tuple(paths), digest
@@ -325,13 +391,18 @@ def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...], str
 def read_native_state(root: Path) -> NativeState:
     root_fd = open_dir(root)
     configuration_digest = None
+    errors: list[dict[str, str]] = []
     try:
         try:
             text, configured, digest = _native_config(root_fd, root)
             approval = _skills_setting(text, "write_approval")
             inline_shell = _skills_setting(text, "inline_shell")
+            if inline_shell == "unknown":
+                raise ValueError("native_config_inline_shell_ambiguous")
             configuration_digest = digest
-        except (OSError, ValueError, ProposalRejected, RuntimeError, _UnknownYaml):
+        except (OSError, ValueError, ProposalRejected, RuntimeError, _UnknownYaml) as exc:
+            reason = str(exc) if type(exc) is ValueError and str(exc).startswith("native_config_") else "native_config_unreadable"
+            errors.append({"path": "config.yaml", "reason": reason})
             configured = None
             approval = inline_shell = "unknown"
         try:
@@ -339,7 +410,6 @@ def read_native_state(root: Path) -> NativeState:
         except OSError:
             raise ProposalRejected("skill_store_unavailable", "profile skills store is missing or unsafe") from None
         try:
-            errors: list[dict[str, str]] = []
             usage = _load_usage(store_fd, errors)
             bundled = _load_lines(store_fd, ".bundled_manifest", errors)
             suppressed = _load_lines(store_fd, ".curator_suppressed", errors)
@@ -705,7 +775,8 @@ def evaluate_native_state(snapshot: PackageSnapshot, index: StoreIndex, state: N
     if state.approval_gate == "on":
         reasons.append("native_write_approval_active")
     elif state.approval_gate == "unknown":
-        reasons.append("native_write_approval_unknown")
+        reasons.extend([error["reason"] for error in state.errors if error["path"] == "config.yaml"]
+                       or ["native_write_approval_unknown"])
     if state.inline_shell == "on":
         warnings.append({"code": "native_inline_shell_enabled",
                          "message": "skills.inline_shell is enabled; skill text may contain executable snippets that this tool never runs"})
