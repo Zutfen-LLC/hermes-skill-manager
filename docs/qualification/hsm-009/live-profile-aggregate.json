@@ -1,0 +1,1071 @@
+{
+  "config_equivalence": {
+    "configuration_omitted": true,
+    "established": false
+  },
+  "coverage_probe": {
+    "active_inventory_agent_managed_unlocked_unpinned": 119,
+    "bound": 40,
+    "probed": 40,
+    "proposed_body_delta_chars": {
+      "n": 0
+    },
+    "proposed_body_percent": {
+      "n": 0
+    },
+    "reasons": {
+      "essential_skill": 1,
+      "locked": 1,
+      "no_changes_proposed": 10,
+      "ownership_not_agent_managed": 15,
+      "unresolved_reference": 13
+    },
+    "scope": "Historical counterfactual coverage probe (configuration omitted); not actual-profile evidence",
+    "statuses": {
+      "no_changes": 10,
+      "proposed": 0,
+      "rejected": 30
+    },
+    "wall_s": {
+      "max": 1.03015,
+      "median": 0.491743,
+      "min": 0.456831,
+      "n": 40,
+      "p95": 0.943505,
+      "total": 23.696715
+    }
+  },
+  "evidence_disposition": "Historical, superseded. The skills-only proposal arm did not preserve configuration and is counterfactual.",
+  "finished_utc": "2026-12-21T04:22:39+00:00",
+  "fresh_isolated_reconcile": {
+    "body_chars_delta_total": 5269,
+    "coverage": "complete",
+    "cpu_s": 0.875388,
+    "discovered": 408,
+    "interval_since_last_stored_scan_hours": 6.39,
+    "isolated_db_bytes": 1830912,
+    "newly_observed": 1,
+    "no_longer_observed": 0,
+    "observed": 408,
+    "packages_changed_since_stored_scan": 5,
+    "peak_rss_kib": 30976,
+    "rc": 0,
+    "status": "complete",
+    "totals_now": {
+      "body_chars": 7057054,
+      "main_bytes": 7205273,
+      "package_bytes": 27161883,
+      "supporting_bytes": 19956610,
+      "supporting_count": 2420
+    },
+    "wall_s": 0.894972
+  },
+  "identity": {
+    "compatibility": "supported",
+    "doctor_exit": 0,
+    "hermes_head_matches_pin": true,
+    "install_stamp_matches_pin": true,
+    "install_stamp_version": "1.0.2",
+    "profile_available": true,
+    "tracked_files_dirty": false
+  },
+  "inventory_reads": {
+    "maintenance": {
+      "cpu_s": 0.148396,
+      "peak_rss_kib": 30536,
+      "rc": 0,
+      "wall_s": 0.149869
+    },
+    "maintenance_text": {
+      "cpu_s": 0.182447,
+      "peak_rss_kib": 27588,
+      "rc": 0,
+      "wall_s": 0.183397
+    },
+    "report": {
+      "cpu_s": 0.146362,
+      "peak_rss_kib": 24780,
+      "rc": 0,
+      "wall_s": 0.147085
+    }
+  },
+  "inventory_state": {
+    "database_unchanged": true,
+    "integrity_on_copy": {
+      "free_pages": 0,
+      "integrity_check": "ok",
+      "journal_mode": "delete",
+      "pages": 1017,
+      "scans": 3
+    }
+  },
+  "isolated_database_growth": {
+    "bytes_after_first": 1830912,
+    "bytes_after_last": 18280448,
+    "extra_scans": 10,
+    "mean_bytes_per_additional_scan": 1644954,
+    "note": "unchanged profile; projection assumes a constant per-scan rate and excludes growth from changed packages",
+    "projected_bytes_at_92_retained_scans": 151521726,
+    "repeat_wall_s": {
+      "max": 0.86674,
+      "median": 0.849533,
+      "min": 0.822897,
+      "n": 10,
+      "p95": 0.86674,
+      "total": 8.496414
+    }
+  },
+  "ledger_growth": {
+    "available": true,
+    "caveat": "ledger records native tool mutations only; skills without events are treated as unchanged",
+    "entries": 6594,
+    "first_entry_age_days": 35.3,
+    "near_ceiling": [
+      {
+        "created_within_ledger": true,
+        "days_to_limit_at_mean_rate": 0.0,
+        "delta_14d": 64313,
+        "delta_30d": null,
+        "delta_7d": 62,
+        "first_event_age_days": 15.3,
+        "full_file_chars_now": 99985,
+        "ledger_events": 161,
+        "mean_growth_chars_per_day_since_creation": 6528.7,
+        "remaining_chars": 15
+      },
+      {
+        "created_within_ledger": true,
+        "days_to_limit_at_mean_rate": 0.0,
+        "delta_14d": null,
+        "delta_30d": null,
+        "delta_7d": null,
+        "first_event_age_days": 6.6,
+        "full_file_chars_now": 99977,
+        "ledger_events": 161,
+        "mean_growth_chars_per_day_since_creation": 15137.5,
+        "remaining_chars": 23
+      },
+      {
+        "created_within_ledger": true,
+        "days_to_limit_at_mean_rate": 0.03,
+        "delta_14d": 48584,
+        "delta_30d": null,
+        "delta_7d": 0,
+        "first_event_age_days": 16.6,
+        "full_file_chars_now": 99801,
+        "ledger_events": 185,
+        "mean_growth_chars_per_day_since_creation": 6019.1,
+        "remaining_chars": 199
+      },
+      {
+        "created_within_ledger": true,
+        "days_to_limit_at_mean_rate": 0.03,
+        "delta_14d": 88030,
+        "delta_30d": null,
+        "delta_7d": 0,
+        "first_event_age_days": 14.2,
+        "full_file_chars_now": 99775,
+        "ledger_events": 124,
+        "mean_growth_chars_per_day_since_creation": 7031.7,
+        "remaining_chars": 225
+      },
+      {
+        "created_within_ledger": true,
+        "days_to_limit_at_mean_rate": 0.02,
+        "delta_14d": null,
+        "delta_30d": null,
+        "delta_7d": null,
+        "first_event_age_days": 6.8,
+        "full_file_chars_now": 99737,
+        "ledger_events": 95,
+        "mean_growth_chars_per_day_since_creation": 14632.0,
+        "remaining_chars": 263
+      },
+      {
+        "created_within_ledger": false,
+        "days_to_limit_at_mean_rate": null,
+        "delta_14d": 6030,
+        "delta_30d": 6030,
+        "delta_7d": 0,
+        "first_event_age_days": 7.4,
+        "full_file_chars_now": 93657,
+        "ledger_events": 5,
+        "remaining_chars": 6343
+      }
+    ],
+    "windows": {
+      "14": {
+        "blob_missing": 0,
+        "created_in_window": 35,
+        "created_in_window_full_file_chars": 675395,
+        "grew": 64,
+        "gross_growth_chars": 688891,
+        "gross_shrink_chars": -558785,
+        "growth_over_5000_chars": 31,
+        "mean_delta_per_day_all": 59.572,
+        "net_delta": 130106,
+        "net_percent": 3.637,
+        "shrank": 10,
+        "skills_compared": 156,
+        "skills_with_ledger_events_in_window": 73,
+        "top_growth": [
+          88030,
+          64313,
+          48584,
+          40999,
+          38799
+        ],
+        "top_shrink": [
+          -89397,
+          -86018,
+          -71784
+        ],
+        "total_full_file_chars_now": 3707782,
+        "total_full_file_chars_then": 3577676
+      },
+      "30": {
+        "blob_missing": 0,
+        "created_in_window": 58,
+        "created_in_window_full_file_chars": 1411612,
+        "grew": 52,
+        "gross_growth_chars": 561103,
+        "gross_shrink_chars": -450203,
+        "growth_over_5000_chars": 28,
+        "mean_delta_per_day_all": 27.794,
+        "net_delta": 110900,
+        "net_percent": 3.877,
+        "shrank": 13,
+        "skills_compared": 133,
+        "skills_with_ledger_events_in_window": 64,
+        "top_growth": [
+          76895,
+          51730,
+          37489,
+          32062,
+          28609
+        ],
+        "top_shrink": [
+          -75445,
+          -71784,
+          -53441
+        ],
+        "total_full_file_chars_now": 2971565,
+        "total_full_file_chars_then": 2860665
+      },
+      "7": {
+        "blob_missing": 0,
+        "created_in_window": 15,
+        "created_in_window_full_file_chars": 352888,
+        "grew": 44,
+        "gross_growth_chars": 256608,
+        "gross_shrink_chars": -560379,
+        "growth_over_5000_chars": 15,
+        "mean_delta_per_day_all": -246.567,
+        "net_delta": -303771,
+        "net_percent": -7.009,
+        "shrank": 11,
+        "skills_compared": 176,
+        "skills_with_ledger_events_in_window": 46,
+        "top_growth": [
+          29586,
+          29389,
+          26307,
+          20500,
+          13411
+        ],
+        "top_shrink": [
+          -99559,
+          -98407,
+          -90302
+        ],
+        "total_full_file_chars_now": 4030289,
+        "total_full_file_chars_then": 4334060
+      }
+    }
+  },
+  "maintenance_ranking": {
+    "bands": {
+      "critical review": 47,
+      "elevated": 4,
+      "high priority": 32,
+      "maintenance candidate": 40,
+      "normal": 10
+    },
+    "candidates": 133,
+    "complete_baseline": true,
+    "flag_totals": {
+      "incident_like_lines": 26,
+      "rapid_absolute_growth": 3,
+      "rapid_proportional_growth": 3,
+      "repeated_paragraphs": 12,
+      "size_band": 123
+    },
+    "thresholds": [
+      12000,
+      16000,
+      24000,
+      40000
+    ],
+    "top": [
+      {
+        "band": "critical review",
+        "body_chars": 101038,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs",
+          "incident_like_lines"
+        ],
+        "ownership": "unknown",
+        "rank": 1,
+        "source": "archive"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 44026,
+        "flags": [
+          "size_band",
+          "rapid_absolute_growth",
+          "rapid_proportional_growth"
+        ],
+        "ownership": "agent-managed",
+        "rank": 2,
+        "source": "profile"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 103117,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs"
+        ],
+        "ownership": "unknown",
+        "rank": 3,
+        "source": "archive"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 99656,
+        "flags": [
+          "size_band",
+          "incident_like_lines"
+        ],
+        "ownership": "agent-managed",
+        "rank": 4,
+        "source": "profile"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 99498,
+        "flags": [
+          "size_band",
+          "incident_like_lines"
+        ],
+        "ownership": "agent-managed",
+        "rank": 5,
+        "source": "profile"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 91902,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs"
+        ],
+        "ownership": "unknown",
+        "rank": 6,
+        "source": "archive"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 70103,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs"
+        ],
+        "ownership": "unknown",
+        "rank": 7,
+        "source": "archive"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 68095,
+        "flags": [
+          "size_band",
+          "incident_like_lines"
+        ],
+        "ownership": "bundled",
+        "rank": 8,
+        "source": "profile"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 59993,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs"
+        ],
+        "ownership": "agent-managed",
+        "rank": 9,
+        "source": "profile"
+      },
+      {
+        "band": "critical review",
+        "body_chars": 54983,
+        "flags": [
+          "size_band",
+          "repeated_paragraphs"
+        ],
+        "ownership": "agent-managed",
+        "rank": 10,
+        "source": "profile"
+      }
+    ]
+  },
+  "native_capacity_active": {
+    "at_or_over_100000": 0,
+    "counts_include_frontmatter": true,
+    "ge_80000": 8,
+    "ge_90000": 6,
+    "ge_95000": 5,
+    "ge_99000": 5,
+    "headroom_of_five_nearest": [
+      15,
+      23,
+      199,
+      225,
+      263,
+      6343,
+      16627,
+      18958
+    ],
+    "inventory_body_chars_vs_full_file_chars_note": "full-file chars read from SKILL.md; inventory stores body chars",
+    "limit_chars": 100000,
+    "over_limit_chars": [],
+    "population": 191
+  },
+  "native_hash_verification": {
+    "added": 0,
+    "changed": 0,
+    "changed_in_sampled_packages": 0,
+    "changed_with_new_native_ledger_entry": 0,
+    "changed_without_ledger_entry": 0,
+    "config_yaml_unchanged": true,
+    "files_after": 3183,
+    "files_before": 3183,
+    "manager_write_prevention": "profile mounted read-only in private user/mount/network namespace for every manager call",
+    "native_learning_suspended": false,
+    "new_native_ledger_entries": 0,
+    "removed": 0,
+    "unattributed_paths_note": null,
+    "window_seconds": 54.5
+  },
+  "near_ceiling_protections": [
+    {
+      "full_file_chars": 99985,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 28
+    },
+    {
+      "full_file_chars": 99977,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 14
+    },
+    {
+      "full_file_chars": 99801,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 10
+    },
+    {
+      "full_file_chars": 99775,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 9
+    },
+    {
+      "full_file_chars": 99737,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 5
+    },
+    {
+      "full_file_chars": 93657,
+      "locked": null,
+      "ownership": "agent-managed",
+      "pinned": false,
+      "supporting_count": 69
+    }
+  ],
+  "population": {
+    "active": 191,
+    "active_locked": 10,
+    "active_ownership": {
+      "agent-managed": 125,
+      "bundled": 6,
+      "unknown": 60
+    },
+    "active_pinned": 2,
+    "archive": 216,
+    "body_chars_active": {
+      "max": 99656,
+      "median": 12886
+    },
+    "coverage": "complete",
+    "discovered": 407,
+    "native_coverage": "not_evaluated",
+    "observed": 407,
+    "observed_at": "2026-12-20T21:58:26.038283+00:00",
+    "ownership_all": {
+      "agent-managed": 125,
+      "bundled": 6,
+      "unknown": 276
+    },
+    "scan_id": 3,
+    "scope": "profile-skills-archive-and-supported-configured-roots",
+    "size_distribution_body_chars_active": {
+      "1000-3999": 16,
+      "12000-15999": 23,
+      "16000-23999": 22,
+      "24000-39999": 23,
+      "4000-11999": 68,
+      "40000-79999": 28,
+      "80000-89999": 2,
+      "90000-94999": 1,
+      "95000-99999": 5,
+      "<1000": 3,
+      ">=100000": 0
+    },
+    "size_distribution_full_file_chars_active": {
+      "1000-3999": 14,
+      "12000-15999": 24,
+      "16000-23999": 24,
+      "24000-39999": 23,
+      "4000-11999": 67,
+      "40000-79999": 28,
+      "80000-89999": 2,
+      "90000-94999": 1,
+      "95000-99999": 5,
+      "<1000": 3,
+      ">=100000": 0
+    },
+    "supporting_files": {
+      "packages_with_support": 135,
+      "support_bytes_total": 12522913
+    },
+    "totals": {
+      "body_chars": 7043688,
+      "main_bytes": 7191569,
+      "package_bytes": 27127555,
+      "supporting_bytes": 19935986,
+      "supporting_count": 2417
+    },
+    "unobservable": 0
+  },
+  "resource_overhead": {
+    "dry_run_cpu_s": {
+      "max": 1.06713,
+      "median": 0.518493,
+      "min": 0.482854,
+      "n": 7,
+      "p95": 1.06713,
+      "total": 4.622851
+    },
+    "dry_run_generate": {
+      "max": 1.067908,
+      "median": 0.519264,
+      "min": 0.483931,
+      "n": 7,
+      "p95": 1.067908,
+      "total": 4.628385
+    },
+    "dry_run_peak_rss_kib": {
+      "max": 34400,
+      "median": 26200,
+      "min": 26008,
+      "n": 7,
+      "p95": 34400,
+      "total": 196096
+    },
+    "inference_requests": 0,
+    "network_namespace_empty": true,
+    "remote_provider_calls": 0,
+    "spend_usd": 0.0,
+    "validate": {
+      "n": 0
+    },
+    "validate_peak_rss_kib": {
+      "n": 0
+    }
+  },
+  "sample": {
+    "apply_refusals": {
+      "attempted": 0,
+      "refused_unsupported": 0
+    },
+    "artifacts_private_0600": true,
+    "candidate_digest_matches_dry_run_all": true,
+    "copy_matched_live_at_start": 7,
+    "deterministic_repeat_all": true,
+    "digest_binding_checked_all": true,
+    "layer": "historical counterfactual (configuration omitted)",
+    "packages_unchanged_across_manager_calls": true,
+    "per_item": [
+      {
+        "body_chars": {
+          "after": 99656,
+          "before": 99656,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "capacity_after_chars": 99985,
+        "capacity_recovered_chars": 0,
+        "common_path": {
+          "after": {
+            "body_chars": 99656,
+            "main_bytes": 100219,
+            "main_chars": 99985
+          },
+          "before": {
+            "body_chars": 99656,
+            "main_bytes": 100219,
+            "main_chars": 99985
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 219264,
+            "count": 28
+          },
+          "before": {
+            "bytes": 219264,
+            "count": 28
+          }
+        },
+        "dry_run_wall_s": 1.067908,
+        "full_file_chars_before": 99985,
+        "item": 1,
+        "main_bytes": {
+          "after": 100219,
+          "before": 100219,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 319483,
+          "before": 319483,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "plan_actions": {
+          "deduplicate": 0,
+          "keep": 38,
+          "relocate": 0
+        },
+        "protected_occurrences": 36,
+        "protected_occurrences_preserved": true,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "no_changes_proposed",
+        "references_resolved": true,
+        "selected_for": "near_ceiling_imminent",
+        "status": "no_changes",
+        "supporting_bytes": {
+          "after": 219264,
+          "before": 219264,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": [
+          "no_changes_proposed"
+        ]
+      },
+      {
+        "body_chars": null,
+        "capacity_after_chars": null,
+        "capacity_recovered_chars": null,
+        "common_path": null,
+        "conditional_references": {
+          "after": {
+            "bytes": null,
+            "count": null
+          },
+          "before": {
+            "bytes": null,
+            "count": null
+          }
+        },
+        "dry_run_wall_s": 0.511491,
+        "full_file_chars_before": 99977,
+        "item": 2,
+        "main_bytes": null,
+        "package_bytes": null,
+        "plan_actions": null,
+        "protected_occurrences": null,
+        "protected_occurrences_preserved": null,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "unresolved_reference",
+        "references_resolved": null,
+        "selected_for": "near_ceiling_imminent",
+        "status": "rejected",
+        "supporting_bytes": null,
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": []
+      },
+      {
+        "body_chars": null,
+        "capacity_after_chars": null,
+        "capacity_recovered_chars": null,
+        "common_path": null,
+        "conditional_references": {
+          "after": {
+            "bytes": null,
+            "count": null
+          },
+          "before": {
+            "bytes": null,
+            "count": null
+          }
+        },
+        "dry_run_wall_s": 0.534458,
+        "full_file_chars_before": 99801,
+        "item": 3,
+        "main_bytes": null,
+        "package_bytes": null,
+        "plan_actions": null,
+        "protected_occurrences": null,
+        "protected_occurrences_preserved": null,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "unresolved_reference",
+        "references_resolved": null,
+        "selected_for": "near_ceiling_imminent",
+        "status": "rejected",
+        "supporting_bytes": null,
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": []
+      },
+      {
+        "body_chars": null,
+        "capacity_after_chars": null,
+        "capacity_recovered_chars": null,
+        "common_path": null,
+        "conditional_references": {
+          "after": {
+            "bytes": null,
+            "count": null
+          },
+          "before": {
+            "bytes": null,
+            "count": null
+          }
+        },
+        "dry_run_wall_s": 0.519264,
+        "full_file_chars_before": 99775,
+        "item": 4,
+        "main_bytes": null,
+        "package_bytes": null,
+        "plan_actions": null,
+        "protected_occurrences": null,
+        "protected_occurrences_preserved": null,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "unresolved_reference",
+        "references_resolved": null,
+        "selected_for": "near_ceiling_imminent",
+        "status": "rejected",
+        "supporting_bytes": null,
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": []
+      },
+      {
+        "body_chars": null,
+        "capacity_after_chars": null,
+        "capacity_recovered_chars": null,
+        "common_path": null,
+        "conditional_references": {
+          "after": {
+            "bytes": null,
+            "count": null
+          },
+          "before": {
+            "bytes": null,
+            "count": null
+          }
+        },
+        "dry_run_wall_s": 0.483931,
+        "full_file_chars_before": 99737,
+        "item": 5,
+        "main_bytes": null,
+        "package_bytes": null,
+        "plan_actions": null,
+        "protected_occurrences": null,
+        "protected_occurrences_preserved": null,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "unresolved_reference",
+        "references_resolved": null,
+        "selected_for": "near_ceiling_urgent",
+        "status": "rejected",
+        "supporting_bytes": null,
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": []
+      },
+      {
+        "body_chars": null,
+        "capacity_after_chars": null,
+        "capacity_recovered_chars": null,
+        "common_path": null,
+        "conditional_references": {
+          "after": {
+            "bytes": null,
+            "count": null
+          },
+          "before": {
+            "bytes": null,
+            "count": null
+          }
+        },
+        "dry_run_wall_s": 0.518281,
+        "full_file_chars_before": 93657,
+        "item": 6,
+        "main_bytes": null,
+        "package_bytes": null,
+        "plan_actions": null,
+        "protected_occurrences": null,
+        "protected_occurrences_preserved": null,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "conflicting",
+          "pinned": false
+        },
+        "reason": "ownership_not_agent_managed",
+        "references_resolved": null,
+        "selected_for": "near_ceiling_urgent",
+        "status": "rejected",
+        "supporting_bytes": null,
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": []
+      },
+      {
+        "body_chars": {
+          "after": 67468,
+          "before": 67468,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "capacity_after_chars": 67834,
+        "capacity_recovered_chars": 0,
+        "common_path": {
+          "after": {
+            "body_chars": 67468,
+            "main_bytes": 67917,
+            "main_chars": 67834
+          },
+          "before": {
+            "body_chars": 67468,
+            "main_bytes": 67917,
+            "main_chars": 67834
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 183668,
+            "count": 69
+          },
+          "before": {
+            "bytes": 183668,
+            "count": 69
+          }
+        },
+        "dry_run_wall_s": 0.993052,
+        "full_file_chars_before": 67834,
+        "item": 7,
+        "main_bytes": {
+          "after": 67917,
+          "before": 67917,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 251585,
+          "before": 251585,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "plan_actions": {
+          "deduplicate": 0,
+          "keep": 52,
+          "relocate": 0
+        },
+        "protected_occurrences": 51,
+        "protected_occurrences_preserved": true,
+        "protection": {
+          "bundled": false,
+          "essential": false,
+          "hub_installed": false,
+          "locked": false,
+          "ownership": "agent-managed",
+          "pinned": false
+        },
+        "reason": "no_changes_proposed",
+        "references_resolved": true,
+        "selected_for": "legitimate_no_change",
+        "status": "no_changes",
+        "supporting_bytes": {
+          "after": 183668,
+          "before": 183668,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "validate_status": null,
+        "validate_wall_s": null,
+        "warnings": [
+          "no_changes_proposed"
+        ]
+      }
+    ],
+    "rejected_reasons": [
+      "ownership_not_agent_managed",
+      "unresolved_reference",
+      "unresolved_reference",
+      "unresolved_reference",
+      "unresolved_reference"
+    ],
+    "requested_maximum": 10,
+    "selected": 7,
+    "selection_reasons": {
+      "legitimate_no_change": 1,
+      "near_ceiling_imminent": 4,
+      "near_ceiling_urgent": 2
+    },
+    "semantic_equivalence": [],
+    "statuses": {
+      "no_changes": 2,
+      "proposed": 0,
+      "rejected": 5
+    },
+    "validated": 0,
+    "validation_rejected": 0
+  },
+  "sample_actual_profile": {
+    "attempted": 7,
+    "finding": "fail-closed: the manager's literal-only native config reader refuses the real config when a quoted scalar contains a token beginning with *, & or ! ; approval state becomes 'unknown' and every package is rejected",
+    "packages_unchanged_across_manager_calls": true,
+    "rejection_reasons": {
+      "native_write_approval_unknown": 7
+    },
+    "statuses": {
+      "no_changes": 0,
+      "proposed": 0,
+      "rejected": 7
+    }
+  },
+  "sanitization": {
+    "leaks_found": 0
+  },
+  "scheduler": {
+    "all_lines_match_allowlisted_key_value_shape": true,
+    "journal_contains_path_or_home": false,
+    "recorded_runs": 1,
+    "service": {
+      "ActiveState": "inactive",
+      "CPUUsageNSec": "[not set]",
+      "ExecMainStatus": "0",
+      "MemoryPeak": "[not set]",
+      "NRestarts": "0",
+      "Nice": "15",
+      "NoNewPrivileges": "yes",
+      "PrivateNetwork": "yes",
+      "ProtectSystem": "strict",
+      "Result": "success",
+      "SubState": "dead",
+      "TimeoutStartUSec": "2min",
+      "Type": "oneshot"
+    },
+    "timer": {
+      "ActiveState": "active",
+      "LastTriggerUSec": "",
+      "NextElapseUSecRealtime": "Mon 2026-12-21 03:15:00 EST",
+      "Persistent": "yes",
+      "Result": "success",
+      "UnitFileState": "enabled"
+    },
+    "timer_triggered_runs": 0
+  },
+  "schema_version": 1,
+  "started_utc": "2026-12-21T04:21:44+00:00",
+  "stored_history": {
+    "body_delta_changed": 3386,
+    "changed_locations_in_latest_comparison": 3,
+    "comparison_elapsed_days": 0.03207143987268519,
+    "coverage": [
+      "complete"
+    ],
+    "latest": "2026-12-20T21:58:26.038283+00:00",
+    "newly_observed": 0,
+    "no_longer_observed": 0,
+    "oldest": "2026-12-20T21:12:14.048994+00:00",
+    "retained_scans": 3,
+    "statuses": [
+      "complete"
+    ]
+  }
+}

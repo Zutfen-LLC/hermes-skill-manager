@@ -7,6 +7,7 @@ from .hermes import _UnknownYaml, _parse_inline_list, _strip_yaml_comment
 from .inventory_scan import open_dir, read_file, signature
 
 LITERAL = re.compile(r"[A-Za-z0-9_./ -]+\Z")
+NATIVE_SKILLS_FIELDS = frozenset({'external_dirs', 'create_dir', 'write_approval', 'inline_shell'})
 
 
 def _parse_config(text):
@@ -26,9 +27,10 @@ def _parse_config(text):
         raise ValueError
     result = []
     seen = set()
-    block = None
+    field = None
+    in_sequence = False
+    item_indent = None
     indent = None
-    block_count = 0
     for raw in lines[sections[0] + 1:]:
         line = _strip_yaml_comment(raw)
         if not line.strip():
@@ -41,15 +43,24 @@ def _parse_config(text):
         line = line.strip()
         if indent is None:
             indent = depth
-        if block and depth >= indent and line.startswith('- '):
-            result.append((line[2:].strip(), 'external'))
-            block_count += 1
+        if in_sequence and depth >= indent and line.startswith('- '):
+            value = line[2:].strip()
+            if (item_indent is not None and depth != item_indent) or value.startswith(('>', '|')):
+                raise ValueError
+            item_indent = depth
+            result.append((value, 'external'))
             continue
-        if block and not block_count:
+        if in_sequence and item_indent is None:
             raise ValueError
-        block = None
         if depth > indent:
+            # This may be the value itself, or a continuation of a scalar
+            # or sequence item. Never interpret only its first line.
+            if field in NATIVE_SKILLS_FIELDS:
+                raise ValueError
             continue
+        if depth != indent:
+            raise ValueError
+        in_sequence = False
         match = re.fullmatch(r'([a-zA-Z_][a-zA-Z_0-9]*):\s*(.*)', line)
         if not match:
             raise ValueError
@@ -57,9 +68,11 @@ def _parse_config(text):
         if field in seen:
             raise ValueError
         seen.add(field)
+        if field in NATIVE_SKILLS_FIELDS and value.startswith(('>', '|')):
+            raise ValueError
         if field == 'external_dirs':
             if not value:
-                block, block_count = field, 0
+                in_sequence, item_indent = True, None
             elif value.startswith('['):
                 # Restrict quoting/escapes before processing the list.
                 if not re.fullmatch(r"[\[\]A-Za-z0-9_./ ,'\"-]+", value):
@@ -69,7 +82,7 @@ def _parse_config(text):
                 result.append((value, 'external'))
         elif field == 'create_dir' and value not in ('', 'null', "''", '""'):
             result.append((value, 'create-dir'))
-    if block and not block_count:
+    if in_sequence and item_indent is None:
         raise ValueError
     return result
 

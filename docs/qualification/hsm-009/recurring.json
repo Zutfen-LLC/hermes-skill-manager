@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "case": "standalone_without_hermes_complete_reconcile",
+      "duration_s": 0.27,
+      "hermes_presence": "not_found",
+      "interactive_session_or_adapter_required": false,
+      "passed": true,
+      "reconcile_rc": 0,
+      "reconcile_wall_s": 0.103154
+    },
+    {
+      "case": "unchanged_and_growing_packages",
+      "duration_s": 2.85,
+      "grower_body_delta": 6010,
+      "passed": true,
+      "steady_change": "unchanged"
+    },
+    {
+      "case": "disappeared_and_newly_discovered_packages",
+      "duration_s": 1.5,
+      "newly_observed": 1,
+      "no_longer_observed": 1,
+      "passed": true,
+      "wording": "no longer observed, not inferred deleted"
+    },
+    {
+      "baseline_preserved": true,
+      "case": "partial_observation_preserves_complete_baseline",
+      "duration_s": 0.53,
+      "first_rc": 0,
+      "partial_never_establishes_absence": true,
+      "partial_rc": 3,
+      "passed": true,
+      "unobservable": 1
+    },
+    {
+      "attempts": 7,
+      "case": "retention_preserves_complete_baselines",
+      "complete_baseline_present_after_six_partials": true,
+      "duration_s": 1.08,
+      "passed": true,
+      "retain_scans": 2,
+      "snapshots_retained": 3
+    },
+    {
+      "attempts": 95,
+      "case": "default_retention_90_attempts_plus_baselines",
+      "complete_baseline_preserved": true,
+      "documented_maximum": 92,
+      "duration_s": 13.8,
+      "passed": true,
+      "retained_snapshots": 91
+    },
+    {
+      "case": "interrupted_reconciliation_leaves_consistent_database",
+      "duration_s": 2.66,
+      "integrity_after_each_kill": [
+        "ok"
+      ],
+      "packages": 900,
+      "passed": true,
+      "recovery_rc": 0,
+      "scans_after": 2,
+      "scans_before": 1,
+      "sigkill_delays_s": [
+        0.02,
+        0.05,
+        0.1,
+        0.15,
+        0.25
+      ],
+      "state_directory_entries": [
+        "inventory.sqlite3"
+      ]
+    },
+    {
+      "busy": {
+        "bounded_wait_s": 0.63,
+        "rc": 1,
+        "recovers_when_released": true,
+        "status": "error"
+      },
+      "case": "database_errors_fail_closed_without_mutation",
+      "corrupt": {
+        "database_untouched": true,
+        "rc": 1,
+        "status": "error"
+      },
+      "duration_s": 1.67,
+      "passed": true,
+      "read_only_file": {
+        "rc": 1,
+        "status": "error"
+      },
+      "sidecar": {
+        "rc": 1,
+        "status": "error"
+      }
+    },
+    {
+      "case": "profile_binding_prevents_database_reuse",
+      "duration_s": 0.26,
+      "passed": true,
+      "rc": 1
+    },
+    {
+      "case": "bounded_sequential_proposal_batch_stop_conditions",
+      "duration_s": 3.04,
+      "full_batch_items": 8,
+      "ineligible_recorded_not_forced": [
+        "locked",
+        "ownership_unknown"
+      ],
+      "max_items_stop": "max_items",
+      "native_files_unchanged": true,
+      "passed": true,
+      "scheduler_batch_or_apply_added": false,
+      "statuses": [
+        "no_changes",
+        "proposed",
+        "rejected"
+      ],
+      "time_budget_stop": "time_budget"
+    },
+    {
+      "apply_refused": [
+        "rejected/False/False",
+        "unsupported/False/False"
+      ],
+      "case": "stale_proposals_changed_protection_and_candidate_bytes",
+      "duration_s": 4.62,
+      "native_files_unchanged_across_apply_attempts": true,
+      "passed": true,
+      "results": {
+        "candidate_bytes_changed": {
+          "reason": "artifact_unreadable_or_malformed",
+          "status": "rejected"
+        },
+        "diff_changed": {
+          "reason": "artifact_unreadable_or_malformed",
+          "status": "rejected"
+        },
+        "fresh": "validated",
+        "protection_changed": {
+          "reason": "locked",
+          "status": "rejected"
+        },
+        "source_grew": {
+          "reason": "source_manifest_mismatch",
+          "status": "rejected"
+        }
+      }
+    },
+    {
+      "case": "reconcile_isolated_from_concurrent_native_writer",
+      "duration_s": 1.2,
+      "native_write_errors": 0,
+      "native_writes_succeeded": 488,
+      "passed": true,
+      "reconcile_exit_codes": [
+        0,
+        3
+      ]
+    },
+    {
+      "case": "unavailable_manager_never_blocks_native_writer",
+      "duration_s": 0.13,
+      "native_write_after_manager_failure": true,
+      "passed": true,
+      "reconcile_rc": 1
+    }
+  ],
+  "hermes_required": false,
+  "passed": 13,
+  "schema_version": 1,
+  "total": 13
+}

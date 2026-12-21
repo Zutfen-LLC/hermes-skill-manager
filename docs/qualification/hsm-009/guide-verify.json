@@ -1,0 +1,195 @@
+{
+  "calendar_expression": {
+    "rc": 0
+  },
+  "install": {
+    "no_index": true,
+    "rc": 0
+  },
+  "passed": true,
+  "removal": {
+    "console_script_gone": true,
+    "manager_state_retained": true,
+    "native_skills_unchanged": true,
+    "pip_uninstall_rc": 0
+  },
+  "schema_version": 1,
+  "steps": [
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "version"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "doctor"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "doctor_json"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "reconcile"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "report"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "maintenance"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "maintenance_json"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "maintenance_thresholds"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "maintenance_location"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "status": "proposed",
+      "step": "proposal_dry_run"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "status": "proposed",
+      "step": "proposal_artifacts"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "status": "validated",
+      "step": "proposal_validate"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "proposal_validate_digest"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        1
+      ],
+      "native_approval_staged": false,
+      "native_skills_unchanged": true,
+      "passed": true,
+      "persisted": false,
+      "rc": 1,
+      "status": "unsupported",
+      "step": "proposal_apply_refused"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "adapter_install"
+    },
+    {
+      "documented_in_guide": true,
+      "expected_rc": [
+        0
+      ],
+      "native_skills_unchanged": true,
+      "passed": true,
+      "rc": 0,
+      "step": "adapter_remove"
+    }
+  ],
+  "transient_unit": {
+    "rc": 0,
+    "unit_is_transient_and_collected": true
+  },
+  "unit_syntax": {
+    "rc": 0,
+    "tool": "systemd-analyze --user verify",
+    "warnings": 0
+  },
+  "wheel": "hermes_skill_manager-0.1.0-py3-none-any.whl"
+}
