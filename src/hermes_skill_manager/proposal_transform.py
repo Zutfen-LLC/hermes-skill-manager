@@ -84,6 +84,15 @@ MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
 MARKDOWN_DEFINITION_RE = re.compile(r"^ {0,3}\[([^]\n]+)\]:[ \t]*(?:<([^<>\n]+)>|([^\s]+))", re.M)
 MARKDOWN_LABEL_RE = re.compile(r"\[([^]\n]+)\]\[([^]\n]*)\]")
 REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
+_INDEX_ATOM_RE = re.compile(
+    r"(?:[A-Za-z_$][A-Za-z0-9_$]*|[:@][A-Za-z_][A-Za-z0-9_]*|-?[0-9]+|"
+    r"\"(?:[^\"\\\r\n\[\]]|\\.)*\"|'(?:[^'\\\r\n\[\]]|\\.)*')")
+_INDEX_RECEIVER_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*\Z")
+_FENCE_OPEN_RE = re.compile(r"^(`{3,}|~{3,})([^\r\n]*)$")
+_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+_MARKDOWN_FENCE_LANGUAGES = frozenset({"md", "markdown", "mdx", "commonmark", "gfm"})
+_INDEX_ATOM_MAX = 64
+_INDEX_RECEIVER_MAX = 64
 
 DEDUP_MIN_CHARS = 40
 RELOCATE_MIN_CHARS = 60
@@ -440,6 +449,94 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
     return validated
 
 
+def _odd_backslashes(text: str, index: int) -> bool:
+    count = 0
+    while index and text[index - 1] == "\\":
+        count += 1
+        index -= 1
+    return count % 2 != 0
+
+
+def _eligible_fenced_regions(text: str) -> list[tuple[int, int]]:
+    """Closed, unindented, non-Markdown fenced code bodies in one document.
+
+    Only a positive subset of fenced code is eligible for the narrow non-link
+    bracket-pair rule. Unclosed, indented, quoted, list-contained, mismatched
+    and Markdown-labelled blocks stay under the existing conservative checks.
+    """
+    line_starts = [0]
+    for match in re.finditer(r"\r\n|\r|\n", text):
+        line_starts.append(match.end())
+    regions: list[tuple[int, int]] = []
+    active: Optional[tuple[str, int, str, int]] = None
+    for number, start in enumerate(line_starts):
+        end = line_starts[number + 1] if number + 1 < len(line_starts) else len(text)
+        line = text[start:end].rstrip("\r\n")
+        if active is not None:
+            closing = _FENCE_CLOSE_RE.match(line)
+            if closing and closing[1][0] == active[0] and len(closing[1]) >= active[1]:
+                if active[2] not in _MARKDOWN_FENCE_LANGUAGES:
+                    regions.append((active[3], start))
+                active = None
+            continue
+        opening = _FENCE_OPEN_RE.match(line)
+        if opening is None:
+            continue
+        marker, info = opening[1], opening[2]
+        if marker[0] == "`" and "`" in info:
+            continue
+        tokens = info.strip().split(None, 1)
+        language = tokens[0].lower() if tokens else ""
+        active = (marker[0], len(marker), language, end)
+    return regions
+
+
+def _index_atom(value: str) -> bool:
+    return (0 < len(value) <= _INDEX_ATOM_MAX
+            and _INDEX_ATOM_RE.fullmatch(value) is not None)
+
+
+def _index_receiver(text: str, start: int) -> bool:
+    if start <= 0:
+        return False
+    previous = text[start - 1]
+    if previous in (")", "]"):
+        return not _odd_backslashes(text, start - 1)
+    index = start
+    while index and text[index - 1].isascii() and (
+            text[index - 1].isalnum() or text[index - 1] in "_$"):
+        index -= 1
+    token = text[index:start]
+    return (0 < len(token) <= _INDEX_RECEIVER_MAX
+            and _INDEX_RECEIVER_RE.fullmatch(token) is not None)
+
+
+def _non_link_bracket_pair_spans(text: str, matches) -> set[tuple[int, int]]:
+    """Spans positively recognized as fenced-code non-link bracket pairs.
+
+    Positive evidence is required: a closed unindented non-Markdown fence, an
+    adjacent code receiver, and two bounded simple indexing atoms with no
+    whitespace. Fence membership or declared language alone never qualifies.
+    """
+    regions = _eligible_fenced_regions(text)
+    if not regions:
+        return set()
+    spans: set[tuple[int, int]] = set()
+    for match in matches:
+        start, end = match.span()
+        if not any(left <= start and end <= right for left, right in regions):
+            continue
+        visible, label = match.group(1), match.group(2)
+        if not visible or not label:
+            continue
+        if not _index_atom(visible) or not _index_atom(label):
+            continue
+        if not _index_receiver(text, start):
+            continue
+        spans.add((start, end))
+    return spans
+
+
 def _references(text: str, document: str) -> set[str]:
     """Package-root support mentions and file-relative Markdown destinations."""
     refs: set[str] = set()
@@ -448,9 +545,11 @@ def _references(text: str, document: str) -> set[str]:
         raise ProposalRejected("unsupported_reference_syntax", f"unrecognized inline link in {document}")
     definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
     definition_labels = [_normalized(match[1]) for match in definitions]
+    label_matches = list(MARKDOWN_LABEL_RE.finditer(text))
+    exempt = _non_link_bracket_pair_spans(text, label_matches)
+    labels = [(match[1], match[2]) for match in label_matches if match.span() not in exempt]
     if len(definition_labels) != len(set(definition_labels)) or any(
-            _normalized(label or visible) not in definition_labels
-            for visible, label in MARKDOWN_LABEL_RE.findall(text)):
+            _normalized(label or visible) not in definition_labels for visible, label in labels):
         raise ProposalRejected("unresolved_reference", f"unresolved or ambiguous Markdown reference labels in {document}")
     links_with_targets = [(match, match[1] or match[2]) for match in links]
     links_with_targets.extend((match, match[2] or match[3]) for match in definitions)

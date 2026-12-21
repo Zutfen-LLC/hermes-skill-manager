@@ -39,12 +39,26 @@ decide the author's intent or certify snippet or link preservation.
 | `unsafe_path` | Traversal, a symlink component, or another unsafe path form prevents resolution. |
 | `external_or_fragment` | Not a package dependency; the URL or anchor is not checked. |
 
-`checker_would_reject` compares against the unchanged proposal reference parser
-on that document and the observed regular files, not against proposal eligibility
-or the ordering of failure across a package. `null` means the checker aborted
-without establishing an outcome for this occurrence. Document errors and any
-unattributed checker failures are reported separately. Missing dependencies and
-apparent literals are never admitted or waived by this command.
+`checker_would_reject` compares against the shared proposal reference parser
+on that document and the observed regular files, not against proposal
+eligibility or the ordering of failure across a package. `null` means the
+checker aborted without establishing an outcome for this occurrence. Document
+errors and any unattributed checker failures are reported separately. Missing
+dependencies and apparent literals are never admitted or waived by this
+command.
+
+The shared parser recognizes one narrow non-link construct inside a closed,
+unindented, non-Markdown fenced code block: an adjacent code receiver followed
+by two bounded, whitespace-free simple indexing bracket pairs (for example a
+receiver attached to identifier, numeric, symbol or quoted-string atoms).
+Fence membership or a declared language alone is not sufficient. Such an
+occurrence is still reported as `apparent_literal_example` with reason
+`fenced_code_non_link_bracket_pair` and `checker_would_reject: false`; intent
+is still not proven. Genuine Markdown labels, reference definitions, inline
+links, inline code spans, supporting-file mentions, escaped delimiters,
+unclosed or mismatched fences, indented/quoted/list-contained Markdown,
+Markdown-labelled fences, duplicates, unsafe paths and unsupported syntax keep
+their existing checks and rejection outcomes.
 
 Exit `0` means the supported diagnostic completed, even if it found problems;
 `3` means the package digest was verified but one or more unreadable UTF-8

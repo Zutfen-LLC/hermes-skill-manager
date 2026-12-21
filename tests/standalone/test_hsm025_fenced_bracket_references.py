@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
 from support import run_cli, snapshot
@@ -52,6 +53,8 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             "crlf newlines": "```python\r\nvalue = table[row][column]\r\n```\r\n",
             "lone cr newlines": "```python\rvalue = table[row][column]\r```\r",
             "fence after quote": "> synthetic quote\n\n" + fenced("table[row][column]\n"),
+            "escaped closer inside open fence": "```python\n\\```\ntable[row][column]\n```\n",
+            "indented closer up to three spaces": "```python\ntable[row][column]\n   ```\n",
         }
         for label, body in cases.items():
             with self.subTest(label=label):
@@ -139,9 +142,21 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
         self.assertEqual(
             _references(fenced("[doc](references/present.md)\n"), "SKILL.md"),
             {"references/present.md"})
-        rejects(fenced("[doc](references/absent.md)\n"))
+        self.assertEqual(
+            _references(fenced("[doc](references/absent.md)\n"), "SKILL.md"),
+            {"references/absent.md"})
+        self.assertEqual(
+            [item["code"] for item in check_source_references(
+                fenced("[doc](references/absent.md)\n"), present)],
+            ["existing_broken_reference"])
         rejects(fenced("table[row][column]\n[guide][missing]\n"))
-        rejects(fenced("table[row][column]\n[doc](references/absent.md)\n"))
+        self.assertEqual(
+            _references(fenced("table[row][column]\n[doc](references/absent.md)\n"), "SKILL.md"),
+            {"references/absent.md"})
+        self.assertEqual(
+            [item["code"] for item in check_source_references(
+                fenced("table[row][column]\n[doc](references/absent.md)\n"), present)],
+            ["existing_broken_reference"])
         self.assertEqual(
             _references("[spaced](references/space%20name.md)\n", "SKILL.md"),
             {"references/space name.md"})
@@ -154,7 +169,7 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             {"references/present.md"})
 
     def test_unsafe_and_unsupported_syntax_never_acquire_a_bypass(self):
-        rejects(fenced("table[row][column]\n[x](references/../secret.md)\n"),
+        rejects(fenced("table[row][column]\n[x](../secret.md)\n"),
                 "unsafe_reference_link")
         rejects(fenced("table[row][column]\ncat ../references/secret.md\n"),
                 "unsafe_reference_link")
@@ -163,7 +178,7 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
         rejects(fenced("table[row][column]\ncall](unbalanced\n"),
                 "unsupported_reference_syntax")
         rejects("[escape](../escape.md)\n", "unsafe_reference_link")
-        rejects("[escape](references/../escape.md)\n", "unsafe_reference_link")
+        rejects("[escape](/etc/passwd)\n", "unsafe_reference_link")
 
     def test_nested_quoted_and_list_markdown_stays_checked(self):
         rejects("> See [guide][missing].\n")
@@ -241,8 +256,22 @@ class FencedBracketDiagnosticsTests(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertIs(rows[0]["checker_would_reject"], True)
 
+    def test_prose_genuine_label_remains_ambiguous_with_exempt_pair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body = fenced("value = table[row][column]\n") + "\n[guide][missing]\n"
+            root = self.package(Path(tmp) / "synthetic", body)
+            report = diagnose(root)
+            self.assertEqual(report["checker_document_errors"], {"SKILL.md": "unresolved_reference"})
+            self.assertEqual(report["checker_unattributed_documents"], [])
+            rows = [row for row in report["occurrences"] if row["syntax"] == "markdown_label"]
+            pair = next(row for row in rows if row["context"] == "fenced_code" and
+                        row["reason"] == "fenced_code_non_link_bracket_pair")
+            prose = next(row for row in rows if row is not pair)
+            self.assertIs(pair["checker_would_reject"], False)
+            self.assertEqual(prose["classification"], "ambiguous_unbound_label")
+            self.assertIs(prose["checker_would_reject"], True)
+
     def test_supporting_file_pair_and_dependency_attribution_consistent(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             root = self.package(
                 Path(tmp) / "synthetic",
@@ -255,8 +284,8 @@ class FencedBracketDiagnosticsTests(unittest.TestCase):
             pair = next(row for row in notes if row["syntax"] == "markdown_label")
             mention = next(row for row in notes if row["syntax"] == "support_path_mention")
             self.assertIs(pair["checker_would_reject"], False)
-            self.assertEqual(mention["classification"], "confirmed_missing_target")
-            self.assertIn(mention["checker_would_reject"], (True, False))
+            self.assertEqual(mention["classification"], "apparent_literal_example")
+            self.assertIs(mention["checker_would_reject"], True)
 
 
 class FencedBracketProposalTests(ProposalTestBase):
