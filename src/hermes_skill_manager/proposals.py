@@ -375,7 +375,7 @@ def _write_artifacts(target: Path, files: dict[str, bytes], revalidate) -> None:
 def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = None,
                  provider_config: Optional[ProviderConfig] = None,
                  native_hermes: Optional[Path] = None, now: Optional[str] = None,
-                 profile_name: Optional[str] = None) -> dict[str, Any]:
+                 profile_name: Optional[str] = None, _inspect_candidate=None) -> dict[str, Any]:
     config = provider_config or ProviderConfig()
     generated_at = now or _utcnow()
     report: dict[str, Any] = {
@@ -396,6 +396,7 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
         snapshot = snapshot_package(store_fd, root / "skills", root, entry)
         report["source"] = _source_document(snapshot)
         eligibility = evaluate_native_state(snapshot, index, state)
+        report["review_context"] = _review_context(state)
         report["eligibility"] = eligibility
         report["warnings"] = list(eligibility.get("warnings", []))
         if not eligibility["eligible"]:
@@ -426,8 +427,12 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
                 if not eligibility_now["eligible"]:
                     raise ProposalRejected("protection_changed",
                                            f"native protection/ownership changed during generation: {eligibility_now['detail']}")
+                if _inspect_candidate is not None and eligibility_now != eligibility:
+                    raise ProposalRejected("protection_changed", "native protection observations changed during review")
                 if target is not None and _validate_destination(Path(artifact_dir), root, current_state.configured_stores) != target:
                     raise ProposalRejected("artifact_destination_unsafe", "artifact destination changed during generation")
+                if _review_context(current_state) != report["review_context"]:
+                    raise ProposalRejected("configuration_changed", "native configuration changed during observation")
                 report["native_source_preserved"] = {
                     "byte_for_byte": True, "checked_paths": len(snapshot.files),
                     "before": {rel: item.sha256 for rel, item in sorted(snapshot.files.items())},
@@ -523,6 +528,8 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
             _write_artifacts(target, payload_files, revalidate)
         else:
             revalidate()
+            if _inspect_candidate is not None and result.status == "proposed":
+                _inspect_candidate(snapshot, result, revalidate)
         return report
     except ProposalRejected as exc:
         report.update(status="rejected", reason=exc.reason, detail=exc.detail)
@@ -568,3 +575,9 @@ def run_proposal(root: Path, selector: str, *, artifact_dir: Optional[Path] = No
 def public_report(report: dict[str, Any]) -> dict[str, Any]:
     """Report safe for terminal output: block excerpts are only in artifacts."""
     return _strip_excerpts(report)
+
+
+def _review_context(state) -> dict[str, Any]:
+    return {"configuration_digest": state.configuration_digest,
+            "configured_stores": [str(path) for path in state.configured_stores]
+            if state.configured_stores is not None else None}

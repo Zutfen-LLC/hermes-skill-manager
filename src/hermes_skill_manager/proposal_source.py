@@ -121,6 +121,7 @@ class NativeState:
     inline_shell: str  # on | off | unknown
     configured_stores: Optional[tuple[Path, ...]] = None
     errors: list[dict[str, str]] = field(default_factory=list)
+    configuration_digest: Optional[str] = None
 
 
 def _read_bounded(fd: int, name: str, limit: int, *, required: bool = False) -> Optional[bytes]:
@@ -291,7 +292,7 @@ def _skills_setting(text: str, key: str) -> str:
     return found[0]
 
 
-def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...]]:
+def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...], str]:
     """Recognize literal native roots only; never guess through YAML indirection."""
     data = _read_bounded(root_fd, "config.yaml", 2**20)
     text = data.decode("utf-8-sig") if data is not None else ""
@@ -317,16 +318,19 @@ def _native_config(root_fd: int, root: Path) -> tuple[str, tuple[Path, ...]]:
         if not re.fullmatch(r"[A-Za-z0-9_./ -]+", value) or value in ("null", "~"):
             raise ValueError("unsupported configured store path")
         paths.append((root / value).resolve())
-    return text, tuple(paths)
+    digest = hashlib.sha256(b"absent" if data is None else b"present\0" + data).hexdigest()
+    return text, tuple(paths), digest
 
 
 def read_native_state(root: Path) -> NativeState:
     root_fd = open_dir(root)
+    configuration_digest = None
     try:
         try:
-            text, configured = _native_config(root_fd, root)
+            text, configured, digest = _native_config(root_fd, root)
             approval = _skills_setting(text, "write_approval")
             inline_shell = _skills_setting(text, "inline_shell")
+            configuration_digest = digest
         except (OSError, ValueError, ProposalRejected, RuntimeError, _UnknownYaml):
             configured = None
             approval = inline_shell = "unknown"
@@ -354,6 +358,7 @@ def read_native_state(root: Path) -> NativeState:
         inline_shell=inline_shell,
         configured_stores=configured,
         errors=errors,
+        configuration_digest=configuration_digest,
     )
 
 

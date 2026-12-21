@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import ROOT  # noqa: E402
+from proposal_fixtures import build_body_incident, write_skill  # noqa: E402
 
 REQUIRE_PACKAGING = os.environ.get("HSM_REQUIRE_PACKAGING") == "1"
 
@@ -170,6 +171,28 @@ class PackagingTests(unittest.TestCase):
             p.name for p in (profile / "plugins" / "hermes-skill-manager").iterdir()
         )
         self.assertEqual(installed_files, ["__init__.py", "notifications.py", "plugin.yaml"])
+
+        proposal_root = home / "proposal-profile"
+        package = write_skill(proposal_root, "demo", "demo", build_body_incident(4000))
+        original = (package / "SKILL.md").read_bytes()
+        artifact = self.tmp / "review"
+
+        def proposal(action, *args, code=0):
+            proc = subprocess.run(
+                [str(script), "proposal", action, "--root", str(proposal_root), "--skill", "demo",
+                 "--artifact-dir", str(artifact), "--json", *args], cwd=self.tmp, env=env,
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, code, proc.stderr + proc.stdout)
+            return json.loads(proc.stdout)
+
+        self.assertEqual(proposal("generate")["status"], "proposed")
+        validated = proposal("validate")
+        self.assertEqual(validated["status"], "validated")
+        refused = proposal("apply", "--reviewed-digest", validated["review_digest"], code=1)
+        self.assertEqual(refused["status"], "unsupported")
+        self.assertFalse(refused["persisted"])
+        self.assertEqual((package / "SKILL.md").read_bytes(), original)
 
 
 if __name__ == "__main__":
