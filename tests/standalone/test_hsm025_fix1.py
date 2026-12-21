@@ -90,6 +90,14 @@ class Fix1RecognitionTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assert_unresolved(text)
 
+    def test_list_fence_cannot_consume_the_start_of_a_root_markdown_fence(self):
+        # The unindented tilde opener ends the list. A backtick line inside
+        # that root fence must not be treated as the list fence's closer.
+        for continuation in ("", "Lazy list continuation.\n"):
+            with self.subTest(continuation=continuation):
+                text = "- Example\n" + continuation + "  ```sh\n~~~~markdown\n```\n" + fenced(INDEX) + "~~~~\n"
+                self.assert_unresolved(text)
+
     def test_escaped_whitespace_and_ambiguous_atoms_do_not_qualify(self):
         atoms = (r'"two\twords"', r'"two\x20words"', r'"two\u0020words"',
                  r'"two\040words"', '"two%20words"', '"two\N{NO-BREAK SPACE}words"',
