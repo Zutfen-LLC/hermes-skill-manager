@@ -103,6 +103,11 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--rapid-chars-per-day", type=float, default=maintenance.ABS_RATE)
             command.add_argument("--rapid-percent-per-day", type=float, default=maintenance.PCT_RATE)
 
+    references = subparsers.add_parser(
+        "references", help="observe references in one explicitly selected physical package")
+    references.add_argument("--package", required=True, type=Path, metavar="ABSOLUTE_PATH")
+    references.add_argument("--json", action="store_true", dest="json_output")
+
     proposal = subparsers.add_parser(
         "proposal",
         help="generate a reviewable compaction proposal for one skill (never modifies native skills)",
@@ -268,6 +273,38 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         render = maintenance.render if action == "maintenance" else render_inventory
         print(json.dumps(result, indent=2, sort_keys=True) if args.json_output else render(result))
         return {"complete": 0, "partial": 3}.get(result["status"], 1)
+
+    if args.command == "references":
+        from .reference_diagnostics import diagnose
+
+        report = diagnose(args.package)
+        if args.json_output:
+            print(json.dumps(report, indent=2, sort_keys=True))
+        else:
+            print(f"STATUS: {report['status']}")
+            if report['status'] in ('observed', 'partial'):
+                print(f"PACKAGE: {json.dumps(report['package'], ensure_ascii=True)}")
+                identity = report['physical_identity']
+                print(f"PHYSICAL IDENTITY: device={identity['device']} inode={identity['inode']} mount={identity['mount_id']}")
+                print(f"PACKAGE DIGEST: {report['package_digest']}")
+                for item in report['occurrences']:
+                    document = json.dumps(item['source_document'], ensure_ascii=True)
+                    target = json.dumps(item['normalized_target'], ensure_ascii=True)
+                    start, end = item['character_range']
+                    print(f"{document}:{item['lines'][0]}-{item['lines'][1]} chars={start}:{end} "
+                          f"{item['syntax']} {item['context']} {item['classification']} "
+                          f"target={target} reason={item['reason']} "
+                          f"checker_reject={item['checker_would_reject']} evidence={item['intent_evidence']}")
+                for document, reason in report['checker_document_errors'].items():
+                    label = 'INCOMPLETE DOCUMENT' if document in report['incomplete_documents'] else 'CHECKER ERROR'
+                    print(f"{label}: {json.dumps(document, ensure_ascii=True)} {reason}")
+                for document in report['checker_unattributed_documents']:
+                    print(f"UNATTRIBUTED CHECKER FAILURE: {json.dumps(document, ensure_ascii=True)}")
+                print('LIMITS: ' + '; '.join(report['limitations']))
+                print('UNCERTAINTY: syntax and file existence do not prove author intent')
+            else:
+                print(f"REASON: {report['reason']}")
+        return {'observed': 0, 'partial': 3}.get(report['status'], 1)
 
     if args.command == "proposal":
         if args.proposal_command in ("validate", "apply"):
