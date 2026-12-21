@@ -47,18 +47,36 @@ errors and any unattributed checker failures are reported separately. Missing
 dependencies and apparent literals are never admitted or waived by this
 command.
 
-The shared parser recognizes one narrow non-link construct inside a closed,
-unindented, non-Markdown fenced code block: an adjacent code receiver followed
-by two bounded, whitespace-free simple indexing bracket pairs (for example a
-receiver attached to identifier, numeric, symbol or quoted-string atoms).
-Fence membership or a declared language alone is not sufficient. Such an
-occurrence is still reported as `apparent_literal_example` with reason
-`fenced_code_non_link_bracket_pair` and `checker_would_reject: false`; intent
-is still not proven. Genuine Markdown labels, reference definitions, inline
-links, inline code spans, supporting-file mentions, escaped delimiters,
-unclosed or mismatched fences, indented/quoted/list-contained Markdown,
-Markdown-labelled fences, duplicates, unsafe paths and unsupported syntax keep
-their existing checks and rejection outcomes.
+## Fenced Python indexing
+
+HSM-025 FIX1 recognizes `value = table[row][column]` as indexing only in a
+bounded subset. The opener must be unindented at the document root, with
+exactly `python` as its info string (apart from horizontal whitespace). It
+needs a same-marker closer at least as long. Indented or differently labelled
+outer fences still consume their body and closer; inner delimiters cannot
+make them eligible. Unsupported outer structure (such as raw HTML, template
+markup, nested containers or nontrivial frontmatter) stops recognition without
+stopping the reference check. Markdown under a `templates/` path component
+does not qualify.
+
+The entire fence body must be at most 4,096 characters and contain only plain
+ASCII, blank lines, line comments and complete, unindented assignments of the
+form `name = receiver[atom][atom]`. It must parse as Python; no code is run.
+Names and atoms are bounded to 64 characters each. Atoms use ASCII identifier
+spellings, decimal digits or nonempty quoted keys containing only ASCII
+letters, digits, underscores, periods or hyphens. Whitespace in keys,
+escapes, alternate encodings, slices, calls, bare expressions and other
+statements are outside the rule. Strings and comments are never evidence for
+an indexing occurrence. This deliberately leaves many real indexing examples
+under the conservative checker.
+
+Only the exact parser span is exempt and never a pair with a matching Markdown
+definition. Diagnostics report the same exemption as `apparent_literal_example`
+with reason `fenced_code_non_link_bracket_pair` and `checker_would_reject:
+false`; author intent is not proven. Genuine Markdown labels, definitions,
+inline links, inline code, supporting-file mentions, ambiguous or unsupported
+syntax and unsafe paths retain their checks. The [original qualification](qualification/hsm-025.md)
+is historical evidence for the superseded recognizer, not FIX1 evidence.
 
 Exit `0` means the supported diagnostic completed, even if it found problems;
 `3` means the package digest was verified but one or more unreadable UTF-8

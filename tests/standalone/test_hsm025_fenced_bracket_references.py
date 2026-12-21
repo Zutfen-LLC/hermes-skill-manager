@@ -41,24 +41,31 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
         self.assertEqual(_references(body, "SKILL.md"), set())
 
     def test_positive_bracket_pair_shapes_are_not_references(self):
+        # FIX1 supersedes the receiver/atom heuristic: test real assignments.
         cases = {
             "identifier pair": fenced("value = table[row][column]\n"),
-            "index and quoted key": fenced('data["key"][0]\n'),
-            "quoted and identifier": fenced("items[0]['name']\n"),
-            "call receiver": fenced("matrix[i][j] = lookup()[row][col]\n"),
+            "index and quoted key": fenced('value = data["key"][0]\n'),
+            "index and single-quoted key": fenced("value = items[0]['name']\n"),
             "chained indexing": fenced("value = grid[0][1]\n"),
             "multiple lines": fenced(
-                "for row in grid:\n    x = grid[row][col]\n    y = grid[row][0]\n"),
+                "x = grid[row][col]\n# Synthetic sample\n\ny = grid[row][0]\n"),
             "tilde fence": "~~~python\nvalue = table[row][column]\n~~~\n",
             "crlf newlines": "```python\r\nvalue = table[row][column]\r\n```\r\n",
             "lone cr newlines": "```python\rvalue = table[row][column]\r```\r",
-            "fence after quote": "> synthetic quote\n\n" + fenced("table[row][column]\n"),
-            "escaped closer inside open fence": "```python\n\\```\ntable[row][column]\n```\n",
-            "indented closer up to three spaces": "```python\ntable[row][column]\n   ```\n",
+            "fence after quote": "> synthetic quote\n\n" + fenced("value = table[row][column]\n"),
+            "indented closer up to three spaces": "```python\nvalue = table[row][column]\n   ```\n",
         }
         for label, body in cases.items():
             with self.subTest(label=label):
                 self.assertEqual(_references(body, "SKILL.md"), set())
+
+    def test_indexing_proof_is_bounded_by_atom_and_complete_fence_length(self):
+        key = "a" * 62
+        assignment = f'value = table["{key}"][column]\n'
+        comment = "# " + "x" * (4096 - len(assignment) - 3) + "\n"
+        self.assertEqual(_references(fenced(assignment + comment), "SKILL.md"), set())
+        rejects(fenced(assignment + "#" + comment))
+        rejects(fenced(f'value = table["{key}a"][column]\n'))
 
     def test_fence_membership_or_language_alone_never_exempts(self):
         rejecting = {
@@ -80,6 +87,12 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             "escaped fence opener": "\\```python\ntable[row][column]\n\\```\n",
             "escaped bracket in fence": fenced("table\\[row][column]\n"),
             "dunder escaped bracket": fenced("table\\\\[row][column]\n"),
+            # FIX1: legacy positives outside the bounded statement grammar
+            # stay checked, even when some of them are valid Python syntax.
+            "bare indexing": fenced('data["key"][0]\n'),
+            "call receiver": fenced("matrix[i][j] = lookup()[row][col]\n"),
+            "control flow": fenced("for row in grid:\n    x = grid[row][col]\n    y = grid[row][0]\n"),
+            "escaped closer inside open fence": "```python\n\\```\nvalue = table[row][column]\n```\n",
         }
         for label, body in rejecting.items():
             with self.subTest(label=label):
@@ -125,10 +138,11 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             "references/present.md": b"synthetic present\n",
             "references/space name.md": b"synthetic spaced\n",
         }
-        mixed = fenced("value = table[row][column]\ncat references/present.md\n")
+        # The paths in comments still count; only the indexing span is exempt.
+        mixed = fenced("value = table[row][column]\n# cat references/present.md\n")
         self.assertEqual(_references(mixed, "SKILL.md"), {"references/present.md"})
         self.assertEqual(check_source_references(mixed, present), [])
-        mixed_missing = fenced("value = table[row][column]\ncat references/absent.md\n")
+        mixed_missing = fenced("value = table[row][column]\n# cat references/absent.md\n")
         self.assertEqual(_references(mixed_missing, "SKILL.md"), {"references/absent.md"})
         warnings = check_source_references(mixed_missing, present)
         self.assertEqual([item["code"] for item in warnings], ["existing_broken_reference"])
@@ -149,13 +163,13 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             [item["code"] for item in check_source_references(
                 fenced("[doc](references/absent.md)\n"), present)],
             ["existing_broken_reference"])
-        rejects(fenced("table[row][column]\n[guide][missing]\n"))
+        rejects(fenced("value = table[row][column]\n# [guide][missing]\n"))
         self.assertEqual(
-            _references(fenced("table[row][column]\n[doc](references/absent.md)\n"), "SKILL.md"),
+            _references(fenced("value = table[row][column]\n# [doc](references/absent.md)\n"), "SKILL.md"),
             {"references/absent.md"})
         self.assertEqual(
             [item["code"] for item in check_source_references(
-                fenced("table[row][column]\n[doc](references/absent.md)\n"), present)],
+                fenced("value = table[row][column]\n# [doc](references/absent.md)\n"), present)],
             ["existing_broken_reference"])
         self.assertEqual(
             _references("[spaced](references/space%20name.md)\n", "SKILL.md"),
@@ -169,13 +183,13 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
             {"references/present.md"})
 
     def test_unsafe_and_unsupported_syntax_never_acquire_a_bypass(self):
-        rejects(fenced("table[row][column]\n[x](../secret.md)\n"),
+        rejects(fenced("value = table[row][column]\n# [x](../secret.md)\n"),
                 "unsafe_reference_link")
-        rejects(fenced("table[row][column]\ncat ../references/secret.md\n"),
+        rejects(fenced("value = table[row][column]\n# cat ../references/secret.md\n"),
                 "unsafe_reference_link")
-        rejects(fenced("table[row][column]\n[x](file with spaces.md)\n"),
+        rejects(fenced("value = table[row][column]\n# [x](file with spaces.md)\n"),
                 "unsupported_reference_syntax")
-        rejects(fenced("table[row][column]\ncall](unbalanced\n"),
+        rejects(fenced("value = table[row][column]\n# call](unbalanced\n"),
                 "unsupported_reference_syntax")
         rejects("[escape](../escape.md)\n", "unsafe_reference_link")
         rejects("[escape](/etc/passwd)\n", "unsafe_reference_link")
@@ -191,9 +205,8 @@ class FencedBracketReferenceRuleTests(unittest.TestCase):
         self.assertEqual(
             _references("[guide][notes]\n  [notes]: references/present.md\n", "SKILL.md"),
             {"references/present.md"})
-        self.assertEqual(
-            _references(fenced("table[row][column]\n", language="") + "> synthetic quote\n", "SKILL.md"),
-            set())
+        # FIX1: the previous unlabelled-fence exemption was ambiguous.
+        rejects(fenced("value = table[row][column]\n", language="") + "> synthetic quote\n")
 
 
 class FencedBracketDiagnosticsTests(unittest.TestCase):
@@ -226,7 +239,7 @@ class FencedBracketDiagnosticsTests(unittest.TestCase):
     def test_mixed_fence_attributes_only_genuine_unbound_label(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            body = fenced("value = table[row][column]\n[guide][missing]\n")
+            body = fenced("value = table[row][column]\n# [guide][missing]\n")
             root = self.package(Path(tmp) / "synthetic", body)
             report = diagnose(root)
             self.assertEqual(report["checker_document_errors"], {"SKILL.md": "unresolved_reference"})
@@ -238,6 +251,29 @@ class FencedBracketDiagnosticsTests(unittest.TestCase):
             genuine = next(row for row in rows if row is not pair)
             self.assertIs(pair["checker_would_reject"], False)
             self.assertIs(genuine["checker_would_reject"], True)
+
+    def test_matching_markdown_definition_keeps_the_pair_under_label_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body = fenced("value = table[row][column]\n") + "\n[column]: references/absent.md\n"
+            root = self.package(Path(tmp) / "synthetic", body)
+            report = diagnose(root)
+            self.assertEqual(report["checker_document_errors"], {})
+            pair, = [row for row in report["occurrences"] if row["syntax"] == "markdown_label"]
+            self.assertEqual(pair["normalized_target"], "references/absent.md")
+            self.assertIs(pair["checker_would_reject"], True)
+
+    def test_lone_cr_display_does_not_exempt_a_different_raw_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # The legacy checker has a cross-CR label span. The display
+            # scanner has a different, line-local span and cannot clear it.
+            body = "Read [unfinished\r```python\rvalue = table[row][column]\r```\r"
+            root = self.package(Path(tmp) / "synthetic", body)
+            report = diagnose(root)
+            self.assertEqual(report["checker_document_errors"], {"SKILL.md": "unresolved_reference"})
+            self.assertEqual(report["checker_unattributed_documents"], ["SKILL.md"])
+            pair, = [row for row in report["occurrences"] if row["syntax"] == "markdown_label"]
+            self.assertNotEqual(pair["reason"], "fenced_code_non_link_bracket_pair")
+            self.assertIsNone(pair["checker_would_reject"])
 
     def test_unclosed_or_markdown_fence_pair_still_rejected_in_diagnostics(self):
         import tempfile
@@ -276,7 +312,7 @@ class FencedBracketDiagnosticsTests(unittest.TestCase):
             root = self.package(
                 Path(tmp) / "synthetic",
                 "Read [guide](references/notes.md).\n",
-                **{"references/notes.md": fenced("table[row][column]\ncat references/absent.md\n")})
+                **{"references/notes.md": fenced("value = table[row][column]\n# cat references/absent.md\n")})
             report = diagnose(root)
             self.assertEqual(report["checker_document_errors"], {})
             self.assertEqual(report["checker_unattributed_documents"], [])
@@ -350,7 +386,7 @@ class FencedBracketProposalTests(ProposalTestBase):
 
     def test_supporting_file_bracket_pair_and_existing_notes_validate(self):
         existing = ("# Existing synthetic notes\n\n"
-                    + fenced("table[row][column]\n"))
+                    + fenced("value = table[row][column]\n"))
         body = self.proposed_body("value = table[row][column]\n")
         self.write("demo", body=body, extra_files={"references/notes.md": existing.encode()})
         before = snapshot(self.root)
@@ -362,7 +398,7 @@ class FencedBracketProposalTests(ProposalTestBase):
         self.assertEqual(snapshot(self.root), before)
 
     def test_missing_real_dependency_with_exempt_pair_still_rejected(self):
-        body = self.proposed_body("value = table[row][column]\ncat references/absent.md\n")
+        body = self.proposed_body("value = table[row][column]\n# cat references/absent.md\n")
         self.write("demo", body=body)
         before = snapshot(self.root)
         out = self.artifact_path("proposal-missing")

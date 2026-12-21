@@ -420,11 +420,14 @@ def _classify_document(document, text, files, links, directories):
                 raise ObservationError('reference occurrence limit exceeded')
     definitions = matches[MARKDOWN_DEFINITION_RE]
     label_matches = matches[MARKDOWN_LABEL_RE]
-    exempt_labels = _non_link_bracket_pair_spans(syntax_text, label_matches)
     definitions_by_label = _label_definitions(
         (m for m in definitions if context_at(*m.span())[0] == 'prose'), normalized_label)
     legacy_definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
     legacy_by_label = _label_definitions(legacy_definitions, _normalized)
+    legacy_label_matches = list(MARKDOWN_LABEL_RE.finditer(text))
+    # Exemptions use the same raw occurrence spans and definitions as admission,
+    # not the diagnostician's line-normalized scan for display.
+    exempt_labels = _non_link_bracket_pair_spans(text, document, legacy_label_matches, set(legacy_by_label))
     legacy_links = list(MARKDOWN_LINK_RE.finditer(text))
     legacy_spans = [m.span() for m in (*legacy_links, *legacy_definitions)]
     legacy_matches = {
@@ -433,7 +436,7 @@ def _classify_document(document, text, files, links, directories):
         'support_path_mention': {m.span(): m[0].rstrip('.,;:)') for m in REFERENCE_RE.finditer(text)
                                  if not any(a <= m.start() < b for a, b in legacy_spans)},
     }
-    legacy_labels = {m.span(): _normalized(m[2] or m[1]) for m in MARKDOWN_LABEL_RE.finditer(text)
+    legacy_labels = {m.span(): _normalized(m[2] or m[1]) for m in legacy_label_matches
                      if m.span() not in exempt_labels}
     try:
         missing = _references(text, document) - files.keys()

@@ -14,6 +14,8 @@ Structural verification is not a claim of semantic equivalence.
 
 from __future__ import annotations
 
+import ast
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 import hashlib
 import posixpath
@@ -84,15 +86,23 @@ MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
 MARKDOWN_DEFINITION_RE = re.compile(r"^ {0,3}\[([^]\n]+)\]:[ \t]*(?:<([^<>\n]+)>|([^\s]+))", re.M)
 MARKDOWN_LABEL_RE = re.compile(r"\[([^]\n]+)\]\[([^]\n]*)\]")
 REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
-_INDEX_ATOM_RE = re.compile(
-    r"(?:[A-Za-z_$][A-Za-z0-9_$]*|[:@][A-Za-z_][A-Za-z0-9_]*|-?[0-9]+|"
-    r"\"(?:[^\"\\\r\n\[\]]|\\.)*\"|'(?:[^'\\\r\n\[\]]|\\.)*')")
-_INDEX_RECEIVER_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*\Z")
-_FENCE_OPEN_RE = re.compile(r"^(`{3,}|~{3,})([^\r\n]*)$")
+_FENCE_OPEN_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})([^\r\n]*)$")
 _FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
-_MARKDOWN_FENCE_LANGUAGES = frozenset({"md", "markdown", "mdx", "commonmark", "gfm"})
-_INDEX_ATOM_MAX = 64
-_INDEX_RECEIVER_MAX = 64
+_REFERENCE_LINE_RE = re.compile(r"([^\r\n]*)(?:\r\n|\r|\n|\Z)")
+_SIMPLE_FRONTMATTER_RE = re.compile(
+    r" *[A-Za-z_][A-Za-z0-9_-]*:(?: +(?:[A-Za-z0-9][A-Za-z0-9 .,_;!?()/+-]*|"
+    r"\[(?:[A-Za-z0-9_-]+(?:, *[A-Za-z0-9_-]+)*)?\]))? *")
+_SIMPLE_MARKDOWN_ROOT_RE = re.compile(r"(?:[A-Za-z0-9]|#{1,6}[ \t])[\x20-\x7e\t]*")
+_ROOT_CONTAINER_MARKER_RE = re.compile(r"^(?:>|[-+*]|[0-9]+[.)])(?:[ \t]+|$)")
+_PYTHON_FENCE_MAX_CHARS = 4096
+_PYTHON_INDEX_NAME = r"[A-Za-z_][A-Za-z0-9_]{0,63}"
+_PYTHON_INDEX_KEY = r"[A-Za-z0-9_.-]{1,62}"  # 64 characters including quotes.
+_PYTHON_INDEX_ATOM = rf"(?:{_PYTHON_INDEX_NAME}|[0-9]{{1,64}}|'{_PYTHON_INDEX_KEY}'|\"{_PYTHON_INDEX_KEY}\")"
+_PYTHON_INDEX_ASSIGNMENT_RE = re.compile(
+    rf"{_PYTHON_INDEX_NAME}[ \t]*=[ \t]*{_PYTHON_INDEX_NAME}"
+    rf"(?P<pair>\[{_PYTHON_INDEX_ATOM}\]\[{_PYTHON_INDEX_ATOM}\])[ \t]*")
+_PYTHON_FENCE_TEXT_RE = re.compile(r"[\x20-\x7e\t\r\n]*")
+_PYTHON_ENCODING_COOKIE_RE = re.compile(r"^[ \t]*#.*coding[:=]")
 
 DEDUP_MIN_CHARS = 40
 RELOCATE_MIN_CHARS = 60
@@ -449,91 +459,85 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
     return validated
 
 
-def _odd_backslashes(text: str, index: int) -> bool:
-    count = 0
-    while index and text[index - 1] == "\\":
-        count += 1
-        index -= 1
-    return count % 2 != 0
-
-
-def _eligible_fenced_regions(text: str) -> list[tuple[int, int]]:
-    """Closed, unindented, non-Markdown fenced code bodies in one document.
-
-    Only a positive subset of fenced code is eligible for the narrow non-link
-    bracket-pair rule. Unclosed, indented, quoted, list-contained, mismatched
-    and Markdown-labelled blocks stay under the existing conservative checks.
-    """
-    line_starts = [0]
-    for match in re.finditer(r"\r\n|\r|\n", text):
-        line_starts.append(match.end())
-    regions: list[tuple[int, int]] = []
-    active: Optional[tuple[str, int, str, int]] = None
-    for number, start in enumerate(line_starts):
-        end = line_starts[number + 1] if number + 1 < len(line_starts) else len(text)
-        line = text[start:end].rstrip("\r\n")
+def _eligible_python_fences(text: str) -> Iterator[tuple[int, int]]:
+    """Find closed root-level Python fences only where structure is known."""
+    active: Optional[tuple[str, bool, int]] = None
+    frontmatter = False
+    for source_line in _REFERENCE_LINE_RE.finditer(text):
+        start, end = source_line.span()
+        line = source_line[1]
+        if start == 0 and line == "---":
+            frontmatter = True
+            continue
+        if frontmatter:
+            if line == "---":
+                frontmatter = False
+            elif line.strip(" \t") and not _SIMPLE_FRONTMATTER_RE.fullmatch(line):
+                return  # Do not guess where nontrivial frontmatter ends.
+            continue
         if active is not None:
+            marker, eligible, body_start = active
             closing = _FENCE_CLOSE_RE.match(line)
-            if closing and closing[1][0] == active[0] and len(closing[1]) >= active[1]:
-                if active[2] not in _MARKDOWN_FENCE_LANGUAGES:
-                    regions.append((active[3], start))
+            if closing and closing[1][0] == marker[0] and len(closing[1]) >= len(marker):
+                if eligible:
+                    yield body_start, start
                 active = None
-            continue
-        opening = _FENCE_OPEN_RE.match(line)
-        if opening is None:
-            continue
-        marker, info = opening[1], opening[2]
-        if marker[0] == "`" and "`" in info:
-            continue
-        tokens = info.strip().split(None, 1)
-        language = tokens[0].lower() if tokens else ""
-        active = (marker[0], len(marker), language, end)
-    return regions
+        elif opening := _FENCE_OPEN_RE.match(line):
+            indent, marker, info = opening.groups()
+            if marker[0] == "`" and "`" in info:
+                return
+            # Structural state belongs to all fences, including excluded ones.
+            active = (marker, not indent and info.strip(" \t") == "python", end)
+        elif line.strip(" \t"):
+            # A plain one-line quote/list item cannot lazily continue into
+            # an unindented fence. Other container lines, HTML, template-like
+            # syntax and unknown markup do not establish a later safe restart.
+            container = _ROOT_CONTAINER_MARKER_RE.match(line)
+            content = line[container.end():] if container else line
+            if not _SIMPLE_MARKDOWN_ROOT_RE.fullmatch(content) or any(ch in content for ch in "<{}"):
+                return  # Only exemption discovery stops; references still run.
 
 
-def _index_atom(value: str) -> bool:
-    return (0 < len(value) <= _INDEX_ATOM_MAX
-            and _INDEX_ATOM_RE.fullmatch(value) is not None)
-
-
-def _index_receiver(text: str, start: int) -> bool:
-    if start <= 0:
-        return False
-    previous = text[start - 1]
-    if previous in (")", "]"):
-        return not _odd_backslashes(text, start - 1)
-    index = start
-    while index and text[index - 1].isascii() and (
-            text[index - 1].isalnum() or text[index - 1] in "_$"):
-        index -= 1
-    token = text[index:start]
-    return (0 < len(token) <= _INDEX_RECEIVER_MAX
-            and _INDEX_RECEIVER_RE.fullmatch(token) is not None)
-
-
-def _non_link_bracket_pair_spans(text: str, matches) -> set[tuple[int, int]]:
-    """Spans positively recognized as fenced-code non-link bracket pairs.
-
-    Positive evidence is required: a closed unindented non-Markdown fence, an
-    adjacent code receiver, and two bounded simple indexing atoms with no
-    whitespace. Fence membership or declared language alone never qualifies.
-    """
-    regions = _eligible_fenced_regions(text)
-    if not regions:
+def _python_index_spans(body: str, offset: int) -> set[tuple[int, int]]:
+    """A whole bounded fence must be simple assignments, comments or blanks."""
+    if not _PYTHON_FENCE_TEXT_RE.fullmatch(body):
         return set()
     spans: set[tuple[int, int]] = set()
-    for match in matches:
-        start, end = match.span()
-        if not any(left <= start and end <= right for left, right in regions):
+    for source_line in _REFERENCE_LINE_RE.finditer(body):
+        line = source_line[1]
+        if _PYTHON_ENCODING_COOKIE_RE.match(line):
+            return set()
+        if not line.strip(" \t") or line.lstrip(" \t").startswith("#"):
             continue
-        visible, label = match.group(1), match.group(2)
-        if not visible or not label:
-            continue
-        if not _index_atom(visible) or not _index_atom(label):
-            continue
-        if not _index_receiver(text, start):
-            continue
-        spans.add((start, end))
+        assignment = _PYTHON_INDEX_ASSIGNMENT_RE.fullmatch(line)
+        if assignment is None:
+            return set()
+        start, end = assignment.span("pair")
+        line_offset = offset + source_line.start()
+        spans.add((line_offset + start, line_offset + end))
+    if spans:
+        try:
+            # The complete lexical grammar above limits successful parses to
+            # actual double subscripts; parsing rejects keywords and invalid
+            # literals without interpreting or executing user code.
+            ast.parse(body)
+        except (SyntaxError, ValueError, RecursionError):
+            return set()
+    return spans
+
+
+def _non_link_bracket_pair_spans(text: str, document: str, matches: Iterable[re.Match[str]],
+                                 definition_labels: set[str]) -> set[tuple[int, int]]:
+    """Match only parser label spans with positive Python indexing evidence."""
+    if "templates" in document.casefold().split("/"):
+        return set()
+    candidates = {m.span() for m in matches if _normalized(m[2] or m[1]) not in definition_labels}
+    if not candidates:
+        return set()
+    spans: set[tuple[int, int]] = set()
+    for start, end in _eligible_python_fences(text):
+        if end - start <= _PYTHON_FENCE_MAX_CHARS:
+            spans.update(candidates.intersection(_python_index_spans(text[start:end], start)))
     return spans
 
 
@@ -546,7 +550,7 @@ def _references(text: str, document: str) -> set[str]:
     definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
     definition_labels = [_normalized(match[1]) for match in definitions]
     label_matches = list(MARKDOWN_LABEL_RE.finditer(text))
-    exempt = _non_link_bracket_pair_spans(text, label_matches)
+    exempt = _non_link_bracket_pair_spans(text, document, label_matches, set(definition_labels))
     labels = [(match[1], match[2]) for match in label_matches if match.span() not in exempt]
     if len(definition_labels) != len(set(definition_labels)) or any(
             _normalized(label or visible) not in definition_labels for visible, label in labels):
