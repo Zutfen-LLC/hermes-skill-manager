@@ -99,6 +99,11 @@ class Fix1RecognitionTests(unittest.TestCase):
                 self.assert_unresolved(fenced(f"value = table[{atom}][column]\n"))
         self.assert_unresolved(fenced("# coding: utf-7\n" + INDEX))
 
+    def test_template_document_is_not_a_code_context_for_exemption(self):
+        with self.assertRaises(ProposalRejected) as caught:
+            _references(fenced(INDEX), "templates/example.md")
+        self.assertEqual(caught.exception.reason, "unresolved_reference")
+
 
 class Fix1SurfaceAgreementTests(ProposalTestBase):
     def test_findings_block_generation_and_review_with_same_diagnostic_reason(self):
