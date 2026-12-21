@@ -258,7 +258,10 @@ def _classify_document(document, text, files, links, directories):
         directive_cue = bool(re.search(r'\b(?:read|load|view|open|see|consult|follow)\s+$', prefix, re.I))
         normalized, target_error = _target(target, document, is_package) if target else (None, error)
         reason = label_problem or target_error or error
-        if label_problem:
+        if label_problem and context in ('inline_code', 'fenced_code'):
+            classification = 'apparent_literal_example'
+            reason = label_problem + '_in_code_context'
+        elif label_problem:
             classification = 'ambiguous_unbound_label'
         elif reason == 'external_or_fragment':
             classification = 'external_or_fragment'

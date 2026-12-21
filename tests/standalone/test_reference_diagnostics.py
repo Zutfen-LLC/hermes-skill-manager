@@ -59,6 +59,20 @@ class ReferenceDiagnosticsTests(unittest.TestCase):
             self.assertTrue(any(row['normalized_target'] == 'references/present name.md' and row['classification'] == 'resolved_dependency' for row in rows))
             self.assertTrue(any(row['classification'] == 'unsafe_path' for row in rows))
 
+    def test_code_indexing_label_shape_is_apparent_literal_not_prose_label(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text(
+                '---\nname: synthetic\n---\n'
+                'Evaluate `matrix[row][column]`.\n'
+                'See [guide][unknown].\n')
+            rows = [r for r in diagnose(root)['occurrences'] if r['syntax'] == 'markdown_label']
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]['context'], 'inline_code')
+            self.assertEqual(rows[0]['classification'], 'apparent_literal_example')
+            self.assertTrue(rows[0]['checker_would_reject'])
+            self.assertEqual(rows[1]['classification'], 'ambiguous_unbound_label')
+
     def test_four_support_directory_example_patterns(self):
         for directory in ('references', 'templates', 'assets', 'scripts'):
             with self.subTest(directory=directory), tempfile.TemporaryDirectory() as tmp:

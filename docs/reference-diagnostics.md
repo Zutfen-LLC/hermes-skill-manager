@@ -23,7 +23,10 @@ and a local proposal-checker attribution where it is determinable. A null
 attribution means unknown, not acceptance. `checker_document_errors` separately
 records parser failures that prevent per-target comparison. Syntax, code fences,
 file presence and filename patterns cannot establish author intent; apparent
-examples are observations, not confirmed false positives. Missing targets are
+examples are observations, not confirmed false positives. Bracket-pair patterns
+in code are reported as apparent examples rather than automatically as prose
+labels, but may still be meaningful instructions; their checker attribution
+remains visible. Missing targets are
 confirmed absent only from the observed package, not proven mandatory. Unknown
 or unsupported syntax is never a waiver of existing proposal safeguards.
 
