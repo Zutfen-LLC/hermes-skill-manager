@@ -4,7 +4,7 @@ Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise
 
 The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory, advisory growth and maintenance reports from profile-local inventory history, and reviewable local compaction proposals directly from eligible physical packages. Proposals do not require inventory history or the optional observer-only adapter. [Experimental authoring guidance](docs/experimental-guidance.md) is separate from the adapter and disabled by default.
 
-This is a **proposal-only** release candidate: it monitors, ranks and previews, and it cannot apply, stage, recover or roll back anything (that depends on [#20](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/20)). It is not an automated skill compactor. Start with the [release guide](docs/release-guide.md) and the [release recommendation](docs/release-recommendation.md).
+The release verdict is **`GO_MONITORING_ONLY`**. Monitoring, ranking and native headroom reporting are qualified. Proposal generation remains experimental; zero proposals were validated on the actual profile. Native application, staging, recovery and rollback remain unsupported and depend on [#20](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/20). This is not an automated skill compactor. Start with the [release guide](docs/release-guide.md) and the [release recommendation](docs/release-recommendation.md).
 
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 

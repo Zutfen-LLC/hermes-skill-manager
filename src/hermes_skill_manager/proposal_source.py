@@ -307,7 +307,7 @@ def _skills_setting(text: str, key: str) -> str:
         if child_indent is None:
             child_indent = depth
         if depth != child_indent:
-            if (depth < child_indent or not nested_allowed or
+            if (depth < child_indent or field == key or not nested_allowed or
                     re.match(r"\s*(?:write_approval|inline_shell|external_dirs|create_dir)\s*:", line)):
                 return "unknown"
             continue

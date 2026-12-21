@@ -6,7 +6,84 @@ import sys
 import tempfile
 import unittest
 
-from support import ROOT, SRC
+from support import ROOT, SRC, snapshot
+from test_proposals import ProposalTestBase, run_proposal
+from hermes_skill_manager.inventory_roots import configured_stores
+from hermes_skill_manager.proposal_source import _skills_setting, read_native_state
+
+
+class MultilineConfigTests(ProposalTestBase):
+    def test_direct_setting_reader_does_not_default_multiline_approval_off(self):
+        self.assertEqual(_skills_setting('skills:\n  write_approval:\n    true\n', 'write_approval'), 'unknown')
+
+    def test_multiline_native_fields_fail_closed(self):
+        for field, values in {
+            'write_approval': ['\n    true', 'false\n    true', '>\n    true', '|-\n    approve', '\n    other: true'],
+            'inline_shell': ['\n    true', 'false\n    true', '>\n    false', '|-\n    false', '\n    other: false'],
+            'create_dir': ['\n    ../external', '../a\n    b', '>\n    ../external', '|-\n    ../external', '\n    path: ../external'],
+            'external_dirs': ['\n    ../external', '../a\n    b', '>\n    ../external', '|-\n    ../external',
+                              '\n    path: ../external', '\n    - ../a\n      b', '\n    - >\n      ../external',
+                              '\n    - ../a\n      - ../b'],
+        }.items():
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    (self.root / 'config.yaml').write_text(f'skills:\n  {field}: {value}\n')
+                    state = read_native_state(self.root)
+                    self.assertEqual((state.approval_gate, state.inline_shell, state.configured_stores),
+                                     ('unknown', 'unknown', None))
+                    self.assertIn({'path': 'config.yaml', 'reason': 'configured_roots_not_established'},
+                                  configured_stores(self.root)[1])
+
+    def test_external_block_sequence_controls(self):
+        for indent in ('  ', '    '):
+            with self.subTest(indent=indent):
+                (self.root / 'config.yaml').write_text(
+                    f'skills:\n  external_dirs:\n{indent}- ../a\n\n{indent}- "../b"\n  write_approval: false\n')
+                state = read_native_state(self.root)
+                self.assertEqual(state.approval_gate, 'off')
+                assert state.configured_stores is not None
+                self.assertEqual(set(state.configured_stores), {self.tmp / 'a', self.tmp / 'b'})
+
+    def test_multiline_gate_rejects_otherwise_eligible_proposal(self):
+        self.write('demo')
+        config = self.root / 'config.yaml'
+        config.write_text('skills:\n  write_approval: false\n')
+        self.assertEqual(run_proposal(self.root, 'demo')['status'], 'proposed')
+        config.write_text('skills:\n  write_approval:\n    true\n  create_dir:\n    external\n')
+        before = snapshot(self.tmp)
+        report = run_proposal(self.root, 'demo')
+        self.assertEqual(report['status'], 'rejected')
+        self.assertEqual(report['reason'], 'metadata_unavailable')
+        self.assertEqual(report['eligibility']['protection']['approval_gate'], 'unknown')
+        self.assertEqual(snapshot(self.tmp), before)
+
+    def test_multiline_create_dir_blocks_artifact_destination(self):
+        self.write('demo')
+        external = self.tmp / 'external'
+        external.mkdir(mode=0o700)
+        output = external / 'proposal'
+        (self.root / 'config.yaml').write_text('skills:\n  create_dir:\n    ../external\n')
+        before = snapshot(self.tmp)
+        proposal = run_proposal(self.root, 'demo', artifact_dir=output)
+        self.assertEqual(snapshot(self.tmp), before)
+        self.assertEqual(proposal['status'], 'rejected')
+        self.assertEqual(proposal['reason'], 'metadata_unavailable')
+        self.assertIsNone(proposal['review_context']['configured_stores'])
+
+    def test_multiline_create_dir_blocks_qualification_destination(self):
+        external = self.tmp / 'external'
+        external.mkdir(mode=0o700)
+        output = external / 'qualification'
+        (self.root / 'config.yaml').write_text('skills:\n  create_dir:\n    ../external\n')
+        before = snapshot(self.tmp)
+        harness = subprocess.run([sys.executable, '-B', str(ROOT / 'qualification/hsm009/live_profile.py'),
+            '--root', str(self.root), '--manager', '/does-not-exist', '--private-dir', str(output),
+            '--sanitized-out', str(self.tmp / 'aggregate.json'), '--hermes-checkout', '/does-not-exist',
+            '--unsandboxed-for-tests'], env=dict(os.environ, HSM009_TEST_ONLY='1'),
+            capture_output=True, text=True)
+        self.assertNotEqual(harness.returncode, 0)
+        self.assertIn('unsafe qualification destination', harness.stderr)
+        self.assertEqual(snapshot(self.tmp), before)
 
 
 class CorrectionTests(unittest.TestCase):

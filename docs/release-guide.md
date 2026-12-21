@@ -1,13 +1,12 @@
-# Hermes Skill Manager release guide (proposal-only release candidate)
+# Hermes Skill Manager release guide (monitoring-only qualification)
 
-This guide covers the **proposal-only** release candidate qualified in HSM-009 (#9). It documents what the tool
-does today and, just as importantly, what it deliberately does not do. Read [the release recommendation](release-recommendation.md)
-for the qualification verdict and its limitations.
+HSM-009 (#9) reached **`GO_MONITORING_ONLY`**. Monitoring, ranking and native headroom reporting are qualified.
+Proposal generation remains experimental; zero proposals were validated on the actual profile. Synthetic proposal
+results do not qualify actual-profile effectiveness. See [the release recommendation](release-recommendation.md).
 
-What this release is: a local, read-only **monitor and proposal previewer** for Hermes skill packages. It observes
-skill sizes over time, ranks maintenance candidates, reports native size headroom, and can build and independently
-re-validate a reviewable compaction **proposal** for one skill. What it is not: it is **not an automated skill compactor**. It cannot
-apply a proposal, stage one with Hermes native approval, restore or roll back. That depends on a supported native
+This release is a local **monitor** for Hermes skill packages. The experimental preview can build and independently
+re-validate a reviewable compaction proposal for one skill, but the tool is **not an automated skill compactor**.
+Native application, staging, recovery and rollback remain unsupported. They depend on a supported native
 intervention contract that does not yet exist ([#20](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/20)).
 
 ## Contents
@@ -332,7 +331,7 @@ whatever it writes; the manager observes the result.
 Programmatic application, approval staging and rollback depend on a supported native intervention contract (package-identity
 preconditions checked at the native write boundary, replay that binds immutable reviewed state, ordered recoverable multi-file
 writes, and rollback conditioned on the exact post-apply state). That is [#20](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/20).
-Until it is qualified and accepted, this release stays proposal-only, and it should not be described as an automated skill compactor.
+Until it is qualified and accepted, this release remains qualified for monitoring only, not automated skill compaction.
 
 ## The deployed scheduler versus this release candidate
 
