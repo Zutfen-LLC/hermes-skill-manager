@@ -22,8 +22,8 @@ CASES = (
     ('Incident history', '2026-11-02: Session incident #12: the worker stalled during rollout. Freeze traffic until it settles.'),
     ('Background', 'The dashboard contains the current rollout totals. Quiesce the service ahead of migration.'),
 )
-HISTORY = ('2026-11-02: Session incident #13: the worker stalled during the isolated test ' 
-           'and the operator restarted the worker.')
+HISTORY = ('2026-11-02: Session incident #13: the worker stalled during the isolated test'
+           ' and the operator restarted the worker.')
 
 
 class F06RelocationTests(ProposalTestBase):
