@@ -1,0 +1,253 @@
+"""Synthetic, offline reference diagnostics regressions."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from support import run_cli
+from hermes_skill_manager.reference_diagnostics import diagnose
+from hermes_skill_manager.proposal_transform import _references
+
+
+class ReferenceDiagnosticsTests(unittest.TestCase):
+    def test_explicit_package_reports_occurrences_without_excerpts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / 'package'
+            package.mkdir()
+            (package / 'references').mkdir()
+            (package / 'references' / 'present.md').write_text('Synthetic document.\n')
+            secret = 'SYNTHETIC_PRIVATE_SENTINEL'
+            (package / 'SKILL.md').write_text(
+                '---\nname: synthetic\n---\n'
+                'Read [details](references/present.md).\n'
+                'Example: `references/missing-example.md` ' + secret + '\n'
+                'Read [missing](references/absent.md).\n')
+            result = run_cli(['references', '--package', str(package), '--json'], root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertNotIn(secret, result.stdout)
+            self.assertEqual(report['status'], 'observed')
+            classes = {item['classification'] for item in report['occurrences']}
+            self.assertTrue({'resolved_dependency', 'apparent_literal_example',
+                             'confirmed_missing_target'} <= classes)
+            self.assertEqual(len(report['package_digest']), 64)
+
+
+    def test_contexts_labels_and_nested_relative_destinations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'references').mkdir()
+            (root / 'references' / 'present name.md').write_text('ok\n')
+            (root / 'references' / 'nested.md').write_text(
+                '[encoded](present%20name.md#section)\n'
+                '[up](../SKILL.md)\n[escape](../../outside)\n')
+            (root / 'SKILL.md').write_text(
+                '---\nname: synthetic\n---\n'
+                'Read [label][key] and [label again][key].\n'
+                '[key]: references/nested.md\n'
+                'Example: `references/example.md`\n'
+                '```sh\ncat references/command.md\n```\n'
+                '[unknown][missing]\n')
+            report = diagnose(root)
+            self.assertEqual(report['status'], 'observed')
+            rows = report['occurrences']
+            self.assertEqual(sum(row['syntax'] == 'markdown_label' for row in rows), 3)
+            self.assertTrue(any(row['classification'] == 'ambiguous_unbound_label' for row in rows))
+            self.assertTrue(any(row['context'] == 'fenced_code' and row['classification'] == 'apparent_literal_example' for row in rows))
+            self.assertTrue(any(row['normalized_target'] == 'references/present name.md' and row['classification'] == 'resolved_dependency' for row in rows))
+            self.assertTrue(any(row['classification'] == 'unsafe_path' for row in rows))
+
+    def test_four_support_directory_example_patterns(self):
+        for directory in ('references', 'templates', 'assets', 'scripts'):
+            with self.subTest(directory=directory), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / 'SKILL.md').write_text(
+                    '---\nname: synthetic\n---\n'
+                    f'Example: `{directory}/illustrative-file.md`\n')
+                report = diagnose(root)
+                row = report['occurrences'][0]
+                self.assertEqual(row['classification'], 'apparent_literal_example')
+                self.assertTrue(row['checker_would_reject'])
+                self.assertIn('do not prove author intent', row['uncertainty'])
+
+    def test_inline_code_reference_can_be_real_dependency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'references').mkdir()
+            (root / 'references' / 'existing.md').write_text('synthetic\n')
+            (root / 'SKILL.md').write_text(
+                '---\nname: synthetic\n---\n'
+                'Read `references/existing.md` before proceeding.\n'
+                'Read `references/missing.md` before proceeding.\n'
+                'Example path: `references/example.md`.\n')
+            rows = {item['normalized_target']: item for item in diagnose(root)['occurrences']}
+            self.assertEqual(rows['references/existing.md']['classification'], 'resolved_dependency')
+            self.assertEqual(rows['references/missing.md']['classification'], 'confirmed_missing_target')
+            self.assertEqual(rows['references/example.md']['classification'], 'apparent_literal_example')
+
+    def test_checker_alignment_for_code_literal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            body = '---\nname: synthetic\n---\nExample: `references/missing.md`\n'
+            (root / 'SKILL.md').write_text(body)
+            row = diagnose(root)['occurrences'][0]
+            self.assertIn('references/missing.md', _references(body, 'SKILL.md'))
+            self.assertEqual(row['classification'], 'apparent_literal_example')
+            self.assertTrue(row['checker_would_reject'])
+            self.assertIn('intent', row['uncertainty'])
+
+    def test_unsafe_duplicate_external_and_unsupported_observations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text(
+                '---\nname: synthetic\n---\n'
+                '[one][dup] [two][dup] [unbound][unknown]\n'
+                '[dup]: references/one.md\n[dup]: references/two.md\n'
+                '[external](https://example.invalid/path) [fragment](#part)\n'
+                '[invalid](references/%FF.md) [escape](../escape.md)\n'
+                '[unsupported](file with spaces.md)\n')
+            report = diagnose(root)
+            self.assertEqual(report['status'], 'observed')
+            classes = [row['classification'] for row in report['occurrences']]
+            self.assertGreaterEqual(classes.count('ambiguous_unbound_label'), 3)
+            self.assertEqual(classes.count('external_or_fragment'), 2)
+            self.assertIn('unsafe_path', classes)
+            self.assertIn('unsupported_syntax', classes)
+            self.assertEqual(report['checker_document_errors']['SKILL.md'], 'unsupported_reference_syntax')
+
+    def test_physical_selection_does_not_assert_name_uniqueness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            for name in ('first', 'second'):
+                package = parent / name
+                package.mkdir()
+                (package / 'SKILL.md').write_text('---\nname: duplicate\n---\n')
+            first = diagnose(parent / 'first')
+            second = diagnose(parent / 'second')
+            self.assertEqual(first['status'], 'observed')
+            self.assertEqual(second['status'], 'observed')
+            self.assertNotEqual(first['physical_identity'], second['physical_identity'])
+            self.assertEqual(first['package_digest'], second['package_digest'])
+            self.assertIn('does not establish native name uniqueness', ' '.join(first['limitations']))
+
+    def test_lone_cr_and_crlf_line_ranges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_bytes(
+                b'---\rname: synthetic\r---\r\n'
+                b'Example: `references/missing.md`\r'
+                b'[next](absent.md)\r')
+            rows = diagnose(root)['occurrences']
+            self.assertEqual([r['lines'] for r in rows], [[5, 5], [4, 4]])
+
+    def test_nested_mount_is_refused_before_reading_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text('---\nname: synthetic\n---\n')
+            (root / 'references').mkdir()
+            from hermes_skill_manager import reference_diagnostics as module
+            import builtins
+            import io
+            real_open = builtins.open
+            mountinfo = f'10 1 0:1 / {root}/references rw - ext4 /dev/test rw\n'
+            def fake_open(path, *args, **kwargs):
+                if str(path) == '/proc/self/mountinfo':
+                    return io.StringIO(mountinfo)
+                return real_open(path, *args, **kwargs)
+            with patch('builtins.open', side_effect=fake_open):
+                result = module.diagnose(root)
+            self.assertEqual(result['status'], 'rejected')
+            self.assertEqual(result['occurrences'], [])
+
+    def test_mount_change_after_enumeration_is_refused_before_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text('---\nname: synthetic\n---\n')
+            from hermes_skill_manager import reference_diagnostics as module
+            with patch.object(module, '_nested_mounts', return_value=False), \
+                 patch.object(module, '_mount_id', side_effect=[1, 2]), \
+                 patch.object(module.os, 'read', side_effect=AssertionError('unexpected content read')):
+                result = module.diagnose(root)
+            self.assertEqual(result['status'], 'rejected')
+            self.assertEqual(result['occurrences'], [])
+
+    def test_non_package_does_not_read_other_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'not-a-skill').write_text('SYNTHETIC PRIVATE BYTES')
+            from hermes_skill_manager import reference_diagnostics as module
+            original = module._read_regular
+            reads = []
+            def record(fd, name, *args, **kwargs):
+                reads.append(name)
+                return original(fd, name, *args, **kwargs)
+            with patch.object(module, '_read_regular', side_effect=record):
+                result = module.diagnose(root)
+            self.assertEqual(result['status'], 'rejected')
+            self.assertNotIn('not-a-skill', reads)
+
+    def test_digest_includes_hidden_file_and_empty_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text('---\nname: synthetic\n---\n')
+            first = diagnose(root)['package_digest']
+            (root / '.hidden').write_text('one')
+            second = diagnose(root)['package_digest']
+            (root / '.hidden').write_text('two')
+            third = diagnose(root)['package_digest']
+            (root / 'empty').mkdir()
+            fourth = diagnose(root)['package_digest']
+            self.assertEqual(len({first, second, third, fourth}), 4)
+
+    def test_same_content_new_physical_root_is_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            root, alternate = parent / 'package', parent / 'alternate'
+            root.mkdir()
+            alternate.mkdir()
+            for package in (root, alternate):
+                (package / 'SKILL.md').write_text('---\nname: synthetic\n---\n')
+            from hermes_skill_manager import reference_diagnostics as module
+            original = module._observe
+            calls = 0
+            def replace(path):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    root.rename(parent / 'old')
+                    alternate.rename(root)
+                return original(path)
+            with patch.object(module, '_observe', side_effect=replace):
+                result = module.diagnose(root)
+            self.assertEqual(result['status'], 'rejected')
+            self.assertEqual(result['occurrences'], [])
+
+    def test_symlink_escape_and_source_drift_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'package'
+            root.mkdir()
+            (root / 'SKILL.md').write_text('---\nname: synthetic\n---\n[link](references/outside)\n')
+            (root / 'references').mkdir()
+            (root / 'references' / 'outside').symlink_to('/etc/passwd')
+            report = diagnose(root)
+            self.assertEqual(report['status'], 'observed')
+            self.assertEqual(report['occurrences'][0]['classification'], 'unsafe_path')
+            from hermes_skill_manager import reference_diagnostics as module
+            original = module._observe
+            calls = 0
+            def mutate(path):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    (root / 'SKILL.md').write_text('---\nname: synthetic\n---\nchanged\n')
+                return original(path)
+            with patch.object(module, '_observe', side_effect=mutate):
+                changed = module.diagnose(root)
+            self.assertEqual(changed['status'], 'rejected')
+            self.assertEqual(changed['occurrences'], [])
+
+
+if __name__ == '__main__':
+    unittest.main()
