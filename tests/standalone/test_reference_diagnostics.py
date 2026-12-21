@@ -1,5 +1,6 @@
 """Synthetic, offline reference diagnostics regressions."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -226,13 +227,13 @@ class ReferenceDiagnosticsTests(unittest.TestCase):
             from hermes_skill_manager import reference_diagnostics as module
             original = module._observe
             calls = 0
-            def replace(path):
+            def replace(path, **kwargs):
                 nonlocal calls
                 calls += 1
                 if calls == 2:
                     root.rename(parent / 'old')
                     alternate.rename(root)
-                return original(path)
+                return original(path, **kwargs)
             with patch.object(module, '_observe', side_effect=replace):
                 result = module.diagnose(root)
             self.assertEqual(result['status'], 'rejected')
@@ -251,16 +252,171 @@ class ReferenceDiagnosticsTests(unittest.TestCase):
             from hermes_skill_manager import reference_diagnostics as module
             original = module._observe
             calls = 0
-            def mutate(path):
+            def mutate(path, **kwargs):
                 nonlocal calls
                 calls += 1
                 if calls == 2:
                     (root / 'SKILL.md').write_text('---\nname: synthetic\n---\nchanged\n')
-                return original(path)
+                return original(path, **kwargs)
             with patch.object(module, '_observe', side_effect=mutate):
                 changed = module.diagnose(root)
             self.assertEqual(changed['status'], 'rejected')
             self.assertEqual(changed['occurrences'], [])
+
+    def test_code_delimiters_and_fence_closing_require_the_right_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text(
+                'Example: ``references/literal.md``\n'
+                '~~~sh\n~~~ not a closing fence\ncat scripts/in-fence.sh\n~~~\n'
+                'Read ``references/required.md`` before continuing.\n\n'
+                'Example: ``a multiline\nreferences/wrapped.md``\n\n'
+                '    cat scripts/indented.sh\n\n'
+                'Example: `references/other.md`. Now read `references/also-required.md`.\n'
+                'Read `references/path with spaces.md`.\n')
+            rows = {r['normalized_target']: r for r in diagnose(root)['occurrences']}
+            for name, context in [('references/literal.md', 'inline_code'),
+                                  ('scripts/in-fence.sh', 'fenced_code'),
+                                  ('references/wrapped.md', 'inline_code'),
+                                  ('scripts/indented.sh', 'indented_code')]:
+                with self.subTest(name=name):
+                    self.assertEqual(rows[name]['context'], context)
+                    self.assertEqual(rows[name]['classification'], 'apparent_literal_example')
+            self.assertEqual(rows['references/required.md']['classification'], 'confirmed_missing_target')
+            self.assertEqual(rows['references/also-required.md']['classification'], 'confirmed_missing_target')
+            self.assertEqual(rows[None]['classification'], 'unsupported_syntax')
+
+    def test_code_definitions_do_not_bind_or_poison_prose_labels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'present.md').write_text('synthetic\n')
+            (root / 'SKILL.md').write_text(
+                '[kept]: present.md\n'
+                '```md\n[kept]: missing.md\n[fake]: present.md\n```\n'
+                '[good][kept]\n[unbound][fake]\n[unknown][never-defined]\n')
+            rows = {r['lines'][0]: r for r in diagnose(root)['occurrences'] if r['syntax'] == 'markdown_label'}
+            self.assertEqual(rows[6]['classification'], 'resolved_dependency')
+            self.assertIsNone(rows[6]['checker_would_reject'])  # parser aborted on different occurrences
+            self.assertEqual(rows[7]['classification'], 'ambiguous_unbound_label')
+            self.assertIsNone(rows[7]['checker_would_reject'])  # raw checker saw a fenced definition
+            self.assertTrue(rows[8]['checker_would_reject'])
+
+    def test_path_components_are_checked_before_folding_parent_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            root = parent / 'package'
+            root.mkdir()
+            (root / 'present.md').write_text('synthetic\n')
+            (root / 'real').mkdir()
+            (parent / 'elsewhere').mkdir()
+            (root / 'alias').symlink_to(parent / 'elsewhere', target_is_directory=True)
+            (root / 'SKILL.md').write_text(
+                '[unsafe](alias/../present.md)\n[encoded](alias/%2e%2e/present.md)\n'
+                '[missing-parent](absent/../present.md)\n[ok](real/../present.md)\n')
+            rows = {r['lines'][0]: r for r in diagnose(root)['occurrences']}
+            for line in (1, 2):
+                self.assertEqual(rows[line]['classification'], 'unsafe_path')
+                self.assertIsNone(rows[line]['normalized_target'])
+                self.assertFalse(rows[line]['checker_would_reject'])
+            self.assertEqual(rows[3]['classification'], 'unsupported_syntax')
+            self.assertEqual(rows[4]['classification'], 'resolved_dependency')
+
+    def test_identical_same_line_mentions_have_separate_offsets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_bytes(b'\xef\xbb\xbfExample: `references/a.md`, `references/a.md`.\r\n')
+            rows = diagnose(root)['occurrences']
+            self.assertEqual([r['lines'] for r in rows], [[1, 1], [1, 1]])
+            self.assertEqual([r.get('character_range') for r in rows], [[10, 25], [29, 44]])
+
+    def test_undecodable_document_warns_in_human_and_json_and_is_partial(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'SKILL.md').write_text('Read [guide](guide.md).\n')
+            (root / 'guide.md').write_bytes(b'\xff PRIVATE_CANARY\n')
+            for fmt in ([], ['--json']):
+                with self.subTest(fmt=fmt):
+                    run = run_cli(['references', '--package', str(root), *fmt], root)
+                    self.assertEqual(run.returncode, 3, run.stdout)
+                    self.assertIn('guide.md', run.stdout)
+                    self.assertIn('unsupported_encoding', run.stdout)
+                    self.assertIn('partial', run.stdout)
+                    self.assertNotIn('PRIVATE_CANARY', run.stdout)
+
+    def test_moved_child_descriptor_cannot_admit_a_new_out_of_scope_read(self):
+        from hermes_skill_manager import reference_diagnostics as module
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            root = parent / 'package'
+            nested = root / 'references'
+            nested.mkdir(parents=True)
+            (root / 'SKILL.md').write_text('synthetic\n')
+            sentinel = b'only read this while still in the package\n'
+            (nested / 'guide.md').write_bytes(sentinel)
+            original = module._read_regular
+            original_read = os.read
+            moved = False
+            reads = []
+
+            def move_before_read(fd, name, *args):
+                nonlocal moved
+                if Path(name).name == 'guide.md':
+                    nested.rename(parent / 'moved-away')
+                    moved = True
+                return original(fd, name, *args)
+
+            def record(fd, count):
+                chunk = original_read(fd, count)
+                if moved:
+                    reads.append(chunk)
+                return chunk
+
+            with patch.object(module, '_read_regular', side_effect=move_before_read), \
+                 patch.object(module.os, 'read', side_effect=record):
+                report = module.diagnose(root)
+            self.assertTrue(moved)
+            self.assertNotIn(sentinel, reads)
+            self.assertEqual(report['status'], 'rejected')
+            self.assertEqual(report['occurrences'], [])
+
+    def test_final_check_refuses_edit_after_file_was_read_in_second_walk(self):
+        from hermes_skill_manager import reference_diagnostics as module
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = root / 'SKILL.md'
+            main.write_text('Read [guide](guide.md).\n')
+            (root / 'guide.md').write_text('synthetic\n')
+            original = module._read_regular
+            guide_reads = 0
+
+            def change_already_read_file(fd, name, *args):
+                nonlocal guide_reads
+                result = original(fd, name, *args)
+                if Path(name).name == 'guide.md':
+                    guide_reads += 1
+                    if guide_reads == 2:
+                        st = main.stat()
+                        main.write_text('Read [Guide](guide.md).\n')
+                        os.utime(main, ns=(st.st_atime_ns, st.st_mtime_ns))
+                return result
+
+            with patch.object(module, '_read_regular', side_effect=change_already_read_file):
+                report = module.diagnose(root)
+            self.assertEqual(guide_reads, 2)
+            self.assertEqual(report['status'], 'rejected')
+            self.assertNotIn('package_digest', report)
+
+    def test_aliased_regular_file_is_not_read(self):
+        from hermes_skill_manager import reference_diagnostics as module
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            root = parent / 'package'
+            root.mkdir()
+            outside = parent / 'outside.md'
+            outside.write_text('synthetic outside bytes\n')
+            (root / 'SKILL.md').hardlink_to(outside)
+            with patch.object(module.os, 'read', side_effect=AssertionError('unexpected content read')):
+                self.assertEqual(module.diagnose(root)['status'], 'rejected')
 
 
 if __name__ == '__main__':

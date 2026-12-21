@@ -282,19 +282,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(json.dumps(report, indent=2, sort_keys=True))
         else:
             print(f"STATUS: {report['status']}")
-            if report['status'] == 'observed':
+            if report['status'] in ('observed', 'partial'):
                 print(f"PACKAGE: {json.dumps(report['package'], ensure_ascii=True)}")
+                identity = report['physical_identity']
+                print(f"PHYSICAL IDENTITY: device={identity['device']} inode={identity['inode']} mount={identity['mount_id']}")
                 print(f"PACKAGE DIGEST: {report['package_digest']}")
                 for item in report['occurrences']:
                     document = json.dumps(item['source_document'], ensure_ascii=True)
                     target = json.dumps(item['normalized_target'], ensure_ascii=True)
-                    print(f"{document}:{item['lines'][0]}-{item['lines'][1]} "
-                          f"{item['syntax']} {item['classification']} "
+                    start, end = item['character_range']
+                    print(f"{document}:{item['lines'][0]}-{item['lines'][1]} chars={start}:{end} "
+                          f"{item['syntax']} {item['context']} {item['classification']} "
                           f"target={target} reason={item['reason']} "
-                          f"checker_reject={item['checker_would_reject']}")
+                          f"checker_reject={item['checker_would_reject']} evidence={item['intent_evidence']}")
+                for document, reason in report['checker_document_errors'].items():
+                    label = 'INCOMPLETE DOCUMENT' if document in report['incomplete_documents'] else 'CHECKER ERROR'
+                    print(f"{label}: {json.dumps(document, ensure_ascii=True)} {reason}")
+                for document in report['checker_unattributed_documents']:
+                    print(f"UNATTRIBUTED CHECKER FAILURE: {json.dumps(document, ensure_ascii=True)}")
+                print('LIMITS: ' + '; '.join(report['limitations']))
+                print('UNCERTAINTY: syntax and file existence do not prove author intent')
             else:
                 print(f"REASON: {report['reason']}")
-        return 0 if report['status'] == 'observed' else 1
+        return {'observed': 0, 'partial': 3}.get(report['status'], 1)
 
     if args.command == "proposal":
         if args.proposal_command in ("validate", "apply"):
