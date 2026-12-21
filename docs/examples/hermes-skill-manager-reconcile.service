@@ -1,0 +1,23 @@
+[Unit]
+Description=Read-only Hermes skill inventory reconciliation
+
+[Service]
+Type=oneshot
+# Replace both absolute paths. Exit status 3 means a partial observation (recorded, not a service failure).
+ExecStart=@HSM_BIN@ inventory reconcile --root @PROFILE@ --retain-scans 90
+SuccessExitStatus=3
+# The default text output lists skill names and paths, so keep it out of the journal.
+StandardOutput=null
+StandardError=null
+WorkingDirectory=/
+UMask=0077
+TimeoutStartSec=2min
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=read-only
+# Only the manager's own state directory is writable; native skills stay read-only for this unit.
+ReadWritePaths=@PROFILE@/skill-manager
+LimitCORE=0

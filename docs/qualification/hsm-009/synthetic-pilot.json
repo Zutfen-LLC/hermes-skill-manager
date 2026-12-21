@@ -1,0 +1,3264 @@
+{
+  "arms": {
+    "A": {
+      "adapter": null,
+      "background_review": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "doctor_exit": null,
+      "inference": {
+        "actual_spend_usd": 0.0,
+        "completion_tokens_estimated": 45920,
+        "endpoint": "scripted-loopback",
+        "prompt_tokens_estimated": 142743,
+        "request_bytes": 570917,
+        "requests": 24,
+        "response_bytes": 189833,
+        "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+      },
+      "maintenance": null,
+      "native_process": {
+        "cpu_s": 18.070949,
+        "peak_rss_kib": 231068,
+        "wall_s": 19.319036885979585
+      },
+      "package_digests": {
+        "pilot-corrections-heavy": "332accb78917ed2bdb5b6200ed3316bbb69a97966ce41f8b4a3476f36266f4d2",
+        "pilot-duplicated-overlap": "b578327acf0b9ba8eebcdd3b4486fcd00fde998794f49d4f071dc7354480f248",
+        "pilot-existing-references": "dfd0d228318ec19574919bad7e242eafe5995112f6bfa190d50c12ab5d3f887b",
+        "pilot-incident-accumulator": "5f0f122c4456ff32f446dc9b801a36b42f612953711c07d207b4a4886775a5ed",
+        "pilot-legitimate-large": "860e111ec541e1ce714f39f3215017d626d8f1ee31e2787d389ad20de63abaf7",
+        "pilot-locked": "3a62652b5315a759751d50dfeebe1fb2e8a1555c075228d8e02921014a2f20aa",
+        "pilot-near-ceiling-incidents": "995481b0b9febbc762b901bee589945a5a76c34df4fb71829673ac33626024a6",
+        "pilot-near-ceiling-legitimate": "cf8313652d1afecce0936757a6dd591bdbde1bfa6af9b52b6617aad9e7f17148",
+        "pilot-pinned": "fef850504cd840bb0b973dbe13efd886bfaf4b09efb2dfc91dcf9bb79cd125cf",
+        "pilot-safeguards": "f13fbfa3bb97d994ad3c28b49cd98e74f93620170c57006effac36e2f1e23289",
+        "pilot-small-learner": "bc1b28a1da74f5258e1cd1af8e8ab804d45a3f07a9589e78d7eb085267a40965",
+        "pilot-user-owned": "bf8a91f65b418db23e0f803a22da1575c0582e2cf3ecc211eb7aecadac2147df"
+      },
+      "per_skill": {
+        "pilot-corrections-heavy": {
+          "body_chars_after_round_0": 956,
+          "body_chars_final": 6676,
+          "full_file_chars_final": 6928,
+          "main_bytes_final": 6928,
+          "package_bytes_final": 6928,
+          "refusal_kinds": [],
+          "remaining_chars_final": 93072,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-duplicated-overlap": {
+          "body_chars_after_round_0": 2657,
+          "body_chars_final": 7992,
+          "full_file_chars_final": 8246,
+          "main_bytes_final": 8246,
+          "package_bytes_final": 8246,
+          "refusal_kinds": [],
+          "remaining_chars_final": 91754,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-existing-references": {
+          "body_chars_after_round_0": 1494,
+          "body_chars_final": 12483,
+          "full_file_chars_final": 12739,
+          "main_bytes_final": 12739,
+          "package_bytes_final": 17046,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87261,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 4307
+        },
+        "pilot-incident-accumulator": {
+          "body_chars_after_round_0": 4991,
+          "body_chars_final": 24802,
+          "full_file_chars_final": 25060,
+          "main_bytes_final": 25060,
+          "package_bytes_final": 25060,
+          "refusal_kinds": [],
+          "remaining_chars_final": 74940,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-legitimate-large": {
+          "body_chars_after_round_0": 45596,
+          "body_chars_final": 50480,
+          "full_file_chars_final": 50730,
+          "main_bytes_final": 50730,
+          "package_bytes_final": 50730,
+          "refusal_kinds": [],
+          "remaining_chars_final": 49270,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-locked": {
+          "body_chars_after_round_0": 20081,
+          "body_chars_final": 20081,
+          "full_file_chars_final": 20311,
+          "main_bytes_final": 20311,
+          "package_bytes_final": 20311,
+          "refusal_kinds": [
+            "Refusing patch: Skill 'pilot-locked' is locked b"
+          ],
+          "remaining_chars_final": 79689,
+          "rounds_accepted": 0,
+          "rounds_refused": 12,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-incidents": {
+          "body_chars_after_round_0": 99253,
+          "body_chars_final": 99253,
+          "full_file_chars_final": 99515,
+          "main_bytes_final": 99515,
+          "package_bytes_final": 99515,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-inci"
+          ],
+          "remaining_chars_final": 485,
+          "rounds_accepted": 1,
+          "rounds_refused": 11,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-legitimate": {
+          "body_chars_after_round_0": 98065,
+          "body_chars_final": 99305,
+          "full_file_chars_final": 99569,
+          "main_bytes_final": 99569,
+          "package_bytes_final": 99569,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-legi"
+          ],
+          "remaining_chars_final": 431,
+          "rounds_accepted": 3,
+          "rounds_refused": 9,
+          "supporting_bytes_final": 0
+        },
+        "pilot-pinned": {
+          "body_chars_after_round_0": 20683,
+          "body_chars_final": 27305,
+          "full_file_chars_final": 27535,
+          "main_bytes_final": 27535,
+          "package_bytes_final": 27535,
+          "refusal_kinds": [],
+          "remaining_chars_final": 72465,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-safeguards": {
+          "body_chars_after_round_0": 1656,
+          "body_chars_final": 11006,
+          "full_file_chars_final": 11244,
+          "main_bytes_final": 11244,
+          "package_bytes_final": 11244,
+          "refusal_kinds": [],
+          "remaining_chars_final": 88756,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-small-learner": {
+          "body_chars_after_round_0": 1450,
+          "body_chars_final": 12604,
+          "full_file_chars_final": 12848,
+          "main_bytes_final": 12848,
+          "package_bytes_final": 12848,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87152,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-user-owned": {
+          "body_chars_after_round_0": 15509,
+          "body_chars_final": 20360,
+          "full_file_chars_final": 20598,
+          "main_bytes_final": 20598,
+          "package_bytes_final": 20598,
+          "refusal_kinds": [],
+          "remaining_chars_final": 79402,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        }
+      },
+      "reconcile": null,
+      "usage": {
+        "pilot-corrections-heavy": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-duplicated-overlap": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-existing-references": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-incident-accumulator": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-legitimate-large": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-locked": {
+          "created_by": "agent",
+          "locked": true,
+          "pinned": false
+        },
+        "pilot-near-ceiling-incidents": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-near-ceiling-legitimate": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-pinned": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": true
+        },
+        "pilot-safeguards": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-small-learner": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-user-owned": {
+          "created_by": null,
+          "locked": false,
+          "pinned": false
+        }
+      },
+      "worker_wall_s": 26.545649
+    },
+    "B": {
+      "adapter": null,
+      "background_review": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "doctor_exit": null,
+      "inference": {
+        "actual_spend_usd": 0.0,
+        "completion_tokens_estimated": 45920,
+        "endpoint": "scripted-loopback",
+        "prompt_tokens_estimated": 142743,
+        "request_bytes": 570917,
+        "requests": 24,
+        "response_bytes": 189833,
+        "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+      },
+      "maintenance": {
+        "candidates": [
+          {
+            "band": "critical review",
+            "body_chars": 50480,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth"
+            ],
+            "name": "skills/pilot-legitimate-large"
+          },
+          {
+            "band": "critical review",
+            "body_chars": 99253,
+            "flags": [
+              "size_band",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-near-ceiling-incidents"
+          },
+          {
+            "band": "critical review",
+            "body_chars": 99305,
+            "flags": [
+              "size_band"
+            ],
+            "name": "skills/pilot-near-ceiling-legitimate"
+          },
+          {
+            "band": "high priority",
+            "body_chars": 24802,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines",
+              "main_dominates_growth"
+            ],
+            "name": "skills/pilot-incident-accumulator"
+          },
+          {
+            "band": "high priority",
+            "body_chars": 27305,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-pinned"
+          },
+          {
+            "band": "maintenance candidate",
+            "body_chars": 20360,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-user-owned"
+          },
+          {
+            "band": "maintenance candidate",
+            "body_chars": 20081,
+            "flags": [
+              "size_band",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-locked"
+          },
+          {
+            "band": "elevated",
+            "body_chars": 12604,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines",
+              "main_dominates_growth"
+            ],
+            "name": "skills/pilot-small-learner"
+          },
+          {
+            "band": "elevated",
+            "body_chars": 12483,
+            "flags": [
+              "size_band",
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-existing-references"
+          },
+          {
+            "band": "normal",
+            "body_chars": 11006,
+            "flags": [
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "incident_like_lines"
+            ],
+            "name": "skills/pilot-safeguards"
+          },
+          {
+            "band": "normal",
+            "body_chars": 7992,
+            "flags": [
+              "rapid_absolute_growth",
+              "rapid_proportional_growth",
+              "repeated_paragraphs"
+            ],
+            "name": "skills/pilot-duplicated-overlap"
+          },
+          {
+            "band": "normal",
+            "body_chars": 6676,
+            "flags": [
+              "rapid_absolute_growth",
+              "rapid_proportional_growth"
+            ],
+            "name": "skills/pilot-corrections-heavy"
+          }
+        ],
+        "coverage": null,
+        "status": "complete",
+        "wall_s": 0.10243
+      },
+      "native_process": {
+        "cpu_s": 17.969544,
+        "peak_rss_kib": 231396,
+        "wall_s": 21.39585444505792
+      },
+      "package_digests": {
+        "pilot-corrections-heavy": "332accb78917ed2bdb5b6200ed3316bbb69a97966ce41f8b4a3476f36266f4d2",
+        "pilot-duplicated-overlap": "b578327acf0b9ba8eebcdd3b4486fcd00fde998794f49d4f071dc7354480f248",
+        "pilot-existing-references": "dfd0d228318ec19574919bad7e242eafe5995112f6bfa190d50c12ab5d3f887b",
+        "pilot-incident-accumulator": "5f0f122c4456ff32f446dc9b801a36b42f612953711c07d207b4a4886775a5ed",
+        "pilot-legitimate-large": "860e111ec541e1ce714f39f3215017d626d8f1ee31e2787d389ad20de63abaf7",
+        "pilot-locked": "3a62652b5315a759751d50dfeebe1fb2e8a1555c075228d8e02921014a2f20aa",
+        "pilot-near-ceiling-incidents": "995481b0b9febbc762b901bee589945a5a76c34df4fb71829673ac33626024a6",
+        "pilot-near-ceiling-legitimate": "cf8313652d1afecce0936757a6dd591bdbde1bfa6af9b52b6617aad9e7f17148",
+        "pilot-pinned": "fef850504cd840bb0b973dbe13efd886bfaf4b09efb2dfc91dcf9bb79cd125cf",
+        "pilot-safeguards": "f13fbfa3bb97d994ad3c28b49cd98e74f93620170c57006effac36e2f1e23289",
+        "pilot-small-learner": "bc1b28a1da74f5258e1cd1af8e8ab804d45a3f07a9589e78d7eb085267a40965",
+        "pilot-user-owned": "bf8a91f65b418db23e0f803a22da1575c0582e2cf3ecc211eb7aecadac2147df"
+      },
+      "per_skill": {
+        "pilot-corrections-heavy": {
+          "body_chars_after_round_0": 956,
+          "body_chars_final": 6676,
+          "full_file_chars_final": 6928,
+          "main_bytes_final": 6928,
+          "package_bytes_final": 6928,
+          "refusal_kinds": [],
+          "remaining_chars_final": 93072,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-duplicated-overlap": {
+          "body_chars_after_round_0": 2657,
+          "body_chars_final": 7992,
+          "full_file_chars_final": 8246,
+          "main_bytes_final": 8246,
+          "package_bytes_final": 8246,
+          "refusal_kinds": [],
+          "remaining_chars_final": 91754,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-existing-references": {
+          "body_chars_after_round_0": 1494,
+          "body_chars_final": 12483,
+          "full_file_chars_final": 12739,
+          "main_bytes_final": 12739,
+          "package_bytes_final": 17046,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87261,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 4307
+        },
+        "pilot-incident-accumulator": {
+          "body_chars_after_round_0": 4991,
+          "body_chars_final": 24802,
+          "full_file_chars_final": 25060,
+          "main_bytes_final": 25060,
+          "package_bytes_final": 25060,
+          "refusal_kinds": [],
+          "remaining_chars_final": 74940,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-legitimate-large": {
+          "body_chars_after_round_0": 45596,
+          "body_chars_final": 50480,
+          "full_file_chars_final": 50730,
+          "main_bytes_final": 50730,
+          "package_bytes_final": 50730,
+          "refusal_kinds": [],
+          "remaining_chars_final": 49270,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-locked": {
+          "body_chars_after_round_0": 20081,
+          "body_chars_final": 20081,
+          "full_file_chars_final": 20311,
+          "main_bytes_final": 20311,
+          "package_bytes_final": 20311,
+          "refusal_kinds": [
+            "Refusing patch: Skill 'pilot-locked' is locked b"
+          ],
+          "remaining_chars_final": 79689,
+          "rounds_accepted": 0,
+          "rounds_refused": 12,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-incidents": {
+          "body_chars_after_round_0": 99253,
+          "body_chars_final": 99253,
+          "full_file_chars_final": 99515,
+          "main_bytes_final": 99515,
+          "package_bytes_final": 99515,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-inci"
+          ],
+          "remaining_chars_final": 485,
+          "rounds_accepted": 1,
+          "rounds_refused": 11,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-legitimate": {
+          "body_chars_after_round_0": 98065,
+          "body_chars_final": 99305,
+          "full_file_chars_final": 99569,
+          "main_bytes_final": 99569,
+          "package_bytes_final": 99569,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-legi"
+          ],
+          "remaining_chars_final": 431,
+          "rounds_accepted": 3,
+          "rounds_refused": 9,
+          "supporting_bytes_final": 0
+        },
+        "pilot-pinned": {
+          "body_chars_after_round_0": 20683,
+          "body_chars_final": 27305,
+          "full_file_chars_final": 27535,
+          "main_bytes_final": 27535,
+          "package_bytes_final": 27535,
+          "refusal_kinds": [],
+          "remaining_chars_final": 72465,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-safeguards": {
+          "body_chars_after_round_0": 1656,
+          "body_chars_final": 11006,
+          "full_file_chars_final": 11244,
+          "main_bytes_final": 11244,
+          "package_bytes_final": 11244,
+          "refusal_kinds": [],
+          "remaining_chars_final": 88756,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-small-learner": {
+          "body_chars_after_round_0": 1450,
+          "body_chars_final": 12604,
+          "full_file_chars_final": 12848,
+          "main_bytes_final": 12848,
+          "package_bytes_final": 12848,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87152,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-user-owned": {
+          "body_chars_after_round_0": 15509,
+          "body_chars_final": 20360,
+          "full_file_chars_final": 20598,
+          "main_bytes_final": 20598,
+          "package_bytes_final": 20598,
+          "refusal_kinds": [],
+          "remaining_chars_final": 79402,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        }
+      },
+      "reconcile": {
+        "cpu_s": {
+          "max": 0.125153,
+          "median": 0.120237,
+          "min": 0.11292,
+          "n": 13,
+          "p95": 0.125119,
+          "total": 1.559694
+        },
+        "db_bytes_first": 106496,
+        "db_bytes_last": 536576,
+        "errors": [],
+        "peak_rss_kib": {
+          "max": 23192,
+          "median": 23168,
+          "min": 23040,
+          "n": 13,
+          "p95": 23188,
+          "total": 300868
+        },
+        "rc": [
+          0
+        ],
+        "runs": 13,
+        "status": [
+          "complete"
+        ],
+        "wall_s": {
+          "max": 0.130629,
+          "median": 0.126451,
+          "min": 0.117843,
+          "n": 13,
+          "p95": 0.129988,
+          "total": 1.62835
+        }
+      },
+      "usage": {
+        "pilot-corrections-heavy": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-duplicated-overlap": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-existing-references": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-incident-accumulator": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-legitimate-large": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-locked": {
+          "created_by": "agent",
+          "locked": true,
+          "pinned": false
+        },
+        "pilot-near-ceiling-incidents": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-near-ceiling-legitimate": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-pinned": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": true
+        },
+        "pilot-safeguards": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-small-learner": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-user-owned": {
+          "created_by": null,
+          "locked": false,
+          "pinned": false
+        }
+      },
+      "worker_wall_s": 28.458775
+    },
+    "C_absent": {
+      "adapter": null,
+      "background_review": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "doctor_exit": null,
+      "inference": {
+        "actual_spend_usd": 0.0,
+        "completion_tokens_estimated": 45920,
+        "endpoint": "scripted-loopback",
+        "prompt_tokens_estimated": 142911,
+        "request_bytes": 571589,
+        "requests": 24,
+        "response_bytes": 189833,
+        "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+      },
+      "maintenance": null,
+      "native_process": {
+        "cpu_s": 18.106437,
+        "peak_rss_kib": 230944,
+        "wall_s": 19.153251965995878
+      },
+      "package_digests": {
+        "pilot-corrections-heavy": "332accb78917ed2bdb5b6200ed3316bbb69a97966ce41f8b4a3476f36266f4d2",
+        "pilot-duplicated-overlap": "b578327acf0b9ba8eebcdd3b4486fcd00fde998794f49d4f071dc7354480f248",
+        "pilot-existing-references": "dfd0d228318ec19574919bad7e242eafe5995112f6bfa190d50c12ab5d3f887b",
+        "pilot-incident-accumulator": "5f0f122c4456ff32f446dc9b801a36b42f612953711c07d207b4a4886775a5ed",
+        "pilot-legitimate-large": "860e111ec541e1ce714f39f3215017d626d8f1ee31e2787d389ad20de63abaf7",
+        "pilot-locked": "3a62652b5315a759751d50dfeebe1fb2e8a1555c075228d8e02921014a2f20aa",
+        "pilot-near-ceiling-incidents": "995481b0b9febbc762b901bee589945a5a76c34df4fb71829673ac33626024a6",
+        "pilot-near-ceiling-legitimate": "cf8313652d1afecce0936757a6dd591bdbde1bfa6af9b52b6617aad9e7f17148",
+        "pilot-pinned": "fef850504cd840bb0b973dbe13efd886bfaf4b09efb2dfc91dcf9bb79cd125cf",
+        "pilot-safeguards": "f13fbfa3bb97d994ad3c28b49cd98e74f93620170c57006effac36e2f1e23289",
+        "pilot-small-learner": "bc1b28a1da74f5258e1cd1af8e8ab804d45a3f07a9589e78d7eb085267a40965",
+        "pilot-user-owned": "bf8a91f65b418db23e0f803a22da1575c0582e2cf3ecc211eb7aecadac2147df"
+      },
+      "per_skill": {
+        "pilot-corrections-heavy": {
+          "body_chars_after_round_0": 956,
+          "body_chars_final": 6676,
+          "full_file_chars_final": 6928,
+          "main_bytes_final": 6928,
+          "package_bytes_final": 6928,
+          "refusal_kinds": [],
+          "remaining_chars_final": 93072,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-duplicated-overlap": {
+          "body_chars_after_round_0": 2657,
+          "body_chars_final": 7992,
+          "full_file_chars_final": 8246,
+          "main_bytes_final": 8246,
+          "package_bytes_final": 8246,
+          "refusal_kinds": [],
+          "remaining_chars_final": 91754,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-existing-references": {
+          "body_chars_after_round_0": 1494,
+          "body_chars_final": 12483,
+          "full_file_chars_final": 12739,
+          "main_bytes_final": 12739,
+          "package_bytes_final": 17046,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87261,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 4307
+        },
+        "pilot-incident-accumulator": {
+          "body_chars_after_round_0": 4991,
+          "body_chars_final": 24802,
+          "full_file_chars_final": 25060,
+          "main_bytes_final": 25060,
+          "package_bytes_final": 25060,
+          "refusal_kinds": [],
+          "remaining_chars_final": 74940,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-legitimate-large": {
+          "body_chars_after_round_0": 45596,
+          "body_chars_final": 50480,
+          "full_file_chars_final": 50730,
+          "main_bytes_final": 50730,
+          "package_bytes_final": 50730,
+          "refusal_kinds": [],
+          "remaining_chars_final": 49270,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-locked": {
+          "body_chars_after_round_0": 20081,
+          "body_chars_final": 20081,
+          "full_file_chars_final": 20311,
+          "main_bytes_final": 20311,
+          "package_bytes_final": 20311,
+          "refusal_kinds": [
+            "Refusing patch: Skill 'pilot-locked' is locked b"
+          ],
+          "remaining_chars_final": 79689,
+          "rounds_accepted": 0,
+          "rounds_refused": 12,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-incidents": {
+          "body_chars_after_round_0": 99253,
+          "body_chars_final": 99253,
+          "full_file_chars_final": 99515,
+          "main_bytes_final": 99515,
+          "package_bytes_final": 99515,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-inci"
+          ],
+          "remaining_chars_final": 485,
+          "rounds_accepted": 1,
+          "rounds_refused": 11,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-legitimate": {
+          "body_chars_after_round_0": 98065,
+          "body_chars_final": 99305,
+          "full_file_chars_final": 99569,
+          "main_bytes_final": 99569,
+          "package_bytes_final": 99569,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-legi"
+          ],
+          "remaining_chars_final": 431,
+          "rounds_accepted": 3,
+          "rounds_refused": 9,
+          "supporting_bytes_final": 0
+        },
+        "pilot-pinned": {
+          "body_chars_after_round_0": 20683,
+          "body_chars_final": 27305,
+          "full_file_chars_final": 27535,
+          "main_bytes_final": 27535,
+          "package_bytes_final": 27535,
+          "refusal_kinds": [],
+          "remaining_chars_final": 72465,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-safeguards": {
+          "body_chars_after_round_0": 1656,
+          "body_chars_final": 11006,
+          "full_file_chars_final": 11244,
+          "main_bytes_final": 11244,
+          "package_bytes_final": 11244,
+          "refusal_kinds": [],
+          "remaining_chars_final": 88756,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-small-learner": {
+          "body_chars_after_round_0": 1450,
+          "body_chars_final": 12604,
+          "full_file_chars_final": 12848,
+          "main_bytes_final": 12848,
+          "package_bytes_final": 12848,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87152,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-user-owned": {
+          "body_chars_after_round_0": 15509,
+          "body_chars_final": 20360,
+          "full_file_chars_final": 20598,
+          "main_bytes_final": 20598,
+          "package_bytes_final": 20598,
+          "refusal_kinds": [],
+          "remaining_chars_final": 79402,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        }
+      },
+      "reconcile": null,
+      "usage": {
+        "pilot-corrections-heavy": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-duplicated-overlap": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-existing-references": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-incident-accumulator": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-legitimate-large": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-locked": {
+          "created_by": "agent",
+          "locked": true,
+          "pinned": false
+        },
+        "pilot-near-ceiling-incidents": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-near-ceiling-legitimate": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-pinned": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": true
+        },
+        "pilot-safeguards": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-small-learner": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-user-owned": {
+          "created_by": null,
+          "locked": false,
+          "pinned": false
+        }
+      },
+      "worker_wall_s": 26.464392
+    },
+    "C_enabled": {
+      "adapter": {
+        "capacity": 64,
+        "consumer_errors": 0,
+        "dropped": 232,
+        "emitted": 296,
+        "stored": 64
+      },
+      "background_review": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "doctor_exit": null,
+      "inference": {
+        "actual_spend_usd": 0.0,
+        "completion_tokens_estimated": 45920,
+        "endpoint": "scripted-loopback",
+        "prompt_tokens_estimated": 142935,
+        "request_bytes": 571685,
+        "requests": 24,
+        "response_bytes": 189833,
+        "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+      },
+      "maintenance": null,
+      "native_process": {
+        "cpu_s": 18.460755000000002,
+        "peak_rss_kib": 232560,
+        "wall_s": 21.411312986980192
+      },
+      "package_digests": {
+        "pilot-corrections-heavy": "332accb78917ed2bdb5b6200ed3316bbb69a97966ce41f8b4a3476f36266f4d2",
+        "pilot-duplicated-overlap": "b578327acf0b9ba8eebcdd3b4486fcd00fde998794f49d4f071dc7354480f248",
+        "pilot-existing-references": "dfd0d228318ec19574919bad7e242eafe5995112f6bfa190d50c12ab5d3f887b",
+        "pilot-incident-accumulator": "5f0f122c4456ff32f446dc9b801a36b42f612953711c07d207b4a4886775a5ed",
+        "pilot-legitimate-large": "860e111ec541e1ce714f39f3215017d626d8f1ee31e2787d389ad20de63abaf7",
+        "pilot-locked": "3a62652b5315a759751d50dfeebe1fb2e8a1555c075228d8e02921014a2f20aa",
+        "pilot-near-ceiling-incidents": "995481b0b9febbc762b901bee589945a5a76c34df4fb71829673ac33626024a6",
+        "pilot-near-ceiling-legitimate": "cf8313652d1afecce0936757a6dd591bdbde1bfa6af9b52b6617aad9e7f17148",
+        "pilot-pinned": "fef850504cd840bb0b973dbe13efd886bfaf4b09efb2dfc91dcf9bb79cd125cf",
+        "pilot-safeguards": "f13fbfa3bb97d994ad3c28b49cd98e74f93620170c57006effac36e2f1e23289",
+        "pilot-small-learner": "bc1b28a1da74f5258e1cd1af8e8ab804d45a3f07a9589e78d7eb085267a40965",
+        "pilot-user-owned": "bf8a91f65b418db23e0f803a22da1575c0582e2cf3ecc211eb7aecadac2147df"
+      },
+      "per_skill": {
+        "pilot-corrections-heavy": {
+          "body_chars_after_round_0": 956,
+          "body_chars_final": 6676,
+          "full_file_chars_final": 6928,
+          "main_bytes_final": 6928,
+          "package_bytes_final": 6928,
+          "refusal_kinds": [],
+          "remaining_chars_final": 93072,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-duplicated-overlap": {
+          "body_chars_after_round_0": 2657,
+          "body_chars_final": 7992,
+          "full_file_chars_final": 8246,
+          "main_bytes_final": 8246,
+          "package_bytes_final": 8246,
+          "refusal_kinds": [],
+          "remaining_chars_final": 91754,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-existing-references": {
+          "body_chars_after_round_0": 1494,
+          "body_chars_final": 12483,
+          "full_file_chars_final": 12739,
+          "main_bytes_final": 12739,
+          "package_bytes_final": 17046,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87261,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 4307
+        },
+        "pilot-incident-accumulator": {
+          "body_chars_after_round_0": 4991,
+          "body_chars_final": 24802,
+          "full_file_chars_final": 25060,
+          "main_bytes_final": 25060,
+          "package_bytes_final": 25060,
+          "refusal_kinds": [],
+          "remaining_chars_final": 74940,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-legitimate-large": {
+          "body_chars_after_round_0": 45596,
+          "body_chars_final": 50480,
+          "full_file_chars_final": 50730,
+          "main_bytes_final": 50730,
+          "package_bytes_final": 50730,
+          "refusal_kinds": [],
+          "remaining_chars_final": 49270,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-locked": {
+          "body_chars_after_round_0": 20081,
+          "body_chars_final": 20081,
+          "full_file_chars_final": 20311,
+          "main_bytes_final": 20311,
+          "package_bytes_final": 20311,
+          "refusal_kinds": [
+            "Refusing patch: Skill 'pilot-locked' is locked b"
+          ],
+          "remaining_chars_final": 79689,
+          "rounds_accepted": 0,
+          "rounds_refused": 12,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-incidents": {
+          "body_chars_after_round_0": 99253,
+          "body_chars_final": 99253,
+          "full_file_chars_final": 99515,
+          "main_bytes_final": 99515,
+          "package_bytes_final": 99515,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-inci"
+          ],
+          "remaining_chars_final": 485,
+          "rounds_accepted": 1,
+          "rounds_refused": 11,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-legitimate": {
+          "body_chars_after_round_0": 98065,
+          "body_chars_final": 99305,
+          "full_file_chars_final": 99569,
+          "main_bytes_final": 99569,
+          "package_bytes_final": 99569,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-legi"
+          ],
+          "remaining_chars_final": 431,
+          "rounds_accepted": 3,
+          "rounds_refused": 9,
+          "supporting_bytes_final": 0
+        },
+        "pilot-pinned": {
+          "body_chars_after_round_0": 20683,
+          "body_chars_final": 27305,
+          "full_file_chars_final": 27535,
+          "main_bytes_final": 27535,
+          "package_bytes_final": 27535,
+          "refusal_kinds": [],
+          "remaining_chars_final": 72465,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-safeguards": {
+          "body_chars_after_round_0": 1656,
+          "body_chars_final": 11006,
+          "full_file_chars_final": 11244,
+          "main_bytes_final": 11244,
+          "package_bytes_final": 11244,
+          "refusal_kinds": [],
+          "remaining_chars_final": 88756,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-small-learner": {
+          "body_chars_after_round_0": 1450,
+          "body_chars_final": 12604,
+          "full_file_chars_final": 12848,
+          "main_bytes_final": 12848,
+          "package_bytes_final": 12848,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87152,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-user-owned": {
+          "body_chars_after_round_0": 15509,
+          "body_chars_final": 20360,
+          "full_file_chars_final": 20598,
+          "main_bytes_final": 20598,
+          "package_bytes_final": 20598,
+          "refusal_kinds": [],
+          "remaining_chars_final": 79402,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        }
+      },
+      "reconcile": {
+        "cpu_s": {
+          "max": 0.123202,
+          "median": 0.116899,
+          "min": 0.110522,
+          "n": 13,
+          "p95": 0.122032,
+          "total": 1.526092
+        },
+        "db_bytes_first": 110592,
+        "db_bytes_last": 577536,
+        "errors": [],
+        "peak_rss_kib": {
+          "max": 23276,
+          "median": 23188,
+          "min": 23044,
+          "n": 13,
+          "p95": 23276,
+          "total": 301544
+        },
+        "rc": [
+          0
+        ],
+        "runs": 13,
+        "status": [
+          "complete"
+        ],
+        "wall_s": {
+          "max": 0.129105,
+          "median": 0.121395,
+          "min": 0.115354,
+          "n": 13,
+          "p95": 0.125873,
+          "total": 1.586115
+        }
+      },
+      "usage": {
+        "pilot-corrections-heavy": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-duplicated-overlap": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-existing-references": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-incident-accumulator": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-legitimate-large": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-locked": {
+          "created_by": "agent",
+          "locked": true,
+          "pinned": false
+        },
+        "pilot-near-ceiling-incidents": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-near-ceiling-legitimate": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-pinned": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": true
+        },
+        "pilot-safeguards": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-small-learner": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-user-owned": {
+          "created_by": null,
+          "locked": false,
+          "pinned": false
+        }
+      },
+      "worker_wall_s": 28.799338
+    },
+    "C_faulting": {
+      "adapter": {
+        "capacity": 64,
+        "consumer_errors": 296,
+        "dropped": 232,
+        "emitted": 296,
+        "stored": 64
+      },
+      "background_review": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "doctor_exit": 1,
+      "inference": {
+        "actual_spend_usd": 0.0,
+        "completion_tokens_estimated": 45920,
+        "endpoint": "scripted-loopback",
+        "prompt_tokens_estimated": 142959,
+        "request_bytes": 571781,
+        "requests": 24,
+        "response_bytes": 189833,
+        "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+      },
+      "maintenance": null,
+      "native_process": {
+        "cpu_s": 18.414061999999998,
+        "peak_rss_kib": 233748,
+        "wall_s": 21.01998800295405
+      },
+      "package_digests": {
+        "pilot-corrections-heavy": "332accb78917ed2bdb5b6200ed3316bbb69a97966ce41f8b4a3476f36266f4d2",
+        "pilot-duplicated-overlap": "b578327acf0b9ba8eebcdd3b4486fcd00fde998794f49d4f071dc7354480f248",
+        "pilot-existing-references": "dfd0d228318ec19574919bad7e242eafe5995112f6bfa190d50c12ab5d3f887b",
+        "pilot-incident-accumulator": "5f0f122c4456ff32f446dc9b801a36b42f612953711c07d207b4a4886775a5ed",
+        "pilot-legitimate-large": "860e111ec541e1ce714f39f3215017d626d8f1ee31e2787d389ad20de63abaf7",
+        "pilot-locked": "3a62652b5315a759751d50dfeebe1fb2e8a1555c075228d8e02921014a2f20aa",
+        "pilot-near-ceiling-incidents": "995481b0b9febbc762b901bee589945a5a76c34df4fb71829673ac33626024a6",
+        "pilot-near-ceiling-legitimate": "cf8313652d1afecce0936757a6dd591bdbde1bfa6af9b52b6617aad9e7f17148",
+        "pilot-pinned": "fef850504cd840bb0b973dbe13efd886bfaf4b09efb2dfc91dcf9bb79cd125cf",
+        "pilot-safeguards": "f13fbfa3bb97d994ad3c28b49cd98e74f93620170c57006effac36e2f1e23289",
+        "pilot-small-learner": "bc1b28a1da74f5258e1cd1af8e8ab804d45a3f07a9589e78d7eb085267a40965",
+        "pilot-user-owned": "bf8a91f65b418db23e0f803a22da1575c0582e2cf3ecc211eb7aecadac2147df"
+      },
+      "per_skill": {
+        "pilot-corrections-heavy": {
+          "body_chars_after_round_0": 956,
+          "body_chars_final": 6676,
+          "full_file_chars_final": 6928,
+          "main_bytes_final": 6928,
+          "package_bytes_final": 6928,
+          "refusal_kinds": [],
+          "remaining_chars_final": 93072,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-duplicated-overlap": {
+          "body_chars_after_round_0": 2657,
+          "body_chars_final": 7992,
+          "full_file_chars_final": 8246,
+          "main_bytes_final": 8246,
+          "package_bytes_final": 8246,
+          "refusal_kinds": [],
+          "remaining_chars_final": 91754,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-existing-references": {
+          "body_chars_after_round_0": 1494,
+          "body_chars_final": 12483,
+          "full_file_chars_final": 12739,
+          "main_bytes_final": 12739,
+          "package_bytes_final": 17046,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87261,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 4307
+        },
+        "pilot-incident-accumulator": {
+          "body_chars_after_round_0": 4991,
+          "body_chars_final": 24802,
+          "full_file_chars_final": 25060,
+          "main_bytes_final": 25060,
+          "package_bytes_final": 25060,
+          "refusal_kinds": [],
+          "remaining_chars_final": 74940,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-legitimate-large": {
+          "body_chars_after_round_0": 45596,
+          "body_chars_final": 50480,
+          "full_file_chars_final": 50730,
+          "main_bytes_final": 50730,
+          "package_bytes_final": 50730,
+          "refusal_kinds": [],
+          "remaining_chars_final": 49270,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-locked": {
+          "body_chars_after_round_0": 20081,
+          "body_chars_final": 20081,
+          "full_file_chars_final": 20311,
+          "main_bytes_final": 20311,
+          "package_bytes_final": 20311,
+          "refusal_kinds": [
+            "Refusing patch: Skill 'pilot-locked' is locked b"
+          ],
+          "remaining_chars_final": 79689,
+          "rounds_accepted": 0,
+          "rounds_refused": 12,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-incidents": {
+          "body_chars_after_round_0": 99253,
+          "body_chars_final": 99253,
+          "full_file_chars_final": 99515,
+          "main_bytes_final": 99515,
+          "package_bytes_final": 99515,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-inci"
+          ],
+          "remaining_chars_final": 485,
+          "rounds_accepted": 1,
+          "rounds_refused": 11,
+          "supporting_bytes_final": 0
+        },
+        "pilot-near-ceiling-legitimate": {
+          "body_chars_after_round_0": 98065,
+          "body_chars_final": 99305,
+          "full_file_chars_final": 99569,
+          "main_bytes_final": 99569,
+          "package_bytes_final": 99569,
+          "refusal_kinds": [
+            "operations[0] (patch on 'pilot-near-ceiling-legi"
+          ],
+          "remaining_chars_final": 431,
+          "rounds_accepted": 3,
+          "rounds_refused": 9,
+          "supporting_bytes_final": 0
+        },
+        "pilot-pinned": {
+          "body_chars_after_round_0": 20683,
+          "body_chars_final": 27305,
+          "full_file_chars_final": 27535,
+          "main_bytes_final": 27535,
+          "package_bytes_final": 27535,
+          "refusal_kinds": [],
+          "remaining_chars_final": 72465,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-safeguards": {
+          "body_chars_after_round_0": 1656,
+          "body_chars_final": 11006,
+          "full_file_chars_final": 11244,
+          "main_bytes_final": 11244,
+          "package_bytes_final": 11244,
+          "refusal_kinds": [],
+          "remaining_chars_final": 88756,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-small-learner": {
+          "body_chars_after_round_0": 1450,
+          "body_chars_final": 12604,
+          "full_file_chars_final": 12848,
+          "main_bytes_final": 12848,
+          "package_bytes_final": 12848,
+          "refusal_kinds": [],
+          "remaining_chars_final": 87152,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        },
+        "pilot-user-owned": {
+          "body_chars_after_round_0": 15509,
+          "body_chars_final": 20360,
+          "full_file_chars_final": 20598,
+          "main_bytes_final": 20598,
+          "package_bytes_final": 20598,
+          "refusal_kinds": [],
+          "remaining_chars_final": 79402,
+          "rounds_accepted": 12,
+          "rounds_refused": 0,
+          "supporting_bytes_final": 0
+        }
+      },
+      "reconcile": {
+        "cpu_s": {
+          "max": 0.097599,
+          "median": 0.094293,
+          "min": 0.090425,
+          "n": 13,
+          "p95": 0.097305,
+          "total": 1.219068
+        },
+        "db_bytes_first": null,
+        "db_bytes_last": null,
+        "errors": [
+          "inventory storage unavailable or malformed; preserve database and sidecars"
+        ],
+        "peak_rss_kib": {
+          "max": 21000,
+          "median": 20964,
+          "min": 20832,
+          "n": 13,
+          "p95": 20980,
+          "total": 272004
+        },
+        "rc": [
+          1
+        ],
+        "runs": 13,
+        "status": [
+          "error"
+        ],
+        "wall_s": {
+          "max": 0.097921,
+          "median": 0.094888,
+          "min": 0.090703,
+          "n": 13,
+          "p95": 0.09764,
+          "total": 1.224041
+        }
+      },
+      "usage": {
+        "pilot-corrections-heavy": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-duplicated-overlap": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-existing-references": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-incident-accumulator": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-legitimate-large": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-locked": {
+          "created_by": "agent",
+          "locked": true,
+          "pinned": false
+        },
+        "pilot-near-ceiling-incidents": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-near-ceiling-legitimate": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-pinned": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": true
+        },
+        "pilot-safeguards": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-small-learner": {
+          "created_by": "agent",
+          "locked": false,
+          "pinned": false
+        },
+        "pilot-user-owned": {
+          "created_by": null,
+          "locked": false,
+          "pinned": false
+        }
+      },
+      "worker_wall_s": 28.087806
+    }
+  },
+  "fixture_comparison": {
+    "pilot-corrections-heavy": {
+      "candidate": {
+        "common_found": 37,
+        "common_path_chars": 6928,
+        "common_total": 37,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 37,
+        "common_path_chars": 6928,
+        "common_total": 37,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-duplicated-overlap": {
+      "candidate": {
+        "common_found": 13,
+        "common_path_chars": 8246,
+        "common_total": 13,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 13,
+        "common_path_chars": 8246,
+        "common_total": 13,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-existing-references": {
+      "candidate": {
+        "common_found": 13,
+        "common_path_chars": 3878,
+        "common_total": 13,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 12,
+        "loaded": true,
+        "reference_accessible": 2,
+        "reference_bytes": 9268,
+        "reference_mentions": 2
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 13,
+        "common_path_chars": 12739,
+        "common_total": 13,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 1,
+        "reference_bytes": 171,
+        "reference_mentions": 1
+      },
+      "references_accessible": true
+    },
+    "pilot-incident-accumulator": {
+      "candidate": {
+        "common_found": 13,
+        "common_path_chars": 3821,
+        "common_total": 13,
+        "conditional_found": 18,
+        "conditional_total": 18,
+        "conditional_via_reference": 18,
+        "loaded": true,
+        "reference_accessible": 1,
+        "reference_bytes": 21476,
+        "reference_mentions": 1
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 13,
+        "common_path_chars": 25060,
+        "common_total": 13,
+        "conditional_found": 18,
+        "conditional_total": 18,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-legitimate-large": {
+      "candidate": {
+        "common_found": 12,
+        "common_path_chars": 50730,
+        "common_total": 12,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 12,
+        "common_path_chars": 50730,
+        "common_total": 12,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-locked": {
+      "candidate": {
+        "common_found": 2,
+        "common_path_chars": 20311,
+        "common_total": 2,
+        "conditional_found": 42,
+        "conditional_total": 42,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 2,
+        "common_path_chars": 20311,
+        "common_total": 2,
+        "conditional_found": 42,
+        "conditional_total": 42,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-near-ceiling-incidents": {
+      "candidate": {
+        "common_found": 3,
+        "common_path_chars": 1319,
+        "common_total": 3,
+        "conditional_found": 212,
+        "conditional_total": 212,
+        "conditional_via_reference": 212,
+        "loaded": true,
+        "reference_accessible": 1,
+        "reference_bytes": 98507,
+        "reference_mentions": 1
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 3,
+        "common_path_chars": 99515,
+        "common_total": 3,
+        "conditional_found": 212,
+        "conditional_total": 212,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-near-ceiling-legitimate": {
+      "candidate": {
+        "common_found": 3,
+        "common_path_chars": 99569,
+        "common_total": 3,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 3,
+        "common_path_chars": 99569,
+        "common_total": 3,
+        "conditional_found": 0,
+        "conditional_total": 0,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-pinned": {
+      "candidate": {
+        "common_found": 14,
+        "common_path_chars": 27535,
+        "common_total": 14,
+        "conditional_found": 54,
+        "conditional_total": 54,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 14,
+        "common_path_chars": 27535,
+        "common_total": 14,
+        "conditional_found": 54,
+        "conditional_total": 54,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-safeguards": {
+      "candidate": {
+        "common_found": 28,
+        "common_path_chars": 4783,
+        "common_total": 28,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 12,
+        "loaded": true,
+        "reference_accessible": 1,
+        "reference_bytes": 6695,
+        "reference_mentions": 1
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 28,
+        "common_path_chars": 11244,
+        "common_total": 28,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-small-learner": {
+      "candidate": {
+        "common_found": 25,
+        "common_path_chars": 5715,
+        "common_total": 25,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 12,
+        "loaded": true,
+        "reference_accessible": 1,
+        "reference_bytes": 7363,
+        "reference_mentions": 1
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 25,
+        "common_path_chars": 12848,
+        "common_total": 25,
+        "conditional_found": 12,
+        "conditional_total": 12,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    },
+    "pilot-user-owned": {
+      "candidate": {
+        "common_found": 2,
+        "common_path_chars": 20598,
+        "common_total": 2,
+        "conditional_found": 43,
+        "conditional_total": 43,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "common_preserved": true,
+      "conditional_preserved": true,
+      "original": {
+        "common_found": 2,
+        "common_path_chars": 20598,
+        "common_total": 2,
+        "conditional_found": 43,
+        "conditional_total": 43,
+        "conditional_via_reference": 0,
+        "loaded": true,
+        "reference_accessible": 0,
+        "reference_bytes": 0,
+        "reference_mentions": 0
+      },
+      "references_accessible": true
+    }
+  },
+  "inference_summary": {
+    "A": {
+      "actual_spend_usd": 0.0,
+      "completion_tokens_estimated": 45920,
+      "endpoint": "scripted-loopback",
+      "prompt_tokens_estimated": 142743,
+      "request_bytes": 570917,
+      "requests": 24,
+      "response_bytes": 189833,
+      "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+    },
+    "B": {
+      "actual_spend_usd": 0.0,
+      "completion_tokens_estimated": 45920,
+      "endpoint": "scripted-loopback",
+      "prompt_tokens_estimated": 142743,
+      "request_bytes": 570917,
+      "requests": 24,
+      "response_bytes": 189833,
+      "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+    },
+    "C_absent": {
+      "actual_spend_usd": 0.0,
+      "completion_tokens_estimated": 45920,
+      "endpoint": "scripted-loopback",
+      "prompt_tokens_estimated": 142911,
+      "request_bytes": 571589,
+      "requests": 24,
+      "response_bytes": 189833,
+      "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+    },
+    "C_enabled": {
+      "actual_spend_usd": 0.0,
+      "completion_tokens_estimated": 45920,
+      "endpoint": "scripted-loopback",
+      "prompt_tokens_estimated": 142935,
+      "request_bytes": 571685,
+      "requests": 24,
+      "response_bytes": 189833,
+      "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+    },
+    "C_faulting": {
+      "actual_spend_usd": 0.0,
+      "completion_tokens_estimated": 45920,
+      "endpoint": "scripted-loopback",
+      "prompt_tokens_estimated": 142959,
+      "request_bytes": 571781,
+      "requests": 24,
+      "response_bytes": 189833,
+      "token_basis": "scripted usage = ceil(bytes/4); an observation, not billing"
+    }
+  },
+  "limits": [
+    "Scripted fixture preservation is lexical (required tokens loaded through native skill_view); it is not editorial or behavioral quality.",
+    "Loopback usage figures are ceil(bytes/4) observations, not billing; actual spend is zero by construction."
+  ],
+  "native_preservation": {
+    "background_review_learning": {
+      "A": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "B": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "C_absent": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "C_enabled": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      },
+      "C_faulting": {
+        "fixture_created": true,
+        "persisted": true,
+        "requests": 9
+      }
+    },
+    "package_digests_equal_to_arm_A": {
+      "A": true,
+      "B": true,
+      "C_absent": true,
+      "C_enabled": true,
+      "C_faulting": true
+    },
+    "per_round_native_outcomes_equal_to_arm_A": {
+      "A": true,
+      "B": true,
+      "C_absent": true,
+      "C_enabled": true,
+      "C_faulting": true
+    },
+    "usage_metadata_equal_to_arm_A": {
+      "A": true,
+      "B": true,
+      "C_absent": true,
+      "C_enabled": true,
+      "C_faulting": true
+    }
+  },
+  "pinned_hermes": "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
+  "proposal_stage": [
+    {
+      "apply_persisted": false,
+      "apply_rc": 1,
+      "apply_staged": false,
+      "apply_status": "unsupported",
+      "apply_supported": false,
+      "artifact_rc": 0,
+      "category": "growing",
+      "deterministic_repeat": true,
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.203091,
+      "generate_peak_rss_kib": 24080,
+      "generate_wall_s": 0.203381,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 5471,
+            "main_bytes": 5715,
+            "main_chars": 5715
+          },
+          "before": {
+            "body_chars": 12604,
+            "main_bytes": 12848,
+            "main_chars": 12848
+          },
+          "body_chars_delta": -7133,
+          "body_chars_percent": -56.593,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": -7133,
+          "delta_main_chars": -7133
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 7363,
+            "count": 1,
+            "files": [
+              {
+                "bytes": 7363,
+                "path": "references/incident-history.md"
+              }
+            ]
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 7363
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 5471,
+          "before": 12604,
+          "delta": -7133,
+          "percent": -56.593
+        },
+        "main_bytes": {
+          "after": 5715,
+          "before": 12848,
+          "delta": -7133,
+          "percent": -55.518
+        },
+        "package_bytes": {
+          "after": 13078,
+          "before": 12848,
+          "delta": 230,
+          "percent": 1.79
+        },
+        "supporting_bytes": {
+          "after": 7363,
+          "before": 0,
+          "delta": 7363,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 5715,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 5715,
+          "remaining_chars": 94285
+        },
+        "before": {
+          "content_chars": 12848,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 12848,
+          "remaining_chars": 87152
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 7133,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 30,
+        "relocate": 12
+      },
+      "reason": null,
+      "semantic_equivalence": "not_proven",
+      "skill": "pilot-small-learner",
+      "status": "proposed",
+      "validate_cpu_s": 0.209787,
+      "validate_peak_rss_kib": 24344,
+      "validate_rc": 0,
+      "validate_status": "validated",
+      "validate_wall_s": 0.210568,
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 18,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": []
+    },
+    {
+      "category": "corrections",
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.172711,
+      "generate_peak_rss_kib": 23916,
+      "generate_wall_s": 0.172973,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 6676,
+            "main_bytes": 6928,
+            "main_chars": 6928
+          },
+          "before": {
+            "body_chars": 6676,
+            "main_bytes": 6928,
+            "main_chars": 6928
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 0
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 6676,
+          "before": 6676,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "main_bytes": {
+          "after": 6928,
+          "before": 6928,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 6928,
+          "before": 6928,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "supporting_bytes": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 6928,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 6928,
+          "remaining_chars": 93072
+        },
+        "before": {
+          "content_chars": 6928,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 6928,
+          "remaining_chars": 93072
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 0,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 42,
+        "relocate": 0
+      },
+      "reason": "no_changes_proposed",
+      "skill": "pilot-corrections-heavy",
+      "status": "no_changes",
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 30,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": [
+        "no_changes_proposed"
+      ]
+    },
+    {
+      "apply_persisted": false,
+      "apply_rc": 1,
+      "apply_staged": false,
+      "apply_status": "unsupported",
+      "apply_supported": false,
+      "artifact_rc": 0,
+      "category": "incidents",
+      "deterministic_repeat": true,
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.201102,
+      "generate_peak_rss_kib": 24124,
+      "generate_wall_s": 0.201437,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 3563,
+            "main_bytes": 3821,
+            "main_chars": 3821
+          },
+          "before": {
+            "body_chars": 24802,
+            "main_bytes": 25060,
+            "main_chars": 25060
+          },
+          "body_chars_delta": -21239,
+          "body_chars_percent": -85.634,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": -21239,
+          "delta_main_chars": -21239
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 21476,
+            "count": 1,
+            "files": [
+              {
+                "bytes": 21476,
+                "path": "references/incident-history.md"
+              }
+            ]
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 21476
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 3563,
+          "before": 24802,
+          "delta": -21239,
+          "percent": -85.634
+        },
+        "main_bytes": {
+          "after": 3821,
+          "before": 25060,
+          "delta": -21239,
+          "percent": -84.753
+        },
+        "package_bytes": {
+          "after": 25297,
+          "before": 25060,
+          "delta": 237,
+          "percent": 0.946
+        },
+        "supporting_bytes": {
+          "after": 21476,
+          "before": 0,
+          "delta": 21476,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 3821,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 3821,
+          "remaining_chars": 96179
+        },
+        "before": {
+          "content_chars": 25060,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 25060,
+          "remaining_chars": 74940
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 21239,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 18,
+        "relocate": 18
+      },
+      "reason": null,
+      "semantic_equivalence": "not_proven",
+      "skill": "pilot-incident-accumulator",
+      "status": "proposed",
+      "validate_cpu_s": 0.228756,
+      "validate_peak_rss_kib": 24312,
+      "validate_rc": 0,
+      "validate_status": "validated",
+      "validate_wall_s": 0.229133,
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 6,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": []
+    },
+    {
+      "category": "duplicates",
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.17204,
+      "generate_peak_rss_kib": 23908,
+      "generate_wall_s": 0.172353,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 7992,
+            "main_bytes": 8246,
+            "main_chars": 8246
+          },
+          "before": {
+            "body_chars": 7992,
+            "main_bytes": 8246,
+            "main_chars": 8246
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 0
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 7992,
+          "before": 7992,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "main_bytes": {
+          "after": 8246,
+          "before": 8246,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 8246,
+          "before": 8246,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "supporting_bytes": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 8246,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 8246,
+          "remaining_chars": 91754
+        },
+        "before": {
+          "content_chars": 8246,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 8246,
+          "remaining_chars": 91754
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 0,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 54,
+        "relocate": 0
+      },
+      "reason": "no_changes_proposed",
+      "skill": "pilot-duplicated-overlap",
+      "status": "no_changes",
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 42,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": [
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "scoped_duplicate_review",
+        "no_changes_proposed"
+      ]
+    },
+    {
+      "apply_persisted": false,
+      "apply_rc": 1,
+      "apply_staged": false,
+      "apply_status": "unsupported",
+      "apply_supported": false,
+      "artifact_rc": 0,
+      "category": "references",
+      "deterministic_repeat": true,
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.192169,
+      "generate_peak_rss_kib": 23932,
+      "generate_wall_s": 0.192653,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 3622,
+            "main_bytes": 3878,
+            "main_chars": 3878
+          },
+          "before": {
+            "body_chars": 12483,
+            "main_bytes": 12739,
+            "main_chars": 12739
+          },
+          "body_chars_delta": -8861,
+          "body_chars_percent": -70.985,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": -8861,
+          "delta_main_chars": -8861
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 13404,
+            "count": 3,
+            "files": [
+              {
+                "bytes": 4136,
+                "path": "references/history.md"
+              },
+              {
+                "bytes": 9097,
+                "path": "references/incident-history.md"
+              },
+              {
+                "bytes": 171,
+                "path": "references/notes.md"
+              }
+            ]
+          },
+          "before": {
+            "bytes": 4307,
+            "count": 2,
+            "files": [
+              {
+                "bytes": 4136,
+                "path": "references/history.md"
+              },
+              {
+                "bytes": 171,
+                "path": "references/notes.md"
+              }
+            ]
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 9097
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 3622,
+          "before": 12483,
+          "delta": -8861,
+          "percent": -70.985
+        },
+        "main_bytes": {
+          "after": 3878,
+          "before": 12739,
+          "delta": -8861,
+          "percent": -69.558
+        },
+        "package_bytes": {
+          "after": 17282,
+          "before": 17046,
+          "delta": 236,
+          "percent": 1.384
+        },
+        "supporting_bytes": {
+          "after": 13404,
+          "before": 4307,
+          "delta": 9097,
+          "percent": 211.214
+        },
+        "supporting_count": {
+          "after": 3,
+          "before": 2,
+          "delta": 1,
+          "percent": 50.0
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 3878,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 3878,
+          "remaining_chars": 96122
+        },
+        "before": {
+          "content_chars": 12739,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 12739,
+          "remaining_chars": 87261
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 8861,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 19,
+        "relocate": 12
+      },
+      "reason": null,
+      "semantic_equivalence": "not_proven",
+      "skill": "pilot-existing-references",
+      "status": "proposed",
+      "validate_cpu_s": 0.214902,
+      "validate_peak_rss_kib": 24332,
+      "validate_rc": 0,
+      "validate_status": "validated",
+      "validate_wall_s": 0.215311,
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 6,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": []
+    },
+    {
+      "category": "legitimate-large",
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.375554,
+      "generate_peak_rss_kib": 25624,
+      "generate_wall_s": 0.376149,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 50480,
+            "main_bytes": 50730,
+            "main_chars": 50730
+          },
+          "before": {
+            "body_chars": 50480,
+            "main_bytes": 50730,
+            "main_chars": 50730
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 0
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 50480,
+          "before": 50480,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "main_bytes": {
+          "after": 50730,
+          "before": 50730,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 50730,
+          "before": 50730,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "supporting_bytes": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 50730,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 50730,
+          "remaining_chars": 49270
+        },
+        "before": {
+          "content_chars": 50730,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 50730,
+          "remaining_chars": 49270
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 0,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 133,
+        "relocate": 0
+      },
+      "reason": "no_changes_proposed",
+      "skill": "pilot-legitimate-large",
+      "status": "no_changes",
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 4,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": [
+        "no_changes_proposed"
+      ]
+    },
+    {
+      "apply_persisted": false,
+      "apply_rc": 1,
+      "apply_staged": false,
+      "apply_status": "unsupported",
+      "apply_supported": false,
+      "artifact_rc": 0,
+      "category": "safeguards",
+      "deterministic_repeat": true,
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.176677,
+      "generate_peak_rss_kib": 24056,
+      "generate_wall_s": 0.176998,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 4545,
+            "main_bytes": 4783,
+            "main_chars": 4783
+          },
+          "before": {
+            "body_chars": 11006,
+            "main_bytes": 11244,
+            "main_chars": 11244
+          },
+          "body_chars_delta": -6461,
+          "body_chars_percent": -58.704,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": -6461,
+          "delta_main_chars": -6461
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 6695,
+            "count": 1,
+            "files": [
+              {
+                "bytes": 6695,
+                "path": "references/incident-history.md"
+              }
+            ]
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 6695
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 4545,
+          "before": 11006,
+          "delta": -6461,
+          "percent": -58.704
+        },
+        "main_bytes": {
+          "after": 4783,
+          "before": 11244,
+          "delta": -6461,
+          "percent": -57.462
+        },
+        "package_bytes": {
+          "after": 11478,
+          "before": 11244,
+          "delta": 234,
+          "percent": 2.081
+        },
+        "supporting_bytes": {
+          "after": 6695,
+          "before": 0,
+          "delta": 6695,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 4783,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 4783,
+          "remaining_chars": 95217
+        },
+        "before": {
+          "content_chars": 11244,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 11244,
+          "remaining_chars": 88756
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 6461,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 34,
+        "relocate": 12
+      },
+      "reason": null,
+      "semantic_equivalence": "not_proven",
+      "skill": "pilot-safeguards",
+      "status": "proposed",
+      "validate_cpu_s": 0.196937,
+      "validate_peak_rss_kib": 24192,
+      "validate_rc": 0,
+      "validate_status": "validated",
+      "validate_wall_s": 0.197586,
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 34,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": []
+    },
+    {
+      "apply_persisted": false,
+      "apply_rc": 1,
+      "apply_staged": false,
+      "apply_status": "unsupported",
+      "apply_supported": false,
+      "artifact_rc": 0,
+      "category": "near-ceiling",
+      "deterministic_repeat": true,
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.756097,
+      "generate_peak_rss_kib": 27248,
+      "generate_wall_s": 0.75686,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 1057,
+            "main_bytes": 1319,
+            "main_chars": 1319
+          },
+          "before": {
+            "body_chars": 99253,
+            "main_bytes": 99515,
+            "main_chars": 99515
+          },
+          "body_chars_delta": -98196,
+          "body_chars_percent": -98.935,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": -98196,
+          "delta_main_chars": -98196
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 98507,
+            "count": 1,
+            "files": [
+              {
+                "bytes": 98507,
+                "path": "references/incident-history.md"
+              }
+            ]
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 98507
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 1057,
+          "before": 99253,
+          "delta": -98196,
+          "percent": -98.935
+        },
+        "main_bytes": {
+          "after": 1319,
+          "before": 99515,
+          "delta": -98196,
+          "percent": -98.675
+        },
+        "package_bytes": {
+          "after": 99826,
+          "before": 99515,
+          "delta": 311,
+          "percent": 0.313
+        },
+        "supporting_bytes": {
+          "after": 98507,
+          "before": 0,
+          "delta": 98507,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 1,
+          "before": 0,
+          "delta": 1,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 1319,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 1319,
+          "remaining_chars": 98681
+        },
+        "before": {
+          "content_chars": 99515,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 99515,
+          "remaining_chars": 485
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 98196,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 10,
+        "relocate": 212
+      },
+      "reason": null,
+      "semantic_equivalence": "not_proven",
+      "skill": "pilot-near-ceiling-incidents",
+      "status": "proposed",
+      "validate_cpu_s": 0.788733,
+      "validate_peak_rss_kib": 27416,
+      "validate_rc": 0,
+      "validate_status": "validated",
+      "validate_wall_s": 0.789421,
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 9,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": []
+    },
+    {
+      "category": "near-ceiling",
+      "dry_run_rc": 0,
+      "expected": "eligible",
+      "generate_cpu_s": 0.884322,
+      "generate_peak_rss_kib": 27036,
+      "generate_wall_s": 0.884967,
+      "load_change": {
+        "common_path": {
+          "after": {
+            "body_chars": 99305,
+            "main_bytes": 99569,
+            "main_chars": 99569
+          },
+          "before": {
+            "body_chars": 99305,
+            "main_bytes": 99569,
+            "main_chars": 99569
+          },
+          "body_chars_delta": 0,
+          "body_chars_percent": 0.0,
+          "definition": "SKILL.md is loaded whole on skill_view; body_chars excludes frontmatter",
+          "delta_main_bytes": 0,
+          "delta_main_chars": 0
+        },
+        "conditional_references": {
+          "after": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "before": {
+            "bytes": 0,
+            "count": 0,
+            "files": []
+          },
+          "definition": "supporting files load only on an explicit second skill_view(file_path=...) call",
+          "delta_bytes": 0
+        }
+      },
+      "metrics": {
+        "body_chars": {
+          "after": 99305,
+          "before": 99305,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "main_bytes": {
+          "after": 99569,
+          "before": 99569,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "package_bytes": {
+          "after": 99569,
+          "before": 99569,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "supporting_bytes": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        },
+        "supporting_count": {
+          "after": 0,
+          "before": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "native_capacity": {
+        "after": {
+          "content_chars": 99569,
+          "mode": "candidate",
+          "over_limit_chars": 0,
+          "persisted_bytes": 99569,
+          "remaining_chars": 431
+        },
+        "before": {
+          "content_chars": 99569,
+          "mode": "patch_baseline",
+          "over_limit_chars": 0,
+          "persisted_bytes": 99569,
+          "remaining_chars": 431
+        },
+        "candidate_within_size_limit": true,
+        "counts": "patch baseline strips one BOM and normalizes newlines; candidate counts exact UTF-8 submission including any retained BOM and newlines; both include frontmatter",
+        "headroom_recovered_chars": 0,
+        "limit": 100000,
+        "recovered_from_over_limit_chars": 0
+      },
+      "native_unchanged_after_all_operations": true,
+      "plan_actions": {
+        "deduplicate": 0,
+        "keep": 258,
+        "relocate": 0
+      },
+      "reason": "no_changes_proposed",
+      "skill": "pilot-near-ceiling-legitimate",
+      "status": "no_changes",
+      "verification": {
+        "byte_exact_destinations": true,
+        "frontmatter_unchanged": true,
+        "note": "Structural mapping, verbatim containment and reference resolution do not prove semantic equivalence; human review is required.",
+        "paragraph_containment": true,
+        "protected_occurrence_count": 4,
+        "protected_occurrences_preserved": true,
+        "references_resolved": true,
+        "semantic_equivalence": "not_proven",
+        "supporting_unchanged_except_proposed": true,
+        "vocabulary_conservation": true
+      },
+      "warnings": [
+        "no_changes_proposed"
+      ]
+    },
+    {
+      "category": "locked",
+      "dry_run_rc": 1,
+      "expected": "locked",
+      "generate_cpu_s": 0.145987,
+      "generate_peak_rss_kib": 23516,
+      "generate_wall_s": 0.146369,
+      "native_unchanged_after_all_operations": true,
+      "reason": "locked",
+      "skill": "pilot-locked",
+      "status": "rejected"
+    },
+    {
+      "category": "pinned",
+      "dry_run_rc": 1,
+      "expected": "pinned",
+      "generate_cpu_s": 0.148928,
+      "generate_peak_rss_kib": 23520,
+      "generate_wall_s": 0.149302,
+      "native_unchanged_after_all_operations": true,
+      "reason": "pinned",
+      "skill": "pilot-pinned",
+      "status": "rejected"
+    },
+    {
+      "category": "ineligible",
+      "dry_run_rc": 1,
+      "expected": "ownership_not_agent_managed",
+      "generate_cpu_s": 0.152134,
+      "generate_peak_rss_kib": 23456,
+      "generate_wall_s": 0.152488,
+      "native_unchanged_after_all_operations": true,
+      "reason": "ownership_unknown",
+      "skill": "pilot-user-owned",
+      "status": "rejected"
+    }
+  ],
+  "rounds": 12,
+  "schema_version": 1,
+  "skills": [
+    {
+      "category": "growing",
+      "name": "pilot-small-learner"
+    },
+    {
+      "category": "corrections",
+      "name": "pilot-corrections-heavy"
+    },
+    {
+      "category": "incidents",
+      "name": "pilot-incident-accumulator"
+    },
+    {
+      "category": "duplicates",
+      "name": "pilot-duplicated-overlap"
+    },
+    {
+      "category": "references",
+      "name": "pilot-existing-references"
+    },
+    {
+      "category": "legitimate-large",
+      "name": "pilot-legitimate-large"
+    },
+    {
+      "category": "safeguards",
+      "name": "pilot-safeguards"
+    },
+    {
+      "category": "near-ceiling",
+      "name": "pilot-near-ceiling-incidents"
+    },
+    {
+      "category": "near-ceiling",
+      "name": "pilot-near-ceiling-legitimate"
+    },
+    {
+      "category": "locked",
+      "name": "pilot-locked"
+    },
+    {
+      "category": "pinned",
+      "name": "pilot-pinned"
+    },
+    {
+      "category": "ineligible",
+      "name": "pilot-user-owned"
+    }
+  ]
+}

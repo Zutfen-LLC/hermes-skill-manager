@@ -1,0 +1,35 @@
+{
+  "actual_profile_method": "every manager call inside unshare --user --map-root-user --mount --net with the profile bind-mounted read-only; aggregate gated against skill names, digests, paths and package-relative support paths",
+  "base_main": "fd16d4771c692ff7dcd955eda49d53772cf2d807",
+  "deployed_preview": {
+    "differs_from_candidate": "cli.py and seven added files (proposal modules, guidance plugin); no proposal commands in the preview",
+    "wheel_sha256": "a6d28bffc275ee26a2fc788bb6c6001ce361365c3bdce4a361800101848c6e45"
+  },
+  "inference": {
+    "background_review_fixture_requests_per_arm": 9,
+    "loopback_requests_per_pilot_arm": 24,
+    "requests_by_manager": 0,
+    "spend_usd": 0.0
+  },
+  "pinned_environment": "clean checkout at the pin, uv sync --frozen --no-dev --no-install-project --python 3.14",
+  "pinned_hermes": "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
+  "predecessor": {
+    "post_merge_ci": "50722332965 (both jobs success)",
+    "pr": 19,
+    "reviewed_head": "d6c51410c1ccc35018c54cd23fcc777c59766c74",
+    "reviewed_tree_equals_main_tree": true
+  },
+  "pythons": {
+    "native_worker": "CPython 3.14 (pinned dependency environment)",
+    "standalone_and_harness_orchestrators": "CPython 3.14 (CI standalone job: 3.13)"
+  },
+  "schema_version": 1,
+  "src_tree_identical_to_base_main": true,
+  "src_tree_sha": "be6d3fa5f1389f45b0633ac6952cc6ce36bc680c",
+  "wheel": {
+    "built": "offline, --no-deps --no-build-isolation, setuptools+wheel from a private venv",
+    "name": "hermes_skill_manager-0.1.0-py3-none-any.whl",
+    "note": "only dist-info METADATA differs from a wheel built at the base commit (README is the long description); every module is byte-identical",
+    "sha256": "0e3ed9e1d4242f8d4eb24328a1050371b73f9d0da357127d09e0959ed7f15eaa"
+  }
+}

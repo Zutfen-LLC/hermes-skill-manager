@@ -4,6 +4,8 @@ Keep [Hermes Agent](https://github.com/NousResearch/hermes-agent) skills concise
 
 The standalone Python CLI (`hermes-skill-manager`) provides diagnostics, filesystem inventory, advisory growth and maintenance reports from profile-local inventory history, and reviewable local compaction proposals directly from eligible physical packages. Proposals do not require inventory history or the optional observer-only adapter. [Experimental authoring guidance](docs/experimental-guidance.md) is separate from the adapter and disabled by default.
 
+This is a **proposal-only** release candidate: it monitors, ranks and previews, and it cannot apply, stage, recover or roll back anything (that depends on [#20](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/20)). It is not an automated skill compactor. Start with the [release guide](docs/release-guide.md) and the [release recommendation](docs/release-recommendation.md).
+
 No Hermes installation, initialization, model, API credentials or network access is required for the standalone CLI. The optional adapter is removable without changing native Hermes skill files.
 
 ## Why skill size matters
@@ -61,6 +63,8 @@ hermes-skill-manager adapter remove --profile coder
 hermes-skill-manager proposal generate --profile coder --skill demo
 hermes-skill-manager proposal generate --profile coder --skill demo --json
 hermes-skill-manager proposal generate --profile coder --skill demo --artifact-dir /path/to/review/proposal-1
+hermes-skill-manager proposal validate --root /absolute/profile --skill demo --artifact-dir /path/to/review/proposal-1 --json
+hermes-skill-manager proposal apply --root /absolute/profile --skill demo --artifact-dir /path/to/review/proposal-1 --reviewed-digest DIGEST --json  # always refuses
 ```
 
 Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`. `proposal generate` never modifies native skills: it is a dry run unless `--artifact-dir` (outside all observed native skill stores) is given.
@@ -260,8 +264,8 @@ The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `
 - **#6** [opt-in foreground guidance experiment and advisory capacity API](docs/experimental-guidance.md), off by default and independent of proposals and the observer adapter.
 - **#7** [reviewable compaction previews](docs/proposals.md), dry run by default with offline deterministic/fake providers. Network generation is refused because no remote billing bound is qualified. No apply or rollback.
 - **#17** separate automatic-review and curator guidance research.
-- **#8** validation, explicit apply and rollback.
-- **#9** recurring maintenance qualification and release guide.
+- **#8** independent proposal validation. Apply, staging, recovery and rollback are unsupported and deferred to **#20**.
+- **#9** recurring maintenance qualification, [release guide](docs/release-guide.md) and [release recommendation](docs/release-recommendation.md) with the reproducible [qualification harness](qualification/README.md).
 - **#10** optional Engram integration, deferred until after the standalone release.
 
 ## License
