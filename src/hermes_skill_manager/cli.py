@@ -102,6 +102,42 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--rapid-chars-per-day", type=float, default=maintenance.ABS_RATE)
             command.add_argument("--rapid-percent-per-day", type=float, default=maintenance.PCT_RATE)
 
+    proposal = subparsers.add_parser(
+        "proposal",
+        help="generate a reviewable compaction proposal for one skill (never modifies native skills)",
+        description=(
+            "Generate a private, local compaction candidate for one eligible skill. Native skills are "
+            "never modified. Dry run by default: pass --artifact-dir to write the proposal, unified "
+            "diff, mapping and provenance outside the native skills store."
+        ),
+    )
+    proposal_sub = proposal.add_subparsers(dest="proposal_command", required=True)
+    generate = proposal_sub.add_parser("generate", help="build a proposal for one explicit skill")
+    _add_selection_args(generate)
+    generate.add_argument("--skill", required=True, metavar="SELECTOR",
+                          help="one skill selected by directory name, category/name path, or unique declared name")
+    generate.add_argument("--artifact-dir", metavar="PATH",
+                          help="write private artifacts to this new/empty directory (default: dry run, no files)")
+    generate.add_argument("--json", action="store_true", dest="json_output")
+    generate.add_argument("--provider", default="deterministic",
+                          choices=("deterministic", "fake", "openai-compatible"),
+                          help="placement provider (deterministic default; fake offline; openai-compatible refuses network dispatch)")
+    generate.add_argument("--max-cost-usd", type=float, metavar="USD",
+                          help="positive bounded cost limit; required for any non-deterministic provider")
+    generate.add_argument("--model", metavar="NAME", help="model name for an opt-in provider")
+    generate.add_argument("--endpoint", metavar="URL", help="reserved endpoint option; no network provider is qualified")
+    generate.add_argument("--usd-per-1k-tokens", type=float, metavar="USD",
+                          help="reserved price option; caller pricing alone cannot qualify a network provider")
+    generate.add_argument("--max-output-tokens", type=int, default=2048)
+    generate.add_argument("--api-key-env", default="HSM_MODEL_API_KEY",
+                          help="reserved key environment option; not read by this release")
+    generate.add_argument("--allow-skill-transmission", action="store_true",
+                          help="explicit skill-transmission acknowledgement; does not enable network requests")
+    generate.add_argument("--fake-mode", default="ok",
+                          help="deterministic provider failure simulation (only with --provider fake)")
+    generate.add_argument("--native-hermes", metavar="PATH",
+                          help="optional pinned Hermes checkout used to reuse native advisory lint findings")
+
     return parser
 
 
@@ -223,6 +259,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         render = maintenance.render if action == "maintenance" else render_inventory
         print(json.dumps(result, indent=2, sort_keys=True) if args.json_output else render(result))
         return {"complete": 0, "partial": 3}.get(result["status"], 1)
+
+    if args.command == "proposal":
+        from .proposal_provider import ProviderConfig
+        from .proposals import public_report, render_proposal, run_proposal
+
+        selection = _resolve_for_cli(parser, args)
+        if selection.error or selection.root is None:
+            report = {"schema_version": 1, "status": "rejected", "reason": "profile_unavailable",
+                      "detail": selection.error or "profile root unavailable",
+                      "selector": args.skill, "profile": {"root": str(selection.root) if selection.root else None,
+                                                           "name": selection.name}}
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json_output else
+                  f"STATUS: rejected\nREASON: {report['reason']} ({report['detail']})")
+            return 1
+        provider_config = ProviderConfig(
+            name=args.provider, max_cost_usd=args.max_cost_usd, model=args.model,
+            endpoint=args.endpoint, usd_per_1k_tokens=args.usd_per_1k_tokens,
+            max_output_tokens=args.max_output_tokens, api_key_env=args.api_key_env,
+            allow_skill_transmission=args.allow_skill_transmission, fake_mode=args.fake_mode)
+        report = run_proposal(selection.root, args.skill,
+                              artifact_dir=args.artifact_dir, provider_config=provider_config,
+                              native_hermes=args.native_hermes, profile_name=selection.name)
+        view = public_report(report)
+        print(json.dumps(view, indent=2, sort_keys=True) if args.json_output else render_proposal(view))
+        return 0 if view["status"] in ("proposed", "no_changes") else 1
 
     if args.command == "adapter":
         if not getattr(args, "adapter_command", None):
