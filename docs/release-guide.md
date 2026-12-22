@@ -283,6 +283,9 @@ Hermes's own review and approval policy. Track [#20](https://github.com/Zutfen-L
   snapshot on that 3,183-file profile (measured on an isolated copy), so roughly 150 MB at the default 92-snapshot retention.
   Growth scales with the number of files, not with the number of changed skills. Plan the disk accordingly or lower
   `--retain-scans`; retention bounds snapshot count, not file size, and SQLite does not shrink the file.
+  New databases use compact schema-2 manifest storage and existing schema-1 databases stay unchanged until an explicit
+  `inventory migrate`; see [inventory](inventory.md#explicit-migration-backup-and-recovery) for the verified backup,
+  migration prerequisites, disk-space needs and measured synthetic tradeoffs.
 * Inference requests, tokens and spend added by the manager are zero.
 
 ## Troubleshooting

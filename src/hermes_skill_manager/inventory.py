@@ -1,5 +1,7 @@
 """Profile-bound inventory history and CLI presentation."""
 from contextlib import closing, contextmanager
+from datetime import datetime, timezone
+import hashlib
 import json
 import os
 import sqlite3
@@ -8,15 +10,11 @@ import stat
 from .config import MANAGER_DIR_NAME, MANAGER_STATE_NAME
 from .inventory_scan import DIR, observe, open_dir
 from . import maintenance
+from . import inventory_storage as storage
+from .inventory_storage import DB, InventoryError, METRICS
 from .profiles import profile_eligibility
 
-DB = 'inventory.sqlite3'
 VERSION = 1
-METRICS = ('body_chars', 'main_bytes', 'supporting_count', 'supporting_bytes', 'package_bytes')
-
-
-class InventoryError(ValueError):
-    pass
 
 
 def _private(st, directory=False):
@@ -70,23 +68,7 @@ def _check_files(fd):
 
 
 def _schema(conn, binding, initialize):
-    conn.execute('PRAGMA trusted_schema=OFF')
-    conn.execute('PRAGMA foreign_keys=ON')
-    version, = conn.execute('PRAGMA user_version').fetchone()
-    if initialize and version == 0 and not conn.execute('SELECT name FROM sqlite_schema').fetchone():
-        conn.execute('CREATE TABLE profile (binding TEXT PRIMARY KEY NOT NULL)')
-        conn.execute('INSERT INTO profile VALUES (?)', (binding,))
-        conn.execute('CREATE TABLE scans (id INTEGER PRIMARY KEY, observed_at TEXT NOT NULL, '
-                     'status TEXT NOT NULL, coverage TEXT NOT NULL, summary TEXT NOT NULL)')
-        conn.execute('CREATE TABLE packages (id TEXT PRIMARY KEY NOT NULL, path TEXT NOT NULL UNIQUE)')
-        conn.execute('CREATE TABLE observations (scan_id INTEGER REFERENCES scans(id), '
-                     'package_id TEXT REFERENCES packages(id), detail TEXT NOT NULL, '
-                     'PRIMARY KEY (scan_id, package_id)) WITHOUT ROWID')
-        conn.execute('PRAGMA user_version=1')
-    elif version != VERSION:
-        raise InventoryError('unsupported inventory schema; preserve the database for recovery')
-    if conn.execute('SELECT binding FROM profile').fetchall() != [(binding,)]:
-        raise InventoryError('inventory database belongs to a different profile binding')
+    return storage.initialize(conn, binding, initialize)
 
 
 def _totals(skills, coverage):
@@ -97,30 +79,7 @@ def _totals(skills, coverage):
 
 
 def _load(conn, scan_id):
-    row = conn.execute('SELECT summary,status,coverage,observed_at FROM scans WHERE id=?',
-                       (scan_id,)).fetchone()
-    result = json.loads(row[0])
-    result['scan_id'] = scan_id
-    skills = []
-    for package_id, path, detail in conn.execute(
-            'SELECT o.package_id, p.path, o.detail FROM observations o '
-            'LEFT JOIN packages p ON p.id=o.package_id '
-            'WHERE o.scan_id=? ORDER BY p.path, o.package_id', (scan_id,)):
-        skill = json.loads(detail)
-        if path is None or skill['id'] != package_id or skill['path'] != json.loads(path):
-            raise InventoryError('inconsistent package identity; preserve the database for recovery')
-        skills.append(skill)
-    result['skills'] = skills
-    observed = sum(skill['readability'] == 'observed' for skill in result['skills'])
-    if (result['discovered'] != len(result['skills']) or result['observed'] != observed
-            or result['unobservable'] != len(result['skills']) - observed
-            or result['totals'] != _totals(skills, result['coverage'])
-            or (result['status'], result['coverage'], result['observed_at']) != row[1:]
-            or (result['status'] == 'complete' and
-                (result['coverage'] != 'complete' or result['errors'] or
-                 any(skill[m] is None for skill in result['skills'] for m in METRICS)))):
-        raise InventoryError('inconsistent inventory snapshot; preserve the database for recovery')
-    return result
+    return storage.load(conn, scan_id)
 
 
 def _report(conn):
@@ -135,29 +94,24 @@ def _report(conn):
     return result
 
 
-def _publish(conn, root, profile_fd):
+def _publish(conn, root, profile_fd, version):
     report = observe(root, profile_fd)
     skills = report.pop('skills')
     report['totals'] = _totals(skills, report['coverage'])
     scan_id = conn.execute('INSERT INTO scans(observed_at,status,coverage,summary) VALUES(?,?,?,?)',
                            (report['observed_at'], report['status'], report['coverage'],
                             json.dumps(report))).lastrowid
-    for row in skills:
-        conn.execute('INSERT INTO packages VALUES(?,?) ON CONFLICT(id) DO NOTHING',
-                     (row['id'], json.dumps(row['path'])))
-        conn.execute('INSERT INTO observations VALUES(?,?,?)',
-                     (scan_id, row['id'], json.dumps(row)))
+    if version == storage.SCHEMA_V1:
+        storage.publish_v1(conn, scan_id, skills)
+    else:
+        storage.publish_v2(conn, scan_id, report['observed_at'], skills)
     return scan_id, report
 
 
-def _retain(conn, limit):
-    # Keep two complete observations even through a long run of partial scans.
-    expired = """SELECT id FROM scans WHERE id NOT IN (SELECT id FROM scans ORDER BY id DESC LIMIT ?)
-        AND id NOT IN (SELECT id FROM scans WHERE status='complete' ORDER BY id DESC LIMIT 2)"""
-    conn.execute(f'DELETE FROM observations WHERE scan_id IN ({expired})', (limit,))
-    count = conn.execute(f'DELETE FROM scans WHERE id IN ({expired})', (limit,)).rowcount
-    conn.execute('DELETE FROM packages WHERE id NOT IN (SELECT package_id FROM observations)')
-    return count
+def _retain(conn, limit, version=None):
+    if version is None:
+        version = storage.schema_version(conn)
+    return storage.retain(conn, limit, version)
 
 
 def _maintenance(conn, latest, location, thresholds, absolute, proportional):
@@ -223,11 +177,11 @@ def run_inventory(selection, scan, *, retention=maintenance.RETENTION, assessmen
                     raise InventoryError('unsupported inventory journal mode')
                 conn.execute('PRAGMA foreign_keys=ON')
                 conn.execute('BEGIN IMMEDIATE' if scan else 'BEGIN')
-                _schema(conn, binding, scan)
+                version = _schema(conn, binding, scan)
                 if scan:
                     _report(conn)  # Do not prune past a malformed established baseline.
-                    scan_id, summary = _publish(conn, root, profile_fd)
-                    expired = _retain(conn, retention)
+                    scan_id, summary = _publish(conn, root, profile_fd, version)
+                    expired = _retain(conn, retention, version)
                     summary['retention'] = {'recent_limit': retention, 'expired_observations': expired}
                     conn.execute('UPDATE scans SET summary=? WHERE id=?', (json.dumps(summary), scan_id))
                     with _state(root, False) as (current_state, _, current_binding):
@@ -242,6 +196,188 @@ def run_inventory(selection, scan, *, retention=maintenance.RETENTION, assessmen
         result['status'] = 'error' if scan else 'unavailable'
         if scan:
             result['error'] = 'inventory state path disappeared'
+    except InventoryError as exc:
+        result.update(status='error', error=str(exc))
+    except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, IndexError, RecursionError) as exc:
+        result = {key: result[key] for key in ('schema_version', 'profile')}
+        reason = getattr(exc, 'sqlite_errorname', 'unavailable or malformed')
+        result.update(status='error', error=f'inventory storage {reason}; preserve database and sidecars')
+    return result
+
+
+def _semantic_state(conn):
+    scans = [storage.load(conn, scan_id) for (scan_id,) in
+             conn.execute('SELECT id FROM scans ORDER BY id')]
+    report = _report(conn)
+    report = json.loads(json.dumps(report))
+    maintenance_report = None
+    if 'skills' in report:
+        maintenance_report = _maintenance(conn, report, None, maintenance.THRESHOLDS,
+                                          maintenance.ABS_RATE, maintenance.PCT_RATE)
+        maintenance_report = json.loads(json.dumps(maintenance_report))
+        for key in ('latest_attempt', 'last_complete', 'comparison_base'):
+            if maintenance_report.get(key):
+                maintenance_report[key].pop('age_seconds', None)
+    return {'scans': scans, 'report': report, 'maintenance': maintenance_report}
+
+
+def _semantic_digest(conn):
+    state = _semantic_state(conn)
+    encoded = json.dumps(state, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest(), state
+
+
+def _storage_counts(conn):
+    counts = {
+        'scans': conn.execute('SELECT count(*) FROM scans').fetchone()[0],
+        'packages': conn.execute('SELECT count(*) FROM packages').fetchone()[0],
+        'observations': conn.execute('SELECT count(*) FROM observations').fetchone()[0],
+        'manifests': None,
+    }
+    if storage.schema_version(conn) == storage.SCHEMA_V2:
+        counts['manifests'] = conn.execute('SELECT count(*) FROM manifests').fetchone()[0]
+    return counts
+
+
+def _open_backup_directory(profile_fd):
+    manager_fd = os.open(MANAGER_DIR_NAME, DIR, dir_fd=profile_fd)
+    try:
+        if not _private(os.fstat(manager_fd), directory=True):
+            raise InventoryError('manager directory must be private and owned by this user')
+        try:
+            os.mkdir('backups', 0o700, dir_fd=manager_fd)
+        except FileExistsError:
+            pass
+        backup_fd = os.open('backups', DIR, dir_fd=manager_fd)
+        if not _private(os.fstat(backup_fd), directory=True):
+            os.close(backup_fd)
+            raise InventoryError('backup directory must be private and owned by this user')
+        return backup_fd
+    finally:
+        os.close(manager_fd)
+
+
+def _create_verified_backup(profile_fd, root, state_fd, binding, expected_digest):
+    backup_fd = _open_backup_directory(profile_fd)
+    try:
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+        name = f'inventory.v1-{timestamp}.sqlite3'
+        raw = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
+                      0o600, dir_fd=backup_fd)
+        os.close(raw)
+        target = f'file:/proc/self/fd/{backup_fd}/{name}?mode=rw'
+        # The writer connection holds BEGIN IMMEDIATE (RESERVED), so no other
+        # writer can commit while this read snapshot is copied and verified.
+        # SQLite's backup API cannot read from the same connection that holds
+        # the write transaction, so use a second read-only connection.
+        with closing(sqlite3.connect(f'file:/proc/self/fd/{state_fd}/{DB}?mode=ro',
+                                     uri=True, timeout=0.5)) as source, \
+                closing(sqlite3.connect(target, uri=True, timeout=0.5)) as dest:
+            source.backup(dest)
+            dest.commit()
+        info = os.stat(name, dir_fd=backup_fd, follow_symlinks=False)
+        if not _private(info):
+            raise InventoryError('backup file is not private; preserve the database for recovery')
+        with closing(sqlite3.connect(f'file:/proc/self/fd/{backup_fd}/{name}?mode=ro',
+                                     uri=True, timeout=0.5)) as check:
+            if check.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                raise InventoryError('backup integrity check failed; preserve the database for recovery')
+            if storage.initialize(check, binding, False) != storage.SCHEMA_V1:
+                raise InventoryError('backup schema is incompatible; preserve the database for recovery')
+            digest, _ = _semantic_digest(check)
+        if digest != expected_digest:
+            raise InventoryError('backup semantic verification failed; preserve the database for recovery')
+        return str(root / MANAGER_DIR_NAME / 'backups' / name), digest
+    finally:
+        os.close(backup_fd)
+
+
+def run_migration(selection):
+    root = selection.root
+    result = {'schema_version': VERSION, 'profile': {'root': str(root) if root else None,
+                                                       'name': selection.name}}
+    try:
+        if selection.error or root is None:
+            raise InventoryError(selection.error or 'profile unavailable')
+        eligibility = profile_eligibility(root)
+        if eligibility.reason:
+            raise InventoryError('profile unavailable: ' + eligibility.reason)
+        with _state(root, False) as (fd, profile_fd, binding):
+            exists = _check_files(fd)
+            if not exists:
+                return {**result, 'status': 'unavailable'}
+            with closing(sqlite3.connect(f'file:/proc/self/fd/{fd}/{DB}?mode=rw',
+                                         uri=True, timeout=0.5)) as conn:
+                if _check_files(fd) != exists:
+                    raise InventoryError('inventory database changed during open')
+                if conn.execute('PRAGMA journal_mode').fetchone() != ('delete',):
+                    raise InventoryError('unsupported inventory journal mode')
+                conn.execute('PRAGMA trusted_schema=OFF')
+                conn.execute('PRAGMA foreign_keys=ON')
+                conn.execute('BEGIN IMMEDIATE')
+                committed = False
+                try:
+                    version = storage.schema_version(conn)
+                    if version == storage.SCHEMA_V2:
+                        storage.initialize(conn, binding, False)
+                        report = _report(conn)
+                        counts = _storage_counts(conn)
+                        conn.rollback()
+                        committed = True
+                        result.update(status='already-current', storage_schema_before=2,
+                                      storage_schema_after=2, changed=False,
+                                      backup_path=None, rows_after=counts,
+                                      report_status=report.get('status'))
+                        return result
+                    if version != storage.SCHEMA_V1:
+                        raise InventoryError('unsupported inventory schema; preserve the database for recovery')
+                    storage.initialize(conn, binding, False)
+                    pre_digest, _ = _semantic_digest(conn)
+                    before_counts = _storage_counts(conn)
+                    before_stat = os.stat(DB, dir_fd=fd, follow_symlinks=False)
+                    backup_path, backup_digest = _create_verified_backup(
+                        profile_fd, root, fd, binding, pre_digest)
+                    if backup_digest != pre_digest:
+                        raise InventoryError('verified backup semantic mismatch; preserve the database for recovery')
+                    migrated = storage.migrate_v1_to_v2(conn)
+                    post_digest, _ = _semantic_digest(conn)
+                    if post_digest != pre_digest:
+                        raise InventoryError('migration semantic verification failed; preserve the database for recovery')
+                    if conn.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                        raise InventoryError('migration integrity check failed; preserve the database for recovery')
+                    after_stat = os.stat(DB, dir_fd=fd, follow_symlinks=False)
+                    if ((before_stat.st_dev, before_stat.st_ino, before_stat.st_uid,
+                         before_stat.st_gid, before_stat.st_mode) !=
+                            (after_stat.st_dev, after_stat.st_ino, after_stat.st_uid,
+                             after_stat.st_gid, after_stat.st_mode)):
+                        raise InventoryError('inventory database identity or permissions changed during migration')
+                    if _check_files(fd) != exists:
+                        raise InventoryError('inventory database changed during migration')
+                    self_check = _storage_counts(conn)
+                    if (self_check['scans'] != before_counts['scans']
+                            or self_check['observations'] != before_counts['observations']
+                            or self_check['packages'] != before_counts['packages']
+                            or self_check['manifests'] != migrated['manifests']):
+                        raise InventoryError('migration row-count verification failed; preserve the database for recovery')
+                    with _state(root, False) as (current_state, _, current_binding):
+                        if (current_binding != binding or not os.path.samestat(os.fstat(fd), os.fstat(current_state))
+                                or _check_files(current_state) != exists):
+                            raise InventoryError('profile or inventory storage moved during migration')
+                    conn.commit()
+                    committed = True
+                    result.update(status='migrated', storage_schema_before=1, storage_schema_after=2,
+                                  changed=True, backup_path=backup_path,
+                                  backup_semantic_digest=backup_digest,
+                                  semantic_digest=post_digest,
+                                  rows_before=before_counts, rows_after=self_check)
+                finally:
+                    if not committed:
+                        try:
+                            conn.rollback()
+                        except sqlite3.Error:
+                            pass
+    except FileNotFoundError:
+        result['status'] = 'unavailable'
     except InventoryError as exc:
         result.update(status='error', error=str(exc))
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, IndexError, RecursionError) as exc:
@@ -277,4 +413,22 @@ def render_inventory(result):
             baseline = result['last_complete']
             lines.append(f"Last complete inventory (historical): scan {baseline['scan_id']} "
                          f"at {baseline['observed_at']}; {baseline['discovered']} packages")
+    return '\n'.join(lines)
+
+
+def render_migration(result):
+    lines = [f"Profile {ascii(result['profile']['name'])}: {ascii(result['profile']['root'])}",
+             f"Migration: {result['status']}"]
+    if 'error' in result:
+        lines.append(result['error'])
+    if 'storage_schema_before' in result:
+        lines.append(f"Storage schema: {result['storage_schema_before']} -> {result['storage_schema_after']}")
+    if result.get('backup_path'):
+        lines.append(f"Verified backup: {ascii(result['backup_path'])}")
+    if result.get('semantic_digest'):
+        lines.append(f"Semantic digest: {result['semantic_digest']}")
+    if result.get('rows_after'):
+        rows = result['rows_after']
+        lines.append(f"Rows: scans={rows['scans']}, packages={rows['packages']}, "
+                     f"observations={rows['observations']}, manifests={rows['manifests']}")
     return '\n'.join(lines)

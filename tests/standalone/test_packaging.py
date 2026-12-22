@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import ROOT  # noqa: E402
 from proposal_fixtures import build_body_incident, write_skill  # noqa: E402
+from schema_fixtures import create_schema1_database  # noqa: E402
 
 REQUIRE_PACKAGING = os.environ.get("HSM_REQUIRE_PACKAGING") == "1"
 
@@ -162,6 +164,40 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("rapid_absolute_growth", preview("maintenance"))
         preview("maintenance", "--body-thresholds", "12000", "12000", "24000", "40000", code=2)
         self.assertEqual(hashes, {p: sha256(p.read_bytes()).hexdigest() for p in hashes})
+
+        # Installed CLI migration from schema 1, then incompatible-schema refusal.
+        schema1 = home / "schema1-profile"
+        (schema1 / "skills" / "demo").mkdir(parents=True)
+        (schema1 / "config.yaml").write_text("skills: {}\n", encoding="utf-8")
+        (schema1 / "skills" / "demo" / "SKILL.md").write_text(
+            "---\nname: demo\n---\nmigrated body\n", encoding="utf-8")
+        create_schema1_database(schema1)
+        migrated = subprocess.run(
+            [str(script), "inventory", "migrate", "--root", str(schema1), "--json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(migrated.returncode, 0, migrated.stderr + migrated.stdout)
+        migration = json.loads(migrated.stdout)
+        self.assertEqual(migration["status"], "migrated")
+        self.assertEqual(migration["storage_schema_after"], 2)
+        self.assertTrue(Path(migration["backup_path"]).is_file())
+        schema_scan = subprocess.run(
+            [str(script), "inventory", "scan", "--root", str(schema1), "--json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(schema_scan.returncode, 0, schema_scan.stderr + schema_scan.stdout)
+        self.assertEqual(json.loads(schema_scan.stdout)["status"], "complete")
+        schema_report = subprocess.run(
+            [str(script), "inventory", "report", "--root", str(schema1), "--json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(schema_report.returncode, 0, schema_report.stderr + schema_report.stdout)
+        self.assertEqual(json.loads(schema_report.stdout)["discovered"], 1)
+        schema_db = schema1 / "skill-manager/state/inventory.sqlite3"
+        with sqlite3.connect(schema_db) as conn:
+            conn.execute("PRAGMA user_version=99")
+        refused_schema = subprocess.run(
+            [str(script), "inventory", "report", "--root", str(schema1), "--json"],
+            env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(refused_schema.returncode, 1)
+        self.assertIn("unsupported inventory schema", json.loads(refused_schema.stdout)["error"])
         adapter_install = subprocess.run(
             [str(script), "adapter", "install", "--root", str(profile)],
             env=env, capture_output=True, text=True, timeout=30,

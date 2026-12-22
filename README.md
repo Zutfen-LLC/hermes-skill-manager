@@ -56,6 +56,7 @@ hermes-skill-manager inventory scan --profile coder
 hermes-skill-manager inventory report --profile coder --json
 hermes-skill-manager inventory reconcile --profile coder
 hermes-skill-manager inventory maintenance --profile coder --json
+hermes-skill-manager inventory migrate --root /path/to/profile --json
 
 hermes-skill-manager adapter install --profile coder
 hermes-skill-manager adapter remove --profile coder
@@ -70,7 +71,7 @@ hermes-skill-manager proposal apply --root /absolute/profile --skill demo --arti
 
 Examples use synthetic profile names and paths. The CLI never modifies native Hermes `config.yaml`; `adapter install` and `adapter remove` only manage `<profile-root>/plugins/hermes-skill-manager`. `proposal generate` never modifies native skills: it is a dry run unless `--artifact-dir` (outside all observed native skill stores) is given.
 
-Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, and recovery](docs/inventory.md), the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md), [reference diagnostics](docs/reference-diagnostics.md), and [reviewable compaction proposals](docs/proposals.md).
+Inventory is read-only with respect to Hermes. A scan writes only manager-owned SQLite state, and a report never scans. See [inventory scope, JSON, storage and migration recovery](docs/inventory.md), the [read-only preview, ranking and daily reconciliation guide](docs/maintenance.md), [reference diagnostics](docs/reference-diagnostics.md), [compact manifest qualification](docs/qualification/hsm-023.md), and [reviewable compaction proposals](docs/proposals.md).
 
 ## Diagnostics and exit codes
 
