@@ -39,12 +39,50 @@ decide the author's intent or certify snippet or link preservation.
 | `unsafe_path` | Traversal, a symlink component, or another unsafe path form prevents resolution. |
 | `external_or_fragment` | Not a package dependency; the URL or anchor is not checked. |
 
-`checker_would_reject` compares against the unchanged proposal reference parser
-on that document and the observed regular files, not against proposal eligibility
-or the ordering of failure across a package. `null` means the checker aborted
-without establishing an outcome for this occurrence. Document errors and any
-unattributed checker failures are reported separately. Missing dependencies and
-apparent literals are never admitted or waived by this command.
+`checker_would_reject` compares against the shared proposal reference parser
+on that document and the observed regular files, not against proposal
+eligibility or the ordering of failure across a package. `null` means the
+checker aborted without establishing an outcome for this occurrence. Document
+errors and any unattributed checker failures are reported separately. Missing
+dependencies and apparent literals are never admitted or waived by this
+command.
+
+## Fenced Python indexing
+
+HSM-025 FIX1 recognizes `value = table[row][column]` as indexing only in a
+bounded subset. The opener must be unindented at the document root, with
+exactly `python` as its info string (apart from horizontal whitespace). It
+needs a same-marker closer at least as long. Recognized outer fences consume
+their body and closer even if indented or differently labelled. Inner delimiters
+cannot make them eligible. Unsupported outer structure (such as raw HTML,
+template markup, ambiguous indentation after a list or quote, nested containers
+or nontrivial frontmatter) stops recognition without stopping the reference
+check. Markdown under a `templates/` path component does not qualify.
+
+The entire fence body must be at most 4,096 characters and contain only plain
+ASCII, blank lines, line comments and complete, unindented assignments of the
+form `name = receiver[atom][atom]`. It must parse as Python; no code is run.
+Names and atoms are bounded to 64 characters each. Atoms use ASCII identifier
+spellings, decimal digits or nonempty quoted keys containing only ASCII
+letters, digits, underscores, periods or hyphens. Whitespace in keys,
+escapes, alternate encodings, slices, calls, bare expressions and other
+statements are outside the rule. Strings and comments are never evidence for
+an indexing occurrence. This deliberately leaves many real indexing examples
+under the conservative checker.
+
+Only the exact parser span is exempt and never a pair with a matching Markdown
+definition. Exemptions are withheld for the whole document when definition-like
+syntax is not fully covered by the legacy definition parser (for example
+multiline destinations, lone-CR or mixed-ending boundaries that leave a
+definition marker outside legacy recognition, malformed angle destinations,
+or nested, escaped, indented or otherwise malformed definition-like lines).
+Recognized duplicate labels keep the existing duplicate-label rejection.
+Diagnostics report the same exemption as `apparent_literal_example` with
+reason `fenced_code_non_link_bracket_pair` and `checker_would_reject: false`;
+author intent is not proven. Genuine Markdown labels, definitions, inline
+links, inline code, supporting-file mentions, ambiguous or unsupported syntax
+and unsafe paths retain their checks. The [original qualification](qualification/hsm-025.md)
+is historical evidence for the superseded recognizer, not FIX1 or FIX2 evidence.
 
 Exit `0` means the supported diagnostic completed, even if it found problems;
 `3` means the package digest was verified but one or more unreadable UTF-8

@@ -14,6 +14,8 @@ Structural verification is not a claim of semantic equivalence.
 
 from __future__ import annotations
 
+import ast
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 import hashlib
 import posixpath
@@ -82,8 +84,27 @@ REFERENCE_RE = re.compile(r"(?<![\w/\\])(?:\.\.?/)*(?:references|templates|asset
 MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
                               r"(?:[ \t]+[\"'][^\n]*?[\"'])?\s*\)")
 MARKDOWN_DEFINITION_RE = re.compile(r"^ {0,3}\[([^]\n]+)\]:[ \t]*(?:<([^<>\n]+)>|([^\s]+))", re.M)
+_DEFINITION_MARKER_RE = re.compile(r"\][ \t]*:")
+_DEFINITION_COLON_CONTINUATION_RE = re.compile(r"\][ \t]*(?:\r\n|\r|\n)[ \t]*:")
 MARKDOWN_LABEL_RE = re.compile(r"\[([^]\n]+)\]\[([^]\n]*)\]")
 REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
+_FENCE_OPEN_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})([^\r\n]*)$")
+_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+_REFERENCE_LINE_RE = re.compile(r"([^\r\n]*)(?:\r\n|\r|\n|\Z)")
+_SIMPLE_FRONTMATTER_RE = re.compile(
+    r" *[A-Za-z_][A-Za-z0-9_-]*:(?: +(?:[A-Za-z0-9][A-Za-z0-9 .,_;!?()/+-]*|"
+    r"\[(?:[A-Za-z0-9_-]+(?:, *[A-Za-z0-9_-]+)*)?\]))? *")
+_SIMPLE_MARKDOWN_ROOT_RE = re.compile(r"(?:[A-Za-z0-9]|#{1,6}[ \t])[\x20-\x7e\t]*")
+_ROOT_CONTAINER_MARKER_RE = re.compile(r"^(?:>|[-+*]|[0-9]+[.)])(?:[ \t]+|$)")
+_PYTHON_FENCE_MAX_CHARS = 4096
+_PYTHON_INDEX_NAME = r"[A-Za-z_][A-Za-z0-9_]{0,63}"
+_PYTHON_INDEX_KEY = r"[A-Za-z0-9_.-]{1,62}"  # 64 characters including quotes.
+_PYTHON_INDEX_ATOM = rf"(?:{_PYTHON_INDEX_NAME}|[0-9]{{1,64}}|'{_PYTHON_INDEX_KEY}'|\"{_PYTHON_INDEX_KEY}\")"
+_PYTHON_INDEX_ASSIGNMENT_RE = re.compile(
+    rf"{_PYTHON_INDEX_NAME}[ \t]*=[ \t]*{_PYTHON_INDEX_NAME}"
+    rf"(?P<pair>\[{_PYTHON_INDEX_ATOM}\]\[{_PYTHON_INDEX_ATOM}\])[ \t]*")
+_PYTHON_FENCE_TEXT_RE = re.compile(r"[\x20-\x7e\t\r\n]*")
+_PYTHON_ENCODING_COOKIE_RE = re.compile(r"^[ \t]*#.*coding[:=]")
 
 DEDUP_MIN_CHARS = 40
 RELOCATE_MIN_CHARS = 60
@@ -440,6 +461,123 @@ def validate_plan(blocks: list[Block], plan: Any, existing_files: dict[str, byte
     return validated
 
 
+def _eligible_python_fences(text: str) -> Iterator[tuple[int, int]]:
+    """Find closed root-level Python fences only where structure is known."""
+    active: Optional[tuple[str, bool, int]] = None
+    frontmatter = False
+    possible_container = False
+    for source_line in _REFERENCE_LINE_RE.finditer(text):
+        start, end = source_line.span()
+        line = source_line[1]
+        if start == 0 and line == "---":
+            frontmatter = True
+            continue
+        if frontmatter:
+            if line == "---":
+                frontmatter = False
+            elif line.strip(" \t") and not _SIMPLE_FRONTMATTER_RE.fullmatch(line):
+                return  # Do not guess where nontrivial frontmatter ends.
+            continue
+        if active is not None:
+            marker, eligible, body_start = active
+            closing = _FENCE_CLOSE_RE.match(line)
+            if closing and closing[1][0] == marker[0] and len(closing[1]) >= len(marker):
+                if eligible:
+                    yield body_start, start
+                active = None
+        elif opening := _FENCE_OPEN_RE.match(line):
+            indent, marker, info = opening.groups()
+            if marker[0] == "`" and "`" in info:
+                return
+            if indent and possible_container:
+                # This may belong to a list (even after a lazy paragraph
+                # continuation). Treating it as a root opener could consume
+                # the actual root opener at the end of the list, then mistake
+                # a delimiter inside that block for a new Python fence.
+                return
+            # Structural state belongs to all fences, including excluded ones.
+            active = (marker, not indent and info.strip(" \t") == "python", end)
+            possible_container = False  # An unindented fence breaks out of a container.
+        elif line.strip(" \t"):
+            # A plain one-line quote/list item cannot lazily continue into
+            # an unindented fence. Other container lines, HTML, template-like
+            # syntax and unknown markup do not establish a later safe restart.
+            container = _ROOT_CONTAINER_MARKER_RE.match(line)
+            content = line[container.end():] if container else line
+            if (not _SIMPLE_MARKDOWN_ROOT_RE.fullmatch(content) or any(ch in content for ch in "<{}")
+                    or (container and _ROOT_CONTAINER_MARKER_RE.match(content))):
+                return  # Only exemption discovery stops; references still run.
+            if container:
+                possible_container = True
+
+
+def _python_index_spans(body: str, offset: int) -> set[tuple[int, int]]:
+    """A whole bounded fence must be simple assignments, comments or blanks."""
+    if not _PYTHON_FENCE_TEXT_RE.fullmatch(body):
+        return set()
+    spans: set[tuple[int, int]] = set()
+    for source_line in _REFERENCE_LINE_RE.finditer(body):
+        line = source_line[1]
+        if _PYTHON_ENCODING_COOKIE_RE.match(line):
+            return set()
+        if not line.strip(" \t") or line.lstrip(" \t").startswith("#"):
+            continue
+        assignment = _PYTHON_INDEX_ASSIGNMENT_RE.fullmatch(line)
+        if assignment is None:
+            return set()
+        start, end = assignment.span("pair")
+        line_offset = offset + source_line.start()
+        spans.add((line_offset + start, line_offset + end))
+    if spans:
+        try:
+            # The complete lexical grammar above limits successful parses to
+            # actual double subscripts; parsing rejects keywords and invalid
+            # literals without interpreting or executing user code.
+            ast.parse(body)
+        except (SyntaxError, ValueError, RecursionError):
+            return set()
+    return spans
+
+
+def _definition_recognition_is_uncertain(text: str) -> bool:
+    """Fail closed when definition-like syntax is outside legacy recognition.
+
+    The legacy definition regex handles only LF-delimited lines with same-line
+    destinations. Multiline destinations, lone CR lines, mixed line endings and
+    malformed or unsupported definition-like syntax could define a label the
+    regex cannot see, so bracket-pair exemptions are withheld for the document.
+    """
+    recognized = set()
+    for match in MARKDOWN_DEFINITION_RE.finditer(text):
+        raw_destination = match.group(3)
+        if "\r" in match.group(0) or (
+                raw_destination and any(ch in raw_destination for ch in "<>")):
+            return True
+        recognized.add(match.end(1))
+    for pattern in (_DEFINITION_MARKER_RE, _DEFINITION_COLON_CONTINUATION_RE):
+        for marker in pattern.finditer(text):
+            if marker.start() not in recognized:
+                return True
+    return False
+
+
+def _non_link_bracket_pair_spans(text: str, document: str, matches: Iterable[re.Match[str]],
+                                 definition_labels: set[str]) -> set[tuple[int, int]]:
+    """Match only parser label spans with positive Python indexing evidence."""
+    if "templates" in document.casefold().split("/"):
+        return set()
+    if _definition_recognition_is_uncertain(text):
+        return set()
+    candidates = {m.span() for m in matches if _normalized(m[2] or m[1]) not in definition_labels}
+    if not candidates:
+        return set()
+    spans: set[tuple[int, int]] = set()
+    for start, end in _eligible_python_fences(text):
+        if end - start <= _PYTHON_FENCE_MAX_CHARS:
+            spans.update(candidates.intersection(_python_index_spans(text[start:end], start)))
+    return spans
+
+
 def _references(text: str, document: str) -> set[str]:
     """Package-root support mentions and file-relative Markdown destinations."""
     refs: set[str] = set()
@@ -448,9 +586,11 @@ def _references(text: str, document: str) -> set[str]:
         raise ProposalRejected("unsupported_reference_syntax", f"unrecognized inline link in {document}")
     definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
     definition_labels = [_normalized(match[1]) for match in definitions]
+    label_matches = list(MARKDOWN_LABEL_RE.finditer(text))
+    exempt = _non_link_bracket_pair_spans(text, document, label_matches, set(definition_labels))
+    labels = [(match[1], match[2]) for match in label_matches if match.span() not in exempt]
     if len(definition_labels) != len(set(definition_labels)) or any(
-            _normalized(label or visible) not in definition_labels
-            for visible, label in MARKDOWN_LABEL_RE.findall(text)):
+            _normalized(label or visible) not in definition_labels for visible, label in labels):
         raise ProposalRejected("unresolved_reference", f"unresolved or ambiguous Markdown reference labels in {document}")
     links_with_targets = [(match, match[1] or match[2]) for match in links]
     links_with_targets.extend((match, match[2] or match[3]) for match in definitions)

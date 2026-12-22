@@ -21,7 +21,8 @@ from urllib.parse import unquote, unquote_to_bytes, urlsplit
 from .inventory_scan import DIR, signature
 from .proposal_source import ProposalRejected
 from .proposal_transform import (MARKDOWN_DEFINITION_RE, MARKDOWN_LABEL_RE,
-                                 MARKDOWN_LINK_RE, REFERENCE_RE, _normalized, _references)
+                                 MARKDOWN_LINK_RE, REFERENCE_RE, _normalized, _references,
+                                 _non_link_bracket_pair_spans)
 
 MAX_ENTRIES = 2000
 MAX_BYTES = 32 * 1024 * 1024
@@ -418,10 +419,15 @@ def _classify_document(document, text, files, links, directories):
             if potential > MAX_OCCURRENCES_PER_DOCUMENT:
                 raise ObservationError('reference occurrence limit exceeded')
     definitions = matches[MARKDOWN_DEFINITION_RE]
+    label_matches = matches[MARKDOWN_LABEL_RE]
     definitions_by_label = _label_definitions(
         (m for m in definitions if context_at(*m.span())[0] == 'prose'), normalized_label)
     legacy_definitions = list(MARKDOWN_DEFINITION_RE.finditer(text))
     legacy_by_label = _label_definitions(legacy_definitions, _normalized)
+    legacy_label_matches = list(MARKDOWN_LABEL_RE.finditer(text))
+    # Exemptions use the same raw occurrence spans and definitions as admission,
+    # not the diagnostician's line-normalized scan for display.
+    exempt_labels = _non_link_bracket_pair_spans(text, document, legacy_label_matches, set(legacy_by_label))
     legacy_links = list(MARKDOWN_LINK_RE.finditer(text))
     legacy_spans = [m.span() for m in (*legacy_links, *legacy_definitions)]
     legacy_matches = {
@@ -430,7 +436,8 @@ def _classify_document(document, text, files, links, directories):
         'support_path_mention': {m.span(): m[0].rstrip('.,;:)') for m in REFERENCE_RE.finditer(text)
                                  if not any(a <= m.start() < b for a, b in legacy_spans)},
     }
-    legacy_labels = {m.span(): _normalized(m[2] or m[1]) for m in MARKDOWN_LABEL_RE.finditer(text)}
+    legacy_labels = {m.span(): _normalized(m[2] or m[1]) for m in legacy_label_matches
+                     if m.span() not in exempt_labels}
     try:
         missing = _references(text, document) - files.keys()
         checker_error = None
@@ -451,7 +458,8 @@ def _classify_document(document, text, files, links, directories):
     represented_missing = set()
     occupied = []
 
-    def emit(match, syntax, target, error=None, is_package=False, label_problem=None, label_start=None):
+    def emit(match, syntax, target, error=None, is_package=False, label_problem=None, label_start=None,
+             exempt=False):
         span = start, end = match.span()
         if label_start is not None:
             start = label_start
@@ -475,7 +483,9 @@ def _classify_document(document, text, files, links, directories):
         evidence = ('example_wording' if example_cue else
                     'explicit_read_cue' if (directive_cue or context == 'prose' and read_cue) else
                     'code_context_only' if supported_code else 'syntax_only')
-        if target_error in ('unsafe_path', 'target_is_or_crosses_symlink'):
+        if exempt:
+            classification, reason = 'apparent_literal_example', 'fenced_code_non_link_bracket_pair'
+        elif target_error in ('unsafe_path', 'target_is_or_crosses_symlink'):
             classification, reason = 'unsafe_path', target_error
         elif target_error == 'external_or_fragment':
             classification, reason = 'external_or_fragment', target_error
@@ -493,7 +503,11 @@ def _classify_document(document, text, files, links, directories):
         else:
             classification, reason = 'confirmed_missing_target', 'target_absent_from_observed_package'
         cause = (syntax, span)
-        if checker_error:
+        if exempt:
+            # Positive non-link recognition: the shared parser no longer treats
+            # this bracket pair as a Markdown reference label or rejection cause.
+            rejected = False
+        elif checker_error:
             rejected = True if cause in causes else None
             if rejected:
                 represented_causes.add(cause)
@@ -530,7 +544,9 @@ def _classify_document(document, text, files, links, directories):
     for match in matches[MARKDOWN_LABEL_RE]:
         label = normalized_label(match[2] or match[1])
         bindings = definitions_by_label.get(label, ())
-        if _escaped(text, match.start()):
+        if match.span() in exempt_labels:
+            emit(match, 'markdown_label', None, exempt=True)
+        elif _escaped(text, match.start()):
             emit(match, 'markdown_label', None, error='escaped_label_syntax')
         elif len(bindings) != 1:
             emit(match, 'markdown_label', None,
