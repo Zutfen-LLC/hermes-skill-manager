@@ -71,6 +71,12 @@ def _schema(conn, binding, initialize):
     return storage.initialize(conn, binding, initialize)
 
 
+def _harden_connection(conn):
+    """Apply the same schema and foreign-key hardening to every connection."""
+    conn.execute('PRAGMA trusted_schema=OFF')
+    conn.execute('PRAGMA foreign_keys=ON')
+
+
 def _totals(skills, coverage):
     return {metric: {'observed_sum': sum(row[metric] for row in skills
                                         if row[metric] is not None),
@@ -173,9 +179,9 @@ def run_inventory(selection, scan, *, retention=maintenance.RETENTION, assessmen
                                          uri=True, timeout=0.5)) as conn, conn:
                 if _check_files(fd) != exists:
                     raise InventoryError('inventory database changed during open')
+                _harden_connection(conn)
                 if conn.execute('PRAGMA journal_mode').fetchone() != ('delete',):
                     raise InventoryError('unsupported inventory journal mode')
-                conn.execute('PRAGMA foreign_keys=ON')
                 conn.execute('BEGIN IMMEDIATE' if scan else 'BEGIN')
                 version = _schema(conn, binding, scan)
                 if scan:
@@ -246,6 +252,7 @@ def _open_backup_directory(profile_fd):
             raise InventoryError('manager directory must be private and owned by this user')
         try:
             os.mkdir('backups', 0o700, dir_fd=manager_fd)
+            os.fsync(manager_fd)
         except FileExistsError:
             pass
         backup_fd = os.open('backups', DIR, dir_fd=manager_fd)
@@ -257,37 +264,67 @@ def _open_backup_directory(profile_fd):
         os.close(manager_fd)
 
 
+def _copy_backup_database(source, dest):
+    # The writer connection holds BEGIN IMMEDIATE (RESERVED), so no other
+    # writer can commit while this read snapshot is copied and verified.
+    # SQLite's backup API cannot read from the same connection that holds
+    # the write transaction, so source is a second read-only connection.
+    source.backup(dest)
+
+
+def _verify_backup_file(backup_fd, stage_name, binding, expected_digest):
+    with closing(sqlite3.connect(
+            f'file:/proc/self/fd/{backup_fd}/{stage_name}?mode=ro',
+            uri=True, timeout=0.5)) as check:
+        _harden_connection(check)
+        if check.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+            raise InventoryError('backup integrity check failed; preserve the database for recovery')
+        if storage.initialize(check, binding, False) != storage.SCHEMA_V1:
+            raise InventoryError('backup schema is incompatible; preserve the database for recovery')
+        digest, _ = _semantic_digest(check)
+    if digest != expected_digest:
+        raise InventoryError('backup semantic verification failed; preserve the database for recovery')
+    return digest
+
+
+def _publish_backup(backup_fd, stage_name, final_name):
+    try:
+        os.link(stage_name, final_name, src_dir_fd=backup_fd, dst_dir_fd=backup_fd)
+    except FileExistsError:
+        raise InventoryError('verified backup destination already exists; preserve the database for recovery')
+    os.fsync(backup_fd)
+    os.unlink(stage_name, dir_fd=backup_fd)
+    os.fsync(backup_fd)
+
+
 def _create_verified_backup(profile_fd, root, state_fd, binding, expected_digest):
     backup_fd = _open_backup_directory(profile_fd)
     try:
         timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
-        name = f'inventory.v1-{timestamp}.sqlite3'
-        raw = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
+        final_name = f'inventory.v1-{timestamp}.sqlite3'
+        stage_name = f'inventory.v1-{timestamp}.{os.urandom(4).hex()}.unverified.partial'
+        raw = os.open(stage_name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW,
                       0o600, dir_fd=backup_fd)
         os.close(raw)
-        target = f'file:/proc/self/fd/{backup_fd}/{name}?mode=rw'
-        # The writer connection holds BEGIN IMMEDIATE (RESERVED), so no other
-        # writer can commit while this read snapshot is copied and verified.
-        # SQLite's backup API cannot read from the same connection that holds
-        # the write transaction, so use a second read-only connection.
+        target = f'file:/proc/self/fd/{backup_fd}/{stage_name}?mode=rw'
         with closing(sqlite3.connect(f'file:/proc/self/fd/{state_fd}/{DB}?mode=ro',
                                      uri=True, timeout=0.5)) as source, \
                 closing(sqlite3.connect(target, uri=True, timeout=0.5)) as dest:
-            source.backup(dest)
+            _harden_connection(source)
+            _harden_connection(dest)
+            _copy_backup_database(source, dest)
             dest.commit()
-        info = os.stat(name, dir_fd=backup_fd, follow_symlinks=False)
+        durability_fd = os.open(stage_name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=backup_fd)
+        try:
+            os.fsync(durability_fd)
+        finally:
+            os.close(durability_fd)
+        info = os.stat(stage_name, dir_fd=backup_fd, follow_symlinks=False)
         if not _private(info):
             raise InventoryError('backup file is not private; preserve the database for recovery')
-        with closing(sqlite3.connect(f'file:/proc/self/fd/{backup_fd}/{name}?mode=ro',
-                                     uri=True, timeout=0.5)) as check:
-            if check.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                raise InventoryError('backup integrity check failed; preserve the database for recovery')
-            if storage.initialize(check, binding, False) != storage.SCHEMA_V1:
-                raise InventoryError('backup schema is incompatible; preserve the database for recovery')
-            digest, _ = _semantic_digest(check)
-        if digest != expected_digest:
-            raise InventoryError('backup semantic verification failed; preserve the database for recovery')
-        return str(root / MANAGER_DIR_NAME / 'backups' / name), digest
+        digest = _verify_backup_file(backup_fd, stage_name, binding, expected_digest)
+        _publish_backup(backup_fd, stage_name, final_name)
+        return str(root / MANAGER_DIR_NAME / 'backups' / final_name), digest
     finally:
         os.close(backup_fd)
 
@@ -310,10 +347,9 @@ def run_migration(selection):
                                          uri=True, timeout=0.5)) as conn:
                 if _check_files(fd) != exists:
                     raise InventoryError('inventory database changed during open')
+                _harden_connection(conn)
                 if conn.execute('PRAGMA journal_mode').fetchone() != ('delete',):
                     raise InventoryError('unsupported inventory journal mode')
-                conn.execute('PRAGMA trusted_schema=OFF')
-                conn.execute('PRAGMA foreign_keys=ON')
                 conn.execute('BEGIN IMMEDIATE')
                 committed = False
                 try:
