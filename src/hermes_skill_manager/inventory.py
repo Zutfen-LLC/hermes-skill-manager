@@ -252,9 +252,9 @@ def _open_backup_directory(profile_fd):
             raise InventoryError('manager directory must be private and owned by this user')
         try:
             os.mkdir('backups', 0o700, dir_fd=manager_fd)
-            os.fsync(manager_fd)
         except FileExistsError:
             pass
+        os.fsync(manager_fd)
         backup_fd = os.open('backups', DIR, dir_fd=manager_fd)
         if not _private(os.fstat(backup_fd), directory=True):
             os.close(backup_fd)
