@@ -84,6 +84,8 @@ REFERENCE_RE = re.compile(r"(?<![\w/\\])(?:\.\.?/)*(?:references|templates|asset
 MARKDOWN_LINK_RE = re.compile(r"\]\(\s*(?:<([^<>\n]+)>|([^\s()]+))"
                               r"(?:[ \t]+[\"'][^\n]*?[\"'])?\s*\)")
 MARKDOWN_DEFINITION_RE = re.compile(r"^ {0,3}\[([^]\n]+)\]:[ \t]*(?:<([^<>\n]+)>|([^\s]+))", re.M)
+_DEFINITION_MARKER_RE = re.compile(r"\][ \t]*:")
+_DEFINITION_COLON_CONTINUATION_RE = re.compile(r"\][ \t]*(?:\r\n|\r|\n)[ \t]*:")
 MARKDOWN_LABEL_RE = re.compile(r"\[([^]\n]+)\]\[([^]\n]*)\]")
 REFERENCE_PATH_RE = re.compile(r"references/[a-z0-9][a-z0-9._-]{0,63}\.md\Z")
 _FENCE_OPEN_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})([^\r\n]*)$")
@@ -537,10 +539,34 @@ def _python_index_spans(body: str, offset: int) -> set[tuple[int, int]]:
     return spans
 
 
+def _definition_recognition_is_uncertain(text: str) -> bool:
+    """Fail closed when definition-like syntax is outside legacy recognition.
+
+    The legacy definition regex handles only LF-delimited lines with same-line
+    destinations. Multiline destinations, lone CR lines, mixed line endings and
+    malformed or unsupported definition-like syntax could define a label the
+    regex cannot see, so bracket-pair exemptions are withheld for the document.
+    """
+    recognized = set()
+    for match in MARKDOWN_DEFINITION_RE.finditer(text):
+        raw_destination = match.group(3)
+        if "\r" in match.group(0) or (
+                raw_destination and any(ch in raw_destination for ch in "<>")):
+            return True
+        recognized.add(match.end(1))
+    for pattern in (_DEFINITION_MARKER_RE, _DEFINITION_COLON_CONTINUATION_RE):
+        for marker in pattern.finditer(text):
+            if marker.start() not in recognized:
+                return True
+    return False
+
+
 def _non_link_bracket_pair_spans(text: str, document: str, matches: Iterable[re.Match[str]],
                                  definition_labels: set[str]) -> set[tuple[int, int]]:
     """Match only parser label spans with positive Python indexing evidence."""
     if "templates" in document.casefold().split("/"):
+        return set()
+    if _definition_recognition_is_uncertain(text):
         return set()
     candidates = {m.span() for m in matches if _normalized(m[2] or m[1]) not in definition_labels}
     if not candidates:

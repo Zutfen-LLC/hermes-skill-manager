@@ -71,12 +71,16 @@ an indexing occurrence. This deliberately leaves many real indexing examples
 under the conservative checker.
 
 Only the exact parser span is exempt and never a pair with a matching Markdown
-definition. Diagnostics report the same exemption as `apparent_literal_example`
-with reason `fenced_code_non_link_bracket_pair` and `checker_would_reject:
-false`; author intent is not proven. Genuine Markdown labels, definitions,
-inline links, inline code, supporting-file mentions, ambiguous or unsupported
-syntax and unsafe paths retain their checks. The [original qualification](qualification/hsm-025.md)
-is historical evidence for the superseded recognizer, not FIX1 evidence.
+definition. Exemptions are withheld for the whole document when definition-like
+syntax falls outside the legacy definition parser (including multiline
+destinations, lone-CR or mixed line endings, and ambiguous, malformed, escaped
+or duplicate definition-like forms). Diagnostics report the same exemption as
+`apparent_literal_example` with reason `fenced_code_non_link_bracket_pair` and
+`checker_would_reject: false`; author intent is not proven. Genuine Markdown
+labels, definitions, inline links, inline code, supporting-file mentions,
+ambiguous or unsupported syntax and unsafe paths retain their checks. The
+[original qualification](qualification/hsm-025.md) is historical evidence for
+the superseded recognizer, not FIX1 or FIX2 evidence.
 
 Exit `0` means the supported diagnostic completed, even if it found problems;
 `3` means the package digest was verified but one or more unreadable UTF-8
