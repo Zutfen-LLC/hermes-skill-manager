@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 from support import ROOT
 
+from schema_fixtures import create_schema1_database
+
 sys.path.insert(0, str(ROOT / 'src'))
 from hermes_skill_manager import maintenance as m
 from hermes_skill_manager.adapter_plugin.notifications import Notification, NotificationBoundary
@@ -177,6 +179,7 @@ class StoredPreview(unittest.TestCase):
 
     def test_old_version_one_rows_need_no_rewrite(self):
         self.write('a', 'legacy')
+        create_schema1_database(self.root)
         self.scan(1)
         with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute("UPDATE observations SET detail=json_remove(detail, '$.analysis')")
@@ -190,6 +193,8 @@ class StoredPreview(unittest.TestCase):
         self.assertEqual(report['schema_version'], 1)
         self.assertEqual(report['locations'][0]['growth']['body_chars']['delta'], 8)
         self.assertEqual(len(report['history']), 2)
+        with closing(sqlite3.connect(self.db)) as conn:
+            self.assertEqual(conn.execute('PRAGMA user_version').fetchone(), (1,))
 
     def test_staged_success_approval_replay_and_invisible_changes(self):
         self.write('a', 'before')

@@ -102,6 +102,10 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument("--body-thresholds", type=int, nargs=4, default=maintenance.THRESHOLDS)
             command.add_argument("--rapid-chars-per-day", type=float, default=maintenance.ABS_RATE)
             command.add_argument("--rapid-percent-per-day", type=float, default=maintenance.PCT_RATE)
+    migrate = inventory_sub.add_parser(
+        "migrate", help="explicitly upgrade a schema-1 inventory database to compact schema 2")
+    _add_selection_args(migrate)
+    migrate.add_argument("--json", action="store_true", dest="json_output")
 
     references = subparsers.add_parser(
         "references", help="observe references in one explicitly selected physical package")
@@ -250,11 +254,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return int(report["exit_code"])
 
     if args.command == "inventory":
-        from .inventory import render_inventory, run_inventory
+        from .inventory import render_inventory, render_migration, run_inventory, run_migration
 
         action = args.inventory_command
-        if action == "reconcile" and args.root is None and args.profile is None:
-            parser.error("reconcile requires --profile or --root")
+        if action in ("reconcile", "migrate") and args.root is None and args.profile is None:
+            parser.error(f"{action} requires --profile or --root")
         location = getattr(args, "location", None)
         if location is not None and not re.fullmatch(r"[0-9a-f]{64}", location):
             parser.error("--location must be a lowercase 64-character inventory ID")
@@ -267,6 +271,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
         selection = _resolve_for_cli(parser, args)
+        if action == "migrate":
+            result = run_migration(selection)
+            print(json.dumps(result, indent=2, sort_keys=True) if args.json_output else render_migration(result))
+            return 0 if result["status"] in ("migrated", "already-current") else 1
         result = run_inventory(selection, scan=action in ("scan", "reconcile"),
                                assessment=action == "maintenance", retention=retention, location=location,
                                thresholds=thresholds, absolute=absolute, proportional=proportional)

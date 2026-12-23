@@ -283,6 +283,9 @@ Hermes's own review and approval policy. Track [#20](https://github.com/Zutfen-L
   snapshot on that 3,183-file profile (measured on an isolated copy), so roughly 150 MB at the default 92-snapshot retention.
   Growth scales with the number of files, not with the number of changed skills. Plan the disk accordingly or lower
   `--retain-scans`; retention bounds snapshot count, not file size, and SQLite does not shrink the file.
+  New databases use compact schema-2 manifest storage and existing schema-1 databases stay unchanged until an explicit
+  `inventory migrate`; see [inventory](inventory.md#explicit-migration-backup-and-recovery) for the verified backup,
+  migration prerequisites, disk-space needs and measured synthetic tradeoffs.
 * Inference requests, tokens and spend added by the manager are zero.
 
 ## Troubleshooting
@@ -292,7 +295,7 @@ Hermes's own review and approval policy. Track [#20](https://github.com/Zutfen-L
 | `doctor` exit 1 | Selected profile missing, tombstoned or unreadable, invalid `skill-manager/config.json`, or an incompatible component. Read the printed check. |
 | `reconcile` exit 3 | Partial observation: an unreadable or unstable package. Fix the permissions; the previous complete baseline is intact. |
 | `reconcile` exit 1, "different profile binding" | The database belongs to another profile identity. Do not copy databases between profiles. |
-| `reconcile` exit 1, "preserve database and sidecars" | Corrupt or unexpected database, sidecar or journal. Stop all writers, keep the files together, and restore from backup; the manager never repairs in place. |
+| `reconcile` exit 1, "preserve database and sidecars" | Corrupt or unexpected database, sidecar or journal. Stop all writers, keep the files together, and if restoring a verified backup follow the clean-state procedure in [inventory](inventory.md#explicit-migration-backup-and-recovery) (displace the entire database and sidecar set together; never overwrite the database while sidecars remain). The manager never repairs in place. |
 | `reconcile` busy | Another writer holds the database; the manager waits briefly then exits 1 without changing anything. Retry later. |
 | proposal `rejected`, `native_write_approval_unknown` | `config.yaml` could not be read literally (see the known limitation). Nothing was written. |
 | proposal `rejected`, `unresolved_reference` | The source package already refers to a missing or unsupported package file or link. Fix the skill first; the generator will not paper over it. |
