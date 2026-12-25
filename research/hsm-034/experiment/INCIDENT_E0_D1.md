@@ -72,3 +72,40 @@ network use.
 - Brokers from D1 were stopped; FIX1 qualification runs only the
   non-forwarding qualification-mode launcher against a scratch
   ledger and must prove $0 additional spend.
+
+## FIX1 requalification outcome (host `hermes`, head `d12247a`)
+
+Confirmed success, $0 additional spend, environment left
+`QUALIFIED_NOT_ARMED` (qualification broker stopped by PID,
+ps-verified absent; no admission file):
+
+- Identities exact: checkout `d12247a…` clean, native pin
+  `750c82d8…` clean, `FROZEN.sha256` `774dcec1…`, frozen
+  `broker.py` `7e7d0faa…` (checkout, host copy, `/work` copy).
+- D1 evidence byte-identical before/after (ledger/response/
+  incident hashes above; totals 1 call, 7/23, $0.000007448).
+- Guarded suites in-sandbox, receipt PRESENT (receipt hash
+  `ad13ab90…` unchanged, never renamed): harness 17, execute 21,
+  offline-guard 10, recovery/admission 8, broker034 7, arming034 4;
+  frozen + report-replay checks `[]`. Receipt ABSENT (throwaway
+  copy only): harness 17 passed.
+- Qualification broker (scratch state): status model/provider/
+  ceilings exact, spend 0, `armed=false`, `upstream=denied`,
+  `state=ISOLATION_QUALIFICATION`; refusal probe HTTP 403
+  `broker not armed`, scratch ledger never written. Admission
+  absent; `execute.py` exits 2 creating no records.
+- Isolation: no Engram vars/surfaces, placeholder-only profile
+  env, host-home content unreachable, outbound unreachable,
+  loopback broker reachable, `/usr` read-only; production
+  metadata (stat-only) identical before/after.
+
+Deviations (observed, hermes report): broker started as tracked
+background process (wrapper guard refused `setsid -f` form; same
+command/state); `verify.py` copied additively into `/work` and
+`report.py` seeded `results/` once for the replay check;
+absent-receipt copy rebuilt at repo depth for `harness.ROOT`.
+Lifecycle: parent registration `hsm-034-e0-d1-20261225` already
+concluded FAILED; FIX1 ran as a fix-pass under it (packet-local
+assignment file on hermes), no child registration, concluded
+record untouched. A stale duplicate active manifest for the same
+run_id remains a registry-side reconcile for the owner.
