@@ -37,6 +37,7 @@ RECOVERY_FILE = HERE / "RECOVERY_CAMPAIGN.json"
 
 MODEL = "deepseek/deepseek-v4.1-flash-1214"
 PROVIDER = "deepinfra/fp8 (DeepInfra)"
+REQUEST_NAMESPACE = "REC01."
 CEILINGS = {
     "H": {"calls": 6, "input_tokens": 120000, "output_tokens": 12000,
           "max_tokens_per_call": 2000},
@@ -100,6 +101,8 @@ def validate_admission(record: dict, expected_head: str | None = None) -> list[s
     acct = cumulative_accounting()
     if record.get("cumulative_accounting") != acct:
         problems.append(f"cumulative_accounting differs: {record.get('cumulative_accounting')} != {acct}")
+    if record.get("request_namespace") != REQUEST_NAMESPACE:
+        problems.append("request_namespace does not match the REC01 recovery namespace")
     if not record.get("owner_authorization_ref"):
         problems.append("owner_authorization_ref missing")
     if expected_head is not None and record.get("corrected_head_sha") != expected_head:

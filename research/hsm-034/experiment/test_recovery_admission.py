@@ -26,6 +26,7 @@ def valid_record(**over):
         "ceilings": A.CEILINGS,
         "cumulative_accounting": A.cumulative_accounting(),
         "owner_authorization_ref": "test-owner-authorization",
+        "request_namespace": "REC01.",
         "corrected_head_sha": "c" * 40,
     }
     rec.update(over)
@@ -51,6 +52,14 @@ class TestAdmissionGate(unittest.TestCase):
                 self.assertEqual(record["campaign_id"], R.CAMPAIGN_ID)
                 with self.assertRaises(PermissionError):
                     A.require_dispatch_admission(expected_head="d" * 40)
+
+    def test_namespace_required_exact(self):
+        rec = valid_record()
+        del rec["request_namespace"]
+        problems = A.validate_admission(rec)
+        self.assertTrue(any("namespace" in p for p in problems), problems)
+        problems = A.validate_admission(valid_record(request_namespace="H."))
+        self.assertTrue(any("namespace" in p for p in problems), problems)
 
     def test_receipt_alone_does_not_arm(self):
         # A valid AUTHORIZATION.json plus frozen state still leaves
