@@ -33,7 +33,7 @@ def record_answers(raw: Path, rid: str):
     return (H.extract_json(rec.get("content")) or {}).get("answers") or {}
 
 
-def replay(raw: Path, out: Path) -> list[str]:
+def replay(raw: Path, out: Path, request_prefix: str = "") -> list[str]:
     problems = []
     doc = json.loads((out / "results_e_f.json").read_text())
     if H.verify_frozen():
@@ -92,7 +92,8 @@ def replay(raw: Path, out: Path) -> list[str]:
                 orig_failed += 1
         _, blocks, sections, _, _ = H.parsed(name, fx["files"])
         d_result = H.pipeline_d.classify(blocks, sections)
-        h_rec = json.loads((raw / f"H.{name}.json").read_text()) if (raw / f"H.{name}.json").exists() else {}
+        h_path = raw / f"{request_prefix}H.{name}.json"
+        h_rec = json.loads(h_path.read_text()) if h_path.exists() else {}
         payload = H.extract_json(h_rec.get("content")) if h_rec.get("ok") else None
         if payload is not None:
             cand_h, _ = X.apply_h_corrected(name, fx, d_result, payload)
@@ -183,8 +184,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default=str(HERE / "raw_ef"))
     ap.add_argument("--out", default=str(HERE / "results_ef"))
+    ap.add_argument("--request-prefix", default="")
     args = ap.parse_args(argv)
-    problems = replay(Path(args.raw), Path(args.out))
+    problems = replay(Path(args.raw), Path(args.out), args.request_prefix)
     if problems:
         print("HSM-034 E/F replay FAILED:")
         for p in problems:

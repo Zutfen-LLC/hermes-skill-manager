@@ -1,0 +1,86 @@
+{
+ "accounting": {
+  "cumulative_spend_cap_usd": 0.25,
+  "d1_settled_incident_usd": 7.448e-06,
+  "original_authorization_usd": 0.25,
+  "remaining_cumulative_usd": 0.249992552
+ },
+ "activation": {
+  "dispatch_authorized": false,
+  "requires": [
+   "owner authorization recorded in DISPATCH_ADMISSION.json (status AUTHORIZED_DISPATCH)",
+   "corrected_head_sha equals the pushed correction head",
+   "QUALIFIED_NOT_ARMED requalification evidence (F04) accepted by maintainer",
+   "broker_launcher.py armed mode with cumulative ceiling check"
+  ]
+ },
+ "bindings": {
+  "broker_py_sha256": "7e7d0faad35f691d137854de6c4a56634e3496b0347853a26e0598501699fdf1",
+  "corrected_implementation_sha256": {
+   "experiment/admission.py": "f13775dc5b9db1d23618bde14ecd756b69b9db9d80f5c6ea3e301a94e4d992ae",
+   "experiment/execute.py": "d4433ab2c13cf84c7c867528a0863fad38301e29b7ba50265fa0a6f05f11f52b",
+   "experiment/offline_guard.py": "b41f06f0761b028c21e473a0c0f780e5649e231abb4caba0507ea56057d6c743",
+   "experiment/recovery.py": "7b3f09dea261fea4af95976ec9d073b44c1a27899a64308e21175accd602f99e",
+   "experiment/replay.py": "7aa7d081b7b4587c681c23f7401632c0b9413178842aea54bc0e61ae50c12c03",
+   "experiment/sitecustomize.py": "d5fa5fcd09b53d37294fff450fc4703e52ece45af4dff2d0ab42d69eecfea9b0",
+   "isolation/broker_launcher.py": "13bee759bc0ffa7e089032eb44a8d12a09942199389dbe7079fb9ba62b67d2a6",
+   "verify.py": "8dee2668e578a174ddc1df762d4ab2548d288c3c7b47484a8fcc91c8994a4a1e"
+  }
+ },
+ "campaign_id": "hsm-034-e0-rec01",
+ "ceilings": {
+  "H": {
+   "calls": 6,
+   "input_tokens": 120000,
+   "max_tokens_per_call": 2000,
+   "output_tokens": 12000
+  },
+  "eval": {
+   "calls": 40,
+   "input_tokens": 800000,
+   "max_tokens_per_call": 1500,
+   "output_tokens": 60000
+  },
+  "max_spend_usd": 0.25,
+  "total_calls_max": 46
+ },
+ "corrected_head_note": "Record the exact corrected-implementation commit SHA in DISPATCH_ADMISSION.json at owner authorization; launcher armed mode requires --expected-head to equal it.",
+ "corrected_head_sha": null,
+ "experimental_scope_if_authorized": {
+  "H_generations": 6,
+  "eval_calls_max": 40,
+  "note": "One replacement generation covers the t01 slot consumed by the accident; the accidental response is not an experimental observation. Total inference calls ever incl. incident would be 47 (1 incident + 46 experimental); cumulative spend cap remains $0.25. No ceiling is silently increased: owner approval of this replacement is explicit."
+ },
+ "frozen_experiment_sha256": "774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c",
+ "incident": {
+  "disposition": "authorization-boundary incident, recorded separately, left OPEN; response excluded from all experimental observations and results",
+  "generation_id": "gen-1798177058-tGv7xAV5hgwiMPqDRXI0",
+  "input_tokens": 7,
+  "output_tokens": 23,
+  "payload_classification": "synthetic unit-test fixture",
+  "private_content_exposure": "none reported",
+  "request_id": "H.t01",
+  "spend_usd": 7.448e-06
+ },
+ "ledgers": {
+  "d1_preserved": "broker-state-034/ledger.jsonl (host hermes; untouched)",
+  "recovery": "broker-state-034-rec01/ledger.jsonl (separate per-campaign ledger, created only in armed mode)"
+ },
+ "lifecycle": "hsm-034-e0-fix1",
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "owner_authorization_request": {
+  "effect_if_granted": "Maintainer may create DISPATCH_ADMISSION.json, start the launcher in armed mode against the REC01 ledger, and execute Phase E/F once. This FIX1 task does not grant it.",
+  "requested": "Authorize one replacement H generation call (REC01.H.t01-cistern-desalting) under a new DISPATCH_ADMISSION.json (status AUTHORIZED_DISPATCH) for campaign hsm-034-e0-rec01, permitting the full preregistered six-generation / forty-evaluation campaign at the unchanged ceilings and $0.25 cumulative cap (remaining $0.249992552 after the $0.000007448 D1 incident charge).",
+  "terms": "Same exact model/provider/privacy pinning as AUTHORIZATION.json; no retries, fallbacks, or substitutions; armed launcher only; accidental D1 response excluded from results."
+ },
+ "predecessor_campaign": "hsm-034-e0-d1-20261225 (FAILED; ledger and evidence preserved untouched)",
+ "provider": "deepinfra/fp8 (DeepInfra)",
+ "release_disposition_preserved": "GO_MONITORING_ONLY",
+ "request_namespace": {
+  "evaluation": "REC01.eval-<tier>-<fixture>",
+  "generation": "REC01.H.<fixture>",
+  "prefix": "REC01.",
+  "retired_d1_namespace": "H.* (H.t01 consumed; never reused or reclaimed)"
+ },
+ "status": "PROPOSED_NOT_ACTIVATED"
+}

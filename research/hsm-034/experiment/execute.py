@@ -309,7 +309,8 @@ def load_stats(raw: Path, eval_result):
             "load_correct": [t for t in load_tasks if second.get(t)]}
 
 
-def run(raw: Path, out_dir: Path, broker=None, require_authorization=True) -> dict:
+def run(raw: Path, out_dir: Path, broker=None, require_authorization=True,
+        request_prefix: str = "") -> dict:
     notes = H.verify_frozen()
     if notes:
         raise SystemExit(f"pre-dispatch gate: frozen differences {notes}")
@@ -328,7 +329,7 @@ def run(raw: Path, out_dir: Path, broker=None, require_authorization=True) -> di
         _, blocks, _, _, _ = H.parsed(name, fx["files"])
         d_result = H.pipeline_d.classify(blocks, H.parsed(name, fx["files"])[2])
         prompt = H.h_prompt(name, blocks, d_result)
-        rec = tx.call(f"H.{name}", "H", H.H_SYSTEM, prompt, H.H_MAX_TOKENS)
+        rec = tx.call(f"{request_prefix}H.{name}", "H", H.H_SYSTEM, prompt, H.H_MAX_TOKENS)
         payload = H.extract_json(rec.get("content")) if rec.get("ok") else None
         parsable = payload is not None
         if parsable:
@@ -374,7 +375,7 @@ def run(raw: Path, out_dir: Path, broker=None, require_authorization=True) -> di
             key = (name, phash)
             if key in eval_cache:
                 continue
-            result = H.evaluate(files, fx["tasks"], tx, f"eval-{tier}-{name}")
+            result = H.evaluate(files, fx["tasks"], tx, f"{request_prefix}eval-{tier}-{name}")
             transmitted = sum(tx.transmitted.get(r, 0) for r in result["request_ids"])
             entry = {"fixture": name, "tier_first": tier, "package_sha256": phash,
                      "request_ids": result["request_ids"], "status": result["status"],
@@ -501,7 +502,8 @@ def finish(raw, out_dir, tx, fixtures, names, h_stage, per_fixture,
         distinct_drops += [f"{name}:{p}" for p in sem["accepted_distinct_drops"]]
         rows[name]["_semantic"] = sem
         rows[name]["_h_response"] = {
-            "request_id": f"H.{name}", "ok": h_stage[name]["record"].get("ok"),
+            "request_id": h_stage[name]["record"].get("request_id"),
+            "ok": h_stage[name]["record"].get("ok"),
             "finish_reason": h_stage[name]["record"].get("finish_reason"),
             "failure": h_stage[name]["record"].get("failure"),
             "parsable": h_stage[name]["parsable"],
@@ -584,13 +586,19 @@ def main(argv=None) -> int:
     try:
         from harness import authorization_receipt
         authorization_receipt()
+        # F02: a committed receipt alone never enables dispatch. An
+        # explicit AUTHORIZED_DISPATCH admission for the recovery
+        # campaign is required (see admission.py / RUNBOOK_EF.md).
+        import admission as ADM
+        import recovery as REC
+        ADM.require_dispatch_admission()
         if H.verify_frozen():
             print("pre-dispatch gate failed: frozen differences", file=sys.stderr)
             return 2
     except PermissionError as exc:
         print(f"pre-dispatch gate failed: {exc}", file=sys.stderr)
         return 2
-    doc = run(Path(args.raw), Path(args.out))
+    doc = run(Path(args.raw), Path(args.out), request_prefix=REC.REQUEST_PREFIX)
     print(doc["decision"]["verdict"], "incremental:", doc["incremental_h_vs_d"]["qualified_total"])
     return 0
 

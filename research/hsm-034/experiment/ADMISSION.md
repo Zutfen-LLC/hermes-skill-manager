@@ -76,3 +76,41 @@ Live sandbox recreation/qualification and broker installation per
 to the Hermes lab route. Broker status must report the #34 ceilings,
 model and $0.25 cap with zero spend and no halt before the single
 preregistered dispatch. Any failure stops dispatch (fail closed).
+
+## E0-FIX1 correction (supersedes the dispatch assumption above)
+
+During lifecycle `hsm-034-e0-d1-20261225` the Phase E receipt was
+committed before qualification finished. The frozen gate test
+`test_no_dispatch_without_authorization` then traversed the live
+broker path (valid receipt → one-send marker → loopback broker →
+OpenRouter) and dispatched one synthetic-fixture call (`H.t01`,
+generation `gen-1798177058-tGv7xAV5hgwiMPqDRXI0`, $0.000007448).
+See `INCIDENT_E0_D1.md`. Phase E dispatch remains blocked.
+
+Corrections (additive; frozen files and hashes unchanged):
+
+- **F01** `offline_guard.py` + `sitecustomize.py`: offline suites run
+  with live transport denied at the Broker/socket/`urlopen` layer in
+  every receipt state; missing/invalid/valid receipts are exercised
+  in isolated temporary fixtures. `verify.py` no longer hides the
+  receipt. RED/GREEN regressions: `test_offline_guard.py`.
+- **F02** States `OFFLINE_VERIFICATION` → `ISOLATION_QUALIFICATION`
+  → `QUALIFIED_NOT_ARMED` → `AUTHORIZED_DISPATCH`
+  (`admission.py`, `../isolation/RUNBOOK_EF.md`). Qualification uses
+  `broker_launcher.py --mode qualification` (non-forwarding,
+  scratch ledger, `/experiment/chat` refused before any write).
+  Dispatch additionally requires `DISPATCH_ADMISSION.json` +
+  launcher armed mode with the cumulative ceiling check; a receipt
+  alone never arms. Exact-model/provider, halt, worst-case
+  reservation, and one-send-ever terms are unchanged.
+- **F03** Recovery campaign `hsm-034-e0-rec01` (`REC01.*` namespace,
+  separate ledger) is prepared in `RECOVERY_CAMPAIGN.json` with
+  cumulative accounting against the original $0.25 (remaining
+  $0.249992552) and an owner authorization request for one
+  replacement generation. Status: `PROPOSED_NOT_ACTIVATED`; no
+  replacement dispatch is authorized by FIX1, and the accidental
+  response is excluded from all experimental observations.
+- **F04** Corrected D1 requalification on `hermes` must pass every
+  probe with $0 additional spend and leave the environment
+  `QUALIFIED_NOT_ARMED` (broker stopped) before any admission
+  transition is considered.
