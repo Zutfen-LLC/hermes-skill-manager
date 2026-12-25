@@ -1,0 +1,21 @@
+{
+ "note": "Sanitized excerpt of the public OpenRouter endpoint listing fetched 2026-12-25 for HSM-034 Phase D. No credentials used; no experiment data sent.",
+ "source": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints",
+ "fetched_utc": "2026-12-25T04:44:36Z",
+ "model_id": "deepseek/deepseek-v4.1-flash-1214",
+ "endpoint_count_total": 70,
+ "approved_endpoint": {
+  "name": "DeepInfra | deepseek/deepseek-v4.1-flash-20261214",
+  "model_id": "deepseek/deepseek-v4.1-flash-1214",
+  "provider_name": "DeepInfra",
+  "tag": "deepinfra/fp8",
+  "quantization": "fp8",
+  "status": 0,
+  "pricing_per_1m_tokens": {
+   "prompt_usd": 0.098,
+   "completion_usd": 0.29400000000000004
+  }
+ },
+ "cheaper_endpoints_note": "70 endpoints listed; cheapest prompt price is lower (from 0.01 USD/1M). Those endpoints are NOT approved here: their zero-data-retention/data-collection terms were not qualified. The DeepInfra pin from HSM-032 is retained because its identity and price caps match the retained broker evidence exactly.",
+ "muse_route": "meta/muse-ember-1.1 remains BLOCKED: its approved endpoint uses a safety-retention provider that fails zero-data-retention (HSM-032 disposition). No substitute is proposed."
+}

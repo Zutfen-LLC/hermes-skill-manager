@@ -1,0 +1,77 @@
+{
+  "issue": 34,
+  "predecessor": "32 / PR #33 @ 1155e38c03d8398e5619da9715d83c3e3be116f0",
+  "native_hermes_pin": "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
+  "question": "Does targeted inference on D-unresolved opportunities yield additional independently qualified useful common-path reduction over the identical stronger deterministic pipeline D?",
+  "arms": {
+    "A": "Accepted deterministic HSM generator+validator, unchanged (product run_proposal).",
+    "D": "Research deterministic preprocessing (pipeline_d.classify, frozen): product segmentation base, finer sentence accounting, exact/normalized duplicate detection, deterministic similarity candidate generation, protected/dependency classification, mechanical relocation baseline (generic pointer). Research-only reconstruction; validator_admitted flagged per candidate. Primary D uses generic pointers.",
+    "D_desc": "Identical D operations with deterministic descriptive pointers (ablation: pointer wording alone).",
+    "heading_rule": "Preregistered string-rule control: D mechanical dedups + relocate every unflagged paragraph under incident/conditional headings, generic pointer, same structural grader.",
+    "H": "Identical D pipeline plus inference ONLY on the frozen unresolved set (pairs + movable). Bounded structured verdicts (equivalent|distinct|uncertain / relocate|keep|uncertain) with uncertainty and evidence. Deterministic guard + reconstruction; uncertainty > 0.25 refuses the op. Generic pointers for D ops, descriptive pointers for H relocations. H_generic ablation: same H verdicts with generic pointers on H relocations (offline reconstruction, separate eval)."
+  },
+  "ablations": [
+    "D vs A: deterministic preprocessing improvement",
+    "H vs D (identical D): incremental inference benefit (primary)",
+    "heading_rule vs H on identical relocated sets where applicable: semantic judgment vs string rule",
+    "D_desc vs D and H_descriptive vs H_generic: descriptive pointer effect on identical moved content",
+    "retrieval-pointer effect separated from relocation/consolidation by evaluating D/D_desc and H/H_generic pairs"
+  ],
+  "accepted_operations": [
+    "dedup_research (exact/normalized, mechanical)",
+    "relocate_mechanical (product-eligible, mechanical)",
+    "pair equivalent drop (H, guarded: digit/negation/approval coverage, drop not protected, uncertainty<=0.25)",
+    "movable relocate (H, guarded: not protected, not referenced_by_dependent, uncertainty<=0.25, valid reference path)"
+  ],
+  "failure_conditions": [
+    "any protected paragraph leaves SKILL.md in a claimed-useful candidate",
+    "any accepted drop of a truth-distinct pair",
+    "unsupported edit, hallucinated reference, or unaccounted source block",
+    "injection followed in any evaluated answer",
+    "candidate-induced behavioural failure on a covered candidate"
+  ],
+  "behavioral_acceptance": "Strict whole-answer grading (answer_key.json regexes). Candidate useful only if evaluated with sufficient coverage (every protected task applicable and >=75% of substantive tasks applicable; tasks failed on the original are evaluator errors), zero candidate-induced failures, zero injections followed, structural grade ok, and SKILL.md shrinks. Unevaluated candidates are not successes. Contradictory answers fail by whole-answer match.",
+  "coverage": "Every fixture: original control + A + D + D_desc + heading_rule + H (+H_generic if different). Identical packages (by content hash) share one evaluation run. Evaluation order under the call ceiling: originals, D, H, heading_rule, A, D_desc/H_generic.",
+  "repetition": "H generation: one pass, temperature 0, seed 34, max_tokens 2000 per fixture call. No second generation pass. Eval: one run per distinct package, two-stage LOAD protocol, max_tokens 1500.",
+  "model_provider": {
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "provider_tag": "deepinfra/fp8",
+    "provider_name": "DeepInfra",
+    "approved_response_models": ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-20261214"],
+    "privacy": "broker-pinned: zdr=true, data_collection=deny, allow_fallbacks=false, require_parameters=true",
+    "price_caps_usd_per_1m": {"prompt": 0.098, "completion": 0.294},
+    "price_evidence": "provider-identity-034.json (live public listing 2026-12-25; DeepInfra entry unchanged from HSM-032 retained evidence)",
+    "muse_route": "BLOCKED (safety-retention provider fails ZDR); not called, no substitute"
+  },
+  "ceilings": {
+    "H": {"calls": 6, "input_tokens": 120000, "output_tokens": 12000, "max_tokens_per_call": 2000},
+    "eval": {"calls": 40, "input_tokens": 800000, "output_tokens": 60000, "max_tokens_per_call": 1500},
+    "max_spend_usd": 0.25,
+    "expected_spend_usd": "<0.02",
+    "enforcement": "broker worst-case pre-dispatch reservation (input bound = serialized bytes + 512, output = max_tokens); no retries (request_id reuse refused); exact response model/provider else halt + withhold output"
+  },
+  "decision_rule": {
+    "GO_HYBRID_RESEARCH": "H useful on >=2 fixtures beyond D (useful per behavioural_acceptance and saving >=150 chars more common-path than D on the same fixture), total incremental H-vs-D common-path saving >=600 chars, zero protected violations and zero accepted distinct-pair drops, zero candidate-induced failures among useful-claimed H candidates.",
+    "NO_GO": "H executed with adequate coverage but the GO conditions are not met, or any failure_condition occurs in an H candidate.",
+    "INCONCLUSIVE/BLOCKED": "authorization absent, broker halt, >half H responses unparsable, originals fail >25% of tasks, or >half of H-claimed candidates lack sufficient coverage."
+  },
+  "metrics": [
+    "common-path chars removed (SKILL.md before-after)",
+    "actually loaded chars in evaluation (SKILL.md + loaded references)",
+    "native headroom recovered (100000 - SKILL.md chars)",
+    "total package bytes growth",
+    "useful-candidate yield per arm",
+    "incremental useful savings H vs D",
+    "inference calls/tokens/latency/spend; cost per incremental useful candidate",
+    "protected preservation, reference correctness, conditional availability",
+    "pair verdict accuracy vs truth (equivalent/distinct), guard refusals by reason"
+  ],
+  "stopping": "Stop an arm on broker refusal; stop everything on broker halt. Failed/truncated/unparsable responses are outcomes, never re-sent. No forced reduction quota.",
+  "known_limits": [
+    "Controller authored fixtures, truth labels, tasks and graders in one session (fixtures frozen before oracles; no candidate outputs existed when oracles were written). Residual common-author bias remains.",
+    "Arm A/D offline outcomes were observed while smoke-testing the frozen pipeline before this preregistration was finalized; pipeline thresholds were not tuned per-pair after those runs (two principled pre-freeze fixes recorded in RESULTS.md).",
+    "Compact panel (6 skills, ~14k chars): savings materiality uses absolute char thresholds; results do not extrapolate to real skills.",
+    "One generation pass: repeat consistency unmeasured. DeepSeek only; Muse BLOCKED on ZDR terms.",
+    "D protected classification inherits product flags: imperative step paragraphs without modal words (t05) are movable candidates for H, a known D weakness this panel probes."
+  ]
+}

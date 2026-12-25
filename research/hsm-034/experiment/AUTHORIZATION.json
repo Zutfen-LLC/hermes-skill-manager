@@ -1,0 +1,21 @@
+{
+  "issue": 34,
+  "authorization": "Owner authorization granted in the HSM-034 Phases E-F execution prompt: execute the preregistered hybrid deterministic-inference experiment with $0.25 maximum experimental inference budget using the existing OpenRouter API credential through the qualified host-side broker only. No new key; no credential material in the research environment; no retries; no provider fallbacks; no model substitutions; Muse route remains BLOCKED.",
+  "preregistration_sha256": "774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c",
+  "preregistration_note": "preregistration_sha256 is SHA-256 of FROZEN.sha256 bytes, the identity the frozen harness checks (bead 774dcec1... recorded in RESULTS.md). Twin files: prereg.json 71c4a1525afc327d3b4b9cb1546f583b873092f7717cc2524168e41bac880db3; PREREGISTRATION.md 5718801f99463019c364f3161f12bdbb5382bd6fdf243f809e025fe0a8b117ba.",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "deepinfra/fp8 (DeepInfra)",
+  "privacy": {"zdr": true, "data_collection": "deny", "allow_fallbacks": false, "require_parameters": true},
+  "ceilings": {
+    "H": {"calls": 6, "input_tokens": 120000, "output_tokens": 12000, "max_tokens_per_call": 2000},
+    "eval": {"calls": 40, "input_tokens": 800000, "output_tokens": 60000, "max_tokens_per_call": 1500},
+    "max_spend_usd": 0.25,
+    "total_calls_max": 46
+  },
+  "provider_reverified": "2026-12-25 live public OpenRouter endpoint listing (no credentials): DeepInfra deepinfra/fp8 status 0, prompt $0.098/1M, completion $0.294/1M, supports seed and response_format; unchanged from provider-identity-034.json. Broker pins zdr=true and data_collection=deny with require_parameters=true.",
+  "broker_py_sha256": "7e7d0faad35f691d137854de6c4a56634e3496b0347853a26e0598501699fdf1",
+  "native_hermes_pin": "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
+  "reviewed_head": "8f2e11614c771bb5033d279eb11bd09e379fdfea",
+  "expected_main": "1155e38c03d8398e5619da9715d83c3e3be116f0",
+  "release_disposition_preserved": "GO_MONITORING_ONLY"
+}

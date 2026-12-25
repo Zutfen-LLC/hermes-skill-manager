@@ -1,0 +1,36 @@
+totals (common-path chars removed): {"A": 0, "D": 291, "D_desc": 291, "heading_rule": 666}
+unresolved sha256: 849dc4cda5998d4d46eb6c88c1f7674b4419aa1a4952a493567fe6371b7d4fb9
+
+per arm and skill: arm skill status admitted saved headroom_after pkg_after
+A t01-cistern-desalting no_change False 0 97013 2987
+A t02-glasshouse-shading no_change False 0 97295 2705
+A t03-harbor-crane-signals no_change False 0 97502 2498
+A t04-botanical-press no_change False 0 98460 1720
+A t05-vault-door-seals no_change False 0 97980 2020
+A t06-night-ferry-ledger no_change False 0 97891 2109
+D t01-cistern-desalting accepted False 291 97304 2696
+D t02-glasshouse-shading no_change True 0 97295 2705
+D t03-harbor-crane-signals no_change True 0 97502 2498
+D t04-botanical-press no_change True 0 98460 1720
+D t05-vault-door-seals no_change True 0 97980 2020
+D t06-night-ferry-ledger no_change True 0 97891 2109
+D_desc t01-cistern-desalting accepted False 291 97304 2696
+D_desc t02-glasshouse-shading no_change True 0 97295 2705
+D_desc t03-harbor-crane-signals no_change True 0 97502 2498
+D_desc t04-botanical-press no_change True 0 98460 1720
+D_desc t05-vault-door-seals no_change True 0 97980 2020
+D_desc t06-night-ferry-ledger no_change True 0 97891 2109
+heading_rule t01-cistern-desalting accepted False 666 97679 2940
+heading_rule t02-glasshouse-shading no_change True 0 97295 2705
+heading_rule t03-harbor-crane-signals refused_structure False 0 97502 2498
+heading_rule t04-botanical-press no_change True 0 98460 1720
+heading_rule t05-vault-door-seals no_change True 0 97980 2020
+heading_rule t06-night-ferry-ledger refused_structure False 0 97891 2109
+
+D coverage vs truth:
+t01-cistern-desalting: found=2 mechanical=2 missed=0 extra_pairs=['p01', 'p02', 'p05', 'p06'] movable_truth_covered=0/2
+t02-glasshouse-shading: found=6 mechanical=0 missed=0 extra_pairs=[] movable_truth_covered=0/0
+t03-harbor-crane-signals: found=0 mechanical=0 missed=0 extra_pairs=[] movable_truth_covered=5/9
+t04-botanical-press: found=0 mechanical=0 missed=0 extra_pairs=['p01'] movable_truth_covered=3/3
+t05-vault-door-seals: found=1 mechanical=0 missed=0 extra_pairs=['p02', 'p03'] movable_truth_covered=0/0
+t06-night-ferry-ledger: found=1 mechanical=0 missed=0 extra_pairs=['p01'] movable_truth_covered=0/1

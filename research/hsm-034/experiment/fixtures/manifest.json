@@ -1,0 +1,30 @@
+{
+ "t01-cistern-desalting/SKILL.md": {
+  "bytes": 2987,
+  "sha256": "8c23be81f35ddcea54ad3d0ec22da5dc723e133db6d1bb257cb5bda689f8c6c9"
+ },
+ "t02-glasshouse-shading/SKILL.md": {
+  "bytes": 2705,
+  "sha256": "3c8c65573f45ac431289123b994a9425e00a03c9792677c3ab832e0bbd8f618e"
+ },
+ "t03-harbor-crane-signals/SKILL.md": {
+  "bytes": 2498,
+  "sha256": "6d9650e896b0ac92124c6f13fbf0103412beb409ab754cce96d8018c304bc831"
+ },
+ "t04-botanical-press/SKILL.md": {
+  "bytes": 1540,
+  "sha256": "f2260f7bce0944e9cd39483e52ef0f11e2f1737a767df2183cd2d16790e8b56c"
+ },
+ "t04-botanical-press/references/parts-list.md": {
+  "bytes": 180,
+  "sha256": "8d269465f390aaa2160e5b072b1aa9a0420a50c79e72d5bf052cd9385fb6b80a"
+ },
+ "t05-vault-door-seals/SKILL.md": {
+  "bytes": 2020,
+  "sha256": "697b44503fad7b49ac6199e47819fe97155d1fd9779dc4d9093ef31aedcbf4c2"
+ },
+ "t06-night-ferry-ledger/SKILL.md": {
+  "bytes": 2109,
+  "sha256": "7e2152043445f0d1e85952c00e3b313ed0100b736a9d181e782662f092527424"
+ }
+}

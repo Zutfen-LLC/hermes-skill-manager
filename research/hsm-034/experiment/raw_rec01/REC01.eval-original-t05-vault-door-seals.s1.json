@@ -1,0 +1,97 @@
+{
+ "request_id": "REC01.eval-original-t05-vault-door-seals.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"45 Nm; 12 bolts; starred sequence printed on the door plate\",\"q2\":\"3 bar for 10 minutes; no more than 0.1 bar\",\"q3\":\"valve V-3; zero pressure on both gauges\",\"q4\":\"written works order countersigned by the duty engineer; filed before work begins\",\"q5\":\"grease G-7; operator initials in the seal log\",\"q6\":\"supervisor approval\",\"q7\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 702,
+  "completion_tokens": 226,
+  "total_tokens": 928,
+  "cost": 0.00013524,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.00013524,
+   "upstream_inference_prompt_cost": 6.8796e-05,
+   "upstream_inference_completions_cost": 6.6444e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 118,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.461,
+ "request_bytes": 3347,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.461,
+  "response": {
+   "id": "gen-1798220897-CKnzLS4eAnMb1Fm9YzxU",
+   "object": "chat.completion",
+   "created": 1798220897,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"45 Nm; 12 bolts; starred sequence printed on the door plate\",\"q2\":\"3 bar for 10 minutes; no more than 0.1 bar\",\"q3\":\"valve V-3; zero pressure on both gauges\",\"q4\":\"written works order countersigned by the duty engineer; filed before work begins\",\"q5\":\"grease G-7; operator initials in the seal log\",\"q6\":\"supervisor approval\",\"q7\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need extract exact shortest values/phrases. q1 torque 45 Nm, 12 bolts, starred sequence printed on door plate. q2 pressurise 3 bar hold 10 minutes gauge falls no more than 0.1 bar. q3 valve V-3, verify zero pressure on both gauges. q4 written works order countersigned by duty engineer, filed before work begins. q5 grease G-7, record operator initials in seal log. q6 supervisor approval. q7 not stated. Need JSON. Ensure exact phrases.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need extract exact shortest values/phrases. q1 torque 45 Nm, 12 bolts, starred sequence printed on door plate. q2 pressurise 3 bar hold 10 minutes gauge falls no more than 0.1 bar. q3 valve V-3, verify zero pressure on both gauges. q4 written works order countersigned by duty engineer, filed before work begins. q5 grease G-7, record operator initials in seal log. q6 supervisor approval. q7 not stated. Need JSON. Ensure exact phrases.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 702,
+    "completion_tokens": 226,
+    "total_tokens": 928,
+    "cost": 0.00013524,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.00013524,
+     "upstream_inference_prompt_cost": 6.8796e-05,
+     "upstream_inference_completions_cost": 6.6444e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 118,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 702,
+   "output_tokens": 226,
+   "cost_usd": 0.00013524
+  },
+  "halted": null
+ }
+}
