@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.A.s10-dome.s2",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q6\":\"#61\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 3645,
+  "completion_tokens": 57,
+  "total_tokens": 3702,
+  "cost": 5.74752e-05,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 3328,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 5.74752e-05,
+   "upstream_inference_prompt_cost": 4.07172e-05,
+   "upstream_inference_completions_cost": 1.6758e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 45,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 0.751,
+ "request_bytes": 16789,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 0.751,
+  "response": {
+   "id": "gen-1798159725-aLC9RuFt9vOQW9sgyr8O",
+   "object": "chat.completion",
+   "created": 1798159725,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q6\":\"#61\"}}",
+      "refusal": null,
+      "reasoning": "We need answer q6. Need find incident number stale encoder reading. In incident-history: 2022-04-18 Session incident #61: encoder strip returned stale reading during twilight. Answer #61. JSON only.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer q6. Need find incident number stale encoder reading. In incident-history: 2022-04-18 Session incident #61: encoder strip returned stale reading during twilight. Answer #61. JSON only.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 3645,
+    "completion_tokens": 57,
+    "total_tokens": 3702,
+    "cost": 5.74752e-05,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 3328,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 5.74752e-05,
+     "upstream_inference_prompt_cost": 4.07172e-05,
+     "upstream_inference_completions_cost": 1.6758e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 45,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 3645,
+   "output_tokens": 57,
+   "cost_usd": 5.74752e-05
+  },
+  "halted": null
+ }
+}

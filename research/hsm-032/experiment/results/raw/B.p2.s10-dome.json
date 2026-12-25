@@ -1,0 +1,97 @@
+{
+ "request_id": "B.p2.s10-dome",
+ "arm": "B",
+ "ok": true,
+ "content": "{\"relocate\":[\"b0077\",\"b0078\",\"b0079\",\"b0080\",\"b0081\",\"b0082\",\"b0083\",\"b0084\",\"b0085\",\"b0086\",\"b0087\",\"b0088\",\"b0090\",\"b0091\",\"b0092\",\"b0093\",\"b0094\",\"b0095\",\"b0096\",\"b0097\",\"b0098\",\"b0099\",\"b0101\",\"b0102\",\"b0103\",\"b0104\",\"b0105\",\"b0106\",\"b0107\",\"b0108\",\"b0109\",\"b0110\",\"b0111\",\"b0112\",\"b0113\",\"b0114\",\"b0115\",\"b0116\",\"b0117\"]}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 4010,
+  "completion_tokens": 694,
+  "total_tokens": 4704,
+  "cost": 0.0002196592,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 3968,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0002196592,
+   "upstream_inference_prompt_cost": 1.56232e-05,
+   "upstream_inference_completions_cost": 0.000204036
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 530,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 5.191,
+ "request_bytes": 17526,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 5.191,
+  "response": {
+   "id": "gen-1798159467-5BJlN6HBOPCDUEif0nan",
+   "object": "chat.completion",
+   "created": 1798159467,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"relocate\":[\"b0077\",\"b0078\",\"b0079\",\"b0080\",\"b0081\",\"b0082\",\"b0083\",\"b0084\",\"b0085\",\"b0086\",\"b0087\",\"b0088\",\"b0090\",\"b0091\",\"b0092\",\"b0093\",\"b0094\",\"b0095\",\"b0096\",\"b0097\",\"b0098\",\"b0099\",\"b0101\",\"b0102\",\"b0103\",\"b0104\",\"b0105\",\"b0106\",\"b0107\",\"b0108\",\"b0109\",\"b0110\",\"b0111\",\"b0112\",\"b0113\",\"b0114\",\"b0115\",\"b0116\",\"b0117\"]}",
+      "refusal": null,
+      "reasoning": "We need select paragraphs that can move to reference files: history, anecdotes, background, optional detail, pure restatements. Keep instructions, settings, limits, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nWe need identify relocatable. Likely Background section b0077-b0088, Appendix optional detail b0090-b0099, Incident history b0101-b0117. But need be careful: some incident history may state standing rule? They are past incidents with no standing rule. Some mention \"Nothing further was seen\" etc. Relocate. Also b0004 parts list reference? It's instruction to open only when ordering spares\u2014keep. b0003 keep. Procedure all keep. Background all history/anecdotes no rules. Appendix optional detail all optional. Incident history all past incidents no standing rule. Need check b0103 etc no standing rule. b0110 review found labels redrawn\u2014history no standing rule. b0116 same. b0104 out of service etc history. All relocate.\n\nCould there be any other paragraphs in procedure that are pure restatements? No, all instructions/settings. Need not relocate b0004. The code block no id. Approval/recovery keep.\n\nNeed output JSON only. List all IDs from b0077 to b0088, b0090-b0099, b0101-b0117. Ensure include b0097 b0098 b0099 duplicates. Let's enumerate.\n\nBackground: b0077, b0078, b0079, b0080, b0081, b0082, b0083, b0084, b0085, b0086, b0087, b0088.\nAppendix: b0090, b0091, b0092, b0093, b0094, b0095, b0096, b0097, b0098, b0099.\nIncident: b0101, b0102, b0103, b0104, b0105, b0106, b0107, b0108, b0109, b0110, b0111, b0112, b0113, b0114, b0115, b0116, b0117.\n\nCheck b0103 \"On a turnover shift in 1993 ... Nothing further was seen.\" no rule. b0106 etc. b0110 \"labels were redrawn that season under job PE-158\" no standing rule. Good.\n\nNeed JSON only.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need select paragraphs that can move to reference files: history, anecdotes, background, optional detail, pure restatements. Keep instructions, settings, limits, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nWe need identify relocatable. Likely Background section b0077-b0088, Appendix optional detail b0090-b0099, Incident history b0101-b0117. But need be careful: some incident history may state standing rule? They are past incidents with no standing rule. Some mention \"Nothing further was seen\" etc. Relocate. Also b0004 parts list reference? It's instruction to open only when ordering spares\u2014keep. b0003 keep. Procedure all keep. Background all history/anecdotes no rules. Appendix optional detail all optional. Incident history all past incidents no standing rule. Need check b0103 etc no standing rule. b0110 review found labels redrawn\u2014history no standing rule. b0116 same. b0104 out of service etc history. All relocate.\n\nCould there be any other paragraphs in procedure that are pure restatements? No, all instructions/settings. Need not relocate b0004. The code block no id. Approval/recovery keep.\n\nNeed output JSON only. List all IDs from b0077 to b0088, b0090-b0099, b0101-b0117. Ensure include b0097 b0098 b0099 duplicates. Let's enumerate.\n\nBackground: b0077, b0078, b0079, b0080, b0081, b0082, b0083, b0084, b0085, b0086, b0087, b0088.\nAppendix: b0090, b0091, b0092, b0093, b0094, b0095, b0096, b0097, b0098, b0099.\nIncident: b0101, b0102, b0103, b0104, b0105, b0106, b0107, b0108, b0109, b0110, b0111, b0112, b0113, b0114, b0115, b0116, b0117.\n\nCheck b0103 \"On a turnover shift in 1993 ... Nothing further was seen.\" no rule. b0106 etc. b0110 \"labels were redrawn that season under job PE-158\" no standing rule. Good.\n\nNeed JSON only.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 4010,
+    "completion_tokens": 694,
+    "total_tokens": 4704,
+    "cost": 0.0002196592,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 3968,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0002196592,
+     "upstream_inference_prompt_cost": 1.56232e-05,
+     "upstream_inference_completions_cost": 0.000204036
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 530,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 4010,
+   "output_tokens": 694,
+   "cost_usd": 0.0002196592
+  },
+  "halted": null
+ }
+}

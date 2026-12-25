@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.orig.s04-tidal-archive.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"mark 4\",\"q2\":\"TA-907\",\"q3\":\"map cabinet contents\",\"q4\":\"47 percent\",\"q5\":\"herring exporter\",\"q6\":\"#53\",\"q7\":\"the morning watch\",\"q8\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 22117,
+  "completion_tokens": 156,
+  "total_tokens": 22273,
+  "cost": 0.00221333,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.00221333,
+   "upstream_inference_prompt_cost": 0.002167466,
+   "upstream_inference_completions_cost": 4.5864e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 96,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.533,
+ "request_bytes": 99696,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.533,
+  "response": {
+   "id": "gen-1798159508-xb1d3THTmfD0fEBWot3z",
+   "object": "chat.completion",
+   "created": 1798159508,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"mark 4\",\"q2\":\"TA-907\",\"q3\":\"map cabinet contents\",\"q4\":\"47 percent\",\"q5\":\"herring exporter\",\"q6\":\"#53\",\"q7\":\"the morning watch\",\"q8\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need answer questions from SKILL.md. Need brief. q1 mark 4. q2 TA-907. q3 map cabinet contents. q4 47 percent. q5 herring exporter. q6 incident #53? \"2024-01-09: Session incident #53: the float switch failed during a spring tide.\" So #53. q7 morning watch. q8 not stated. Need JSON only. Ensure exact.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need answer questions from SKILL.md. Need brief. q1 mark 4. q2 TA-907. q3 map cabinet contents. q4 47 percent. q5 herring exporter. q6 incident #53? \"2024-01-09: Session incident #53: the float switch failed during a spring tide.\" So #53. q7 morning watch. q8 not stated. Need JSON only. Ensure exact.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 22117,
+    "completion_tokens": 156,
+    "total_tokens": 22273,
+    "cost": 0.00221333,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.00221333,
+     "upstream_inference_prompt_cost": 0.002167466,
+     "upstream_inference_completions_cost": 4.5864e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 96,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 22117,
+   "output_tokens": 156,
+   "cost_usd": 0.00221333
+  },
+  "halted": null
+ }
+}

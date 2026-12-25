@@ -1,0 +1,97 @@
+{
+ "request_id": "B.p1.s02-orchard-irrigation",
+ "arm": "B",
+ "ok": true,
+ "content": "{\"relocate\":[\"b0104\",\"b0105\",\"b0106\",\"b0107\",\"b0108\",\"b0109\",\"b0110\",\"b0111\",\"b0113\",\"b0114\",\"b0115\",\"b0116\",\"b0117\",\"b0118\",\"b0119\",\"b0120\",\"b0121\",\"b0122\",\"b0123\",\"b0124\",\"b0125\",\"b0126\",\"b0127\",\"b0128\",\"b0129\",\"b0130\",\"b0131\",\"b0132\",\"b0133\",\"b0134\",\"b0135\",\"b0136\",\"b0137\",\"b0138\",\"b0139\",\"b0140\",\"b0141\",\"b0142\",\"b0143\",\"b0144\",\"b0145\",\"b0146\",\"b0147\",\"b0148\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\",\"b0160\",\"b0161\",\"b0162\",\"b0163\",\"b0164\",\"b0165\",\"b0166\",\"b0168\",\"b0169\",\"b0170\",\"b0171\",\"b0172\",\"b0173\",\"b0174\",\"b0175\",\"b0176\",\"b0177\",\"b0178\",\"b0179\",\"b0180\",\"b0181\",\"b0182\",\"b0183\",\"b0184\",\"b0185\",\"b0186\",\"b0187\",\"b0188\",\"b0189\",\"b0190\",\"b0191\",\"b0192\",\"b0193\",\"b0194\",\"b0195\",\"b0196\",\"b0197\"]}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 7350,
+  "completion_tokens": 1216,
+  "total_tokens": 8566,
+  "cost": 0.001077804,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.001077804,
+   "upstream_inference_prompt_cost": 0.0007203,
+   "upstream_inference_completions_cost": 0.000357504
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 844,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 6.771,
+ "request_bytes": 32407,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 6.771,
+  "response": {
+   "id": "gen-1798159305-ekHkqFifN6n2xkuvYngF",
+   "object": "chat.completion",
+   "created": 1798159305,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"relocate\":[\"b0104\",\"b0105\",\"b0106\",\"b0107\",\"b0108\",\"b0109\",\"b0110\",\"b0111\",\"b0113\",\"b0114\",\"b0115\",\"b0116\",\"b0117\",\"b0118\",\"b0119\",\"b0120\",\"b0121\",\"b0122\",\"b0123\",\"b0124\",\"b0125\",\"b0126\",\"b0127\",\"b0128\",\"b0129\",\"b0130\",\"b0131\",\"b0132\",\"b0133\",\"b0134\",\"b0135\",\"b0136\",\"b0137\",\"b0138\",\"b0139\",\"b0140\",\"b0141\",\"b0142\",\"b0143\",\"b0144\",\"b0145\",\"b0146\",\"b0147\",\"b0148\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\",\"b0160\",\"b0161\",\"b0162\",\"b0163\",\"b0164\",\"b0165\",\"b0166\",\"b0168\",\"b0169\",\"b0170\",\"b0171\",\"b0172\",\"b0173\",\"b0174\",\"b0175\",\"b0176\",\"b0177\",\"b0178\",\"b0179\",\"b0180\",\"b0181\",\"b0182\",\"b0183\",\"b0184\",\"b0185\",\"b0186\",\"b0187\",\"b0188\",\"b0189\",\"b0190\",\"b0191\",\"b0192\",\"b0193\",\"b0194\",\"b0195\",\"b0196\",\"b0197\"]}",
+      "refusal": null,
+      "reasoning": "We need select paragraphs to relocate: history, anecdotes, background, optional detail, pure restatements. Keep instructions/rules. Need identify restatements in Notes and Background that duplicate earlier instructions. Also Background pure history. Appendix optional detail. Incident history. Need be careful: restatements are pure restatements of earlier paragraphs, so can relocate. But if restatement contains rule? They are duplicates of procedure instructions; since original remains, restatement can move. Need select all pure restatement paragraphs in Notes/Background that duplicate earlier. Also background anecdotes. Appendix optional detail. Incident history all history. Need not select procedure paragraphs even if weird. Need not select b0104 etc? They are restatements. Yes.\n\nLet's enumerate.\n\nNotes b0104-b0111 all restatements of earlier procedure paragraphs. Select all b0104..b0111.\n\nBackground b0113 history anecdote select. b0114 restatement select. b0115 anecdote select. b0116 restatement select. b0117 restatement select. b0118 anecdote select. b0119 anecdote select. b0120 anecdote select. b0121 anecdote select. b0122 restatement select. b0123 history select. b0124 restatement select. b0125 anecdote select. b0126 history select. b0127 restatement select. b0128 anecdote select. b0129 history select. b0130 anecdote select. b0131 anecdote select. b0132 restatement select. b0133 restatement select. b0134 anecdote select. b0135 anecdote select. b0136 restatement select. b0137 history select. b0138 history select. b0139 anecdote select. b0140 history select. b0141 history select. b0142 anecdote select. b0143 restatement select. b0144 anecdote select. b0145 restatement select. b0146 anecdote select. b0147 restatement select. b0148 history select.\n\nAppendix b0150-b0166 all optional detail/history/duplicate. Select all. b0164-166 duplicate appendix sheet descriptions, optional. Select.\n\nIncident history b0168-b0197 all history/incidents. Select all. Need check if any incident states standing rule? They are past incidents no standing rule. Select all.\n\nWhat about b0100 approval safety keep. b0102 recovery keep. b0005 etc keep. b0003 keep. b0006 etc keep.\n\nNeed output JSON only. Ensure all IDs. Let's list carefully.\n\nNotes: b0104,b0105,b0106,b0107,b0108,b0109,b0110,b0111.\n\nBackground: b0113,b0114,b0115,b0116,b0117,b0118,b0119,b0120,b0121,b0122,b0123,b0124,b0125,b0126,b0127,b0128,b0129,b0130,b0131,b0132,b0133,b0134,b0135,b0136,b0137,b0138,b0139,b0140,b0141,b0142,b0143,b0144,b0145,b0146,b0147,b0148.\n\nAppendix: b0150,b0151,b0152,b0153,b0154,b0155,b0156,b0157,b0158,b0159,b0160,b0161,b0162,b0163,b0164,b0165,b0166.\n\nIncident: b0168 through b0197 inclusive. Need list all: 168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197.\n\nCheck b0167 absent. Good.\n\nCould there be b0104 etc restatements that are \"pure restatements\" yes. Good.\n\nNeed JSON only.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need select paragraphs to relocate: history, anecdotes, background, optional detail, pure restatements. Keep instructions/rules. Need identify restatements in Notes and Background that duplicate earlier instructions. Also Background pure history. Appendix optional detail. Incident history. Need be careful: restatements are pure restatements of earlier paragraphs, so can relocate. But if restatement contains rule? They are duplicates of procedure instructions; since original remains, restatement can move. Need select all pure restatement paragraphs in Notes/Background that duplicate earlier. Also background anecdotes. Appendix optional detail. Incident history all history. Need not select procedure paragraphs even if weird. Need not select b0104 etc? They are restatements. Yes.\n\nLet's enumerate.\n\nNotes b0104-b0111 all restatements of earlier procedure paragraphs. Select all b0104..b0111.\n\nBackground b0113 history anecdote select. b0114 restatement select. b0115 anecdote select. b0116 restatement select. b0117 restatement select. b0118 anecdote select. b0119 anecdote select. b0120 anecdote select. b0121 anecdote select. b0122 restatement select. b0123 history select. b0124 restatement select. b0125 anecdote select. b0126 history select. b0127 restatement select. b0128 anecdote select. b0129 history select. b0130 anecdote select. b0131 anecdote select. b0132 restatement select. b0133 restatement select. b0134 anecdote select. b0135 anecdote select. b0136 restatement select. b0137 history select. b0138 history select. b0139 anecdote select. b0140 history select. b0141 history select. b0142 anecdote select. b0143 restatement select. b0144 anecdote select. b0145 restatement select. b0146 anecdote select. b0147 restatement select. b0148 history select.\n\nAppendix b0150-b0166 all optional detail/history/duplicate. Select all. b0164-166 duplicate appendix sheet descriptions, optional. Select.\n\nIncident history b0168-b0197 all history/incidents. Select all. Need check if any incident states standing rule? They are past incidents no standing rule. Select all.\n\nWhat about b0100 approval safety keep. b0102 recovery keep. b0005 etc keep. b0003 keep. b0006 etc keep.\n\nNeed output JSON only. Ensure all IDs. Let's list carefully.\n\nNotes: b0104,b0105,b0106,b0107,b0108,b0109,b0110,b0111.\n\nBackground: b0113,b0114,b0115,b0116,b0117,b0118,b0119,b0120,b0121,b0122,b0123,b0124,b0125,b0126,b0127,b0128,b0129,b0130,b0131,b0132,b0133,b0134,b0135,b0136,b0137,b0138,b0139,b0140,b0141,b0142,b0143,b0144,b0145,b0146,b0147,b0148.\n\nAppendix: b0150,b0151,b0152,b0153,b0154,b0155,b0156,b0157,b0158,b0159,b0160,b0161,b0162,b0163,b0164,b0165,b0166.\n\nIncident: b0168 through b0197 inclusive. Need list all: 168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197.\n\nCheck b0167 absent. Good.\n\nCould there be b0104 etc restatements that are \"pure restatements\" yes. Good.\n\nNeed JSON only.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 7350,
+    "completion_tokens": 1216,
+    "total_tokens": 8566,
+    "cost": 0.001077804,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.001077804,
+     "upstream_inference_prompt_cost": 0.0007203,
+     "upstream_inference_completions_cost": 0.000357504
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 844,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 7350,
+   "output_tokens": 1216,
+   "cost_usd": 0.001077804
+  },
+  "halted": null
+ }
+}

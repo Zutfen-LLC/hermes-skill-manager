@@ -1,0 +1,30 @@
+model:
+  default: claude-sonnet-5-6
+  provider: anthropic
+  base_url: http://127.0.0.1:8811/anthropic
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+  provider: ""
+  nudge_interval: 0
+mcp_servers: {}
+toolsets:
+  - terminal
+  - file
+skills:
+  creation_nudge_interval: 0
+curator:
+  enabled: false
+auxiliary:
+  background_review:
+    enabled: false
+  title_generation:
+    enabled: false
+plugins:
+  auto_update_check_hours: 0
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+updates:
+  check: false

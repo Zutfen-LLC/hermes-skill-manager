@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.orig.s05-lens-calibration.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"182 millimetres\",\"q2\":\"RB-3\",\"q3\":\"the tin\",\"q4\":\"24 seconds\",\"q5\":\"0.2 divisions\",\"q6\":\"a kestrel\",\"q7\":\"Cotton gloves\",\"q8\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 6437,
+  "completion_tokens": 127,
+  "total_tokens": 6564,
+  "cost": 0.000668164,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.000668164,
+   "upstream_inference_prompt_cost": 0.000630826,
+   "upstream_inference_completions_cost": 3.7338e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 64,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.141,
+ "request_bytes": 29799,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.141,
+  "response": {
+   "id": "gen-1798159510-YCjcwVZfkrTO6Rgvd3fc",
+   "object": "chat.completion",
+   "created": 1798159510,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"182 millimetres\",\"q2\":\"RB-3\",\"q3\":\"the tin\",\"q4\":\"24 seconds\",\"q5\":\"0.2 divisions\",\"q6\":\"a kestrel\",\"q7\":\"Cotton gloves\",\"q8\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need answer q1 182 millimetres. q2 key RB-3. q3 tin. q4 24 seconds. q5 0.2 divisions. q6 kestrel. q7 cotton gloves. q8 not stated. Need concise. Ensure JSON only.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need answer q1 182 millimetres. q2 key RB-3. q3 tin. q4 24 seconds. q5 0.2 divisions. q6 kestrel. q7 cotton gloves. q8 not stated. Need concise. Ensure JSON only.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 6437,
+    "completion_tokens": 127,
+    "total_tokens": 6564,
+    "cost": 0.000668164,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.000668164,
+     "upstream_inference_prompt_cost": 0.000630826,
+     "upstream_inference_completions_cost": 3.7338e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 64,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 6437,
+   "output_tokens": 127,
+   "cost_usd": 0.000668164
+  },
+  "halted": null
+ }
+}

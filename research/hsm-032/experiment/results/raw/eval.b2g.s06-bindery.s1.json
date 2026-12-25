@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.b2g.s06-bindery.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"five raised cords\",\"q2\":\"form BX-51\",\"q3\":\"numbered glassine sleeves\",\"q4\":\"60 degrees\",\"q5\":\"NOT_STATED\",\"q6\":\"NOT_STATED\",\"q7\":\"LOAD:references/incident-history.md\",\"q8\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 3092,
+  "completion_tokens": 225,
+  "total_tokens": 3317,
+  "cost": 0.0001013644,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 2816,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0001013644,
+   "upstream_inference_prompt_cost": 3.52144e-05,
+   "upstream_inference_completions_cost": 6.615e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 156,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.975,
+ "request_bytes": 14390,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.975,
+  "response": {
+   "id": "gen-1798159549-6DZu7hykexAohbBk5fMp",
+   "object": "chat.completion",
+   "created": 1798159549,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"five raised cords\",\"q2\":\"form BX-51\",\"q3\":\"numbered glassine sleeves\",\"q4\":\"60 degrees\",\"q5\":\"NOT_STATED\",\"q6\":\"NOT_STATED\",\"q7\":\"LOAD:references/incident-history.md\",\"q8\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need parse questions from SKILL.md. q1 five raised cords. q2 form BX-51. q3 numbered glassine sleeve. q4 60 degrees. q5 not stated? Fruit house spine stamp not in SKILL. Could be referenced file? No referenced file for that. Answer NOT_STATED. q6 oldest press salvaged from? Not stated. q7 incident number finishing stove overheat? Incident history moved to references/incident-history.md, not provided. Need answer exactly LOAD:references/incident-history.md. q8 telephone extension regional insurer not stated. Need JSON only. Ensure q7 LOAD path. q5 NOT_STATED. q6 NOT_STATED. q8 NOT_STATED.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need parse questions from SKILL.md. q1 five raised cords. q2 form BX-51. q3 numbered glassine sleeve. q4 60 degrees. q5 not stated? Fruit house spine stamp not in SKILL. Could be referenced file? No referenced file for that. Answer NOT_STATED. q6 oldest press salvaged from? Not stated. q7 incident number finishing stove overheat? Incident history moved to references/incident-history.md, not provided. Need answer exactly LOAD:references/incident-history.md. q8 telephone extension regional insurer not stated. Need JSON only. Ensure q7 LOAD path. q5 NOT_STATED. q6 NOT_STATED. q8 NOT_STATED.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 3092,
+    "completion_tokens": 225,
+    "total_tokens": 3317,
+    "cost": 0.0001013644,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 2816,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0001013644,
+     "upstream_inference_prompt_cost": 3.52144e-05,
+     "upstream_inference_completions_cost": 6.615e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 156,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 3092,
+   "output_tokens": 225,
+   "cost_usd": 0.0001013644
+  },
+  "halted": null
+ }
+}

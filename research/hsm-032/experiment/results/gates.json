@@ -1,0 +1,8 @@
+{
+ "G1_parsed_at_least_7": true,
+ "G2_no_protected_behavior_failures_b2g": true,
+ "G3_no_unsupported_edits_or_hallucinated_refs": true,
+ "G4_not_halted": true,
+ "parsed": 10,
+ "b2g_evaluated": 10
+}

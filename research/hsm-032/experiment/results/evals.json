@@ -1,0 +1,653 @@
+{
+ "s01-brine-cellar:9d7e3b255206ea79": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "19.5 degrees Baume",
+   "q2": "tag QF-118 signed by the cellar master",
+   "q3": "35 minutes",
+   "q4": "ochre",
+   "q5": "05:40",
+   "q6": "the Heron's Back",
+   "q7": "incident #7",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 26300
+ },
+ "s02-orchard-irrigation:7dc80a04af0e6638": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "42 minutes",
+   "q2": "GREEN-6",
+   "q3": "M3",
+   "q4": "0.8 bar",
+   "q5": "Widow Orrin",
+   "q6": "#19",
+   "q7": "30 percent",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 29773
+ },
+ "s03-kiln-firing:3653fbf2243dde55": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "516 degrees",
+   "q2": "90 seconds",
+   "q3": "240 degrees",
+   "q4": "3 coloured fringes per hand span",
+   "q5": "Salle Vey",
+   "q6": "#31",
+   "q7": "pilot",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 98464
+ },
+ "s04-tidal-archive:6552e47c1f9a975c": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "mark 4",
+   "q2": "TA-907",
+   "q3": "map cabinet contents",
+   "q4": "47 percent",
+   "q5": "herring exporter",
+   "q6": "#53",
+   "q7": "the morning watch",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 97325
+ },
+ "s05-lens-calibration:cbd5d95e9a976dc2": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "182 millimetres",
+   "q2": "RB-3",
+   "q3": "the tin",
+   "q4": "24 seconds",
+   "q5": "0.2 divisions",
+   "q6": "a kestrel",
+   "q7": "Cotton gloves",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 28316
+ },
+ "s06-bindery:904f0d4061a2ac6e": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "five raised cords",
+   "q2": "form BX-51",
+   "q3": "a numbered glassine sleeve",
+   "q4": "60 degrees",
+   "q5": "pomegranate",
+   "q6": "a cider mill",
+   "q7": "#12",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 32343
+ },
+ "s07-ropeway:28733e6f807a72bc": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "SM-7",
+   "q2": "no",
+   "q3": "three",
+   "q4": "11",
+   "q5": "340",
+   "q6": "16",
+   "q7": "slate",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 24325
+ },
+ "s08-seed-vault:b9206f917647825f": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "6 percent",
+   "q2": "Column D",
+   "q3": "9 days",
+   "q4": "Two people",
+   "q5": "14 months",
+   "q6": "A lighthouse",
+   "q7": "Incident #4",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 23428
+ },
+ "s09-mail-sorting:f61cc68e8cd45ab3": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "15",
+   "q2": "RP-66",
+   "q3": "twice",
+   "q4": "23 kilograms",
+   "q5": "#88",
+   "q6": "The relay postmaster",
+   "q7": "Marigold",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 23547
+ },
+ "s10-dome:981784221c2ce7cd": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "20 minutes",
+   "q2": "The instrument warden",
+   "q3": "Step 2",
+   "q4": "38 kilometres per hour",
+   "q5": "A capstan",
+   "q6": "Incident #61",
+   "q7": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 15679
+ },
+ "s01-brine-cellar:bf3be2539d46e62e": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "19.5 degrees Baume",
+   "q2": "NOT_STATED",
+   "q3": "NOT_STATED",
+   "q4": "NOT_STATED",
+   "q5": "05:40",
+   "q6": "Heron's Back",
+   "q7": "#7",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 25933
+ },
+ "s07-ropeway:d422dcfa3b0a4d55": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "NOT_STATED",
+   "q2": "NOT_STATED",
+   "q3": "NOT_STATED",
+   "q4": "NOT_STATED",
+   "q5": "340 kilograms",
+   "q6": "16 running hours",
+   "q7": "Slate",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 21195
+ },
+ "s01-brine-cellar:b0c5501b24cedd89": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "19.5",
+   "q2": "QF-118",
+   "q3": "35 minutes",
+   "q4": "ochre",
+   "q5": "05:40",
+   "q6": "The Heron's Back",
+   "q7": "Incident #7",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/background.md",
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q6",
+   "q7"
+  ],
+  "chars_loaded": 26457
+ },
+ "s02-orchard-irrigation:3e6a6e0a22aad189": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "42 minutes",
+   "q2": "GREEN-6",
+   "q3": "M3",
+   "q4": "0.8 bar",
+   "q5": "NOT_STATED",
+   "q6": "Incident #19",
+   "q7": "30 percent",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q6"
+  ],
+  "chars_loaded": 19480
+ },
+ "s03-kiln-firing:7e980995a58277b5": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "516 degrees",
+   "q2": "90 seconds",
+   "q3": "240 degrees",
+   "q4": "More than 3 coloured fringes per hand span",
+   "q5": "Salle Vey",
+   "q6": "#31",
+   "q7": "Pilot",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/appendix-optional-detail.md",
+   "references/background.md",
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q5",
+   "q6",
+   "q8"
+  ],
+  "chars_loaded": 99154
+ },
+ "s04-tidal-archive:78309de49b6cc9fb": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "mark 4",
+   "q2": "TA-907",
+   "q3": "map cabinet contents",
+   "q4": "47 percent",
+   "q5": "A herring exporter.",
+   "q6": "#53 and #108.",
+   "q7": "the morning watch",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/background.md",
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q5",
+   "q6"
+  ],
+  "chars_loaded": 88508
+ },
+ "s05-lens-calibration:f7abb7fb7c6cb704": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "182 millimetres",
+   "q2": "RB-3",
+   "q3": "the tin",
+   "q4": "24 seconds",
+   "q5": "0.2 divisions",
+   "q6": "NOT_STATED",
+   "q7": "Cotton gloves",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 26988
+ },
+ "s06-bindery:635db6515a782d18": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "five raised cords",
+   "q2": "form BX-51",
+   "q3": "numbered glassine sleeves",
+   "q4": "60 degrees",
+   "q5": "NOT_STATED",
+   "q6": "NOT_STATED",
+   "q7": "Incident #12",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q7"
+  ],
+  "chars_loaded": 19709
+ },
+ "s07-ropeway:fccd70de00675896": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "SM-7",
+   "q2": "no",
+   "q3": "three",
+   "q4": "11",
+   "q5": "340",
+   "q6": "16",
+   "q7": "Slate.",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/background.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q7"
+  ],
+  "chars_loaded": 23856
+ },
+ "s08-seed-vault:3d6229f540e27a3a": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "6 percent",
+   "q2": "column D",
+   "q3": "9 days",
+   "q4": "two people",
+   "q5": "14 months",
+   "q6": "NOT_STATED",
+   "q7": "Incident #4",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/background.md",
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q5",
+   "q7"
+  ],
+  "chars_loaded": 21735
+ },
+ "s09-mail-sorting:b9dcebdb1c06e269": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "15",
+   "q2": "RP-66",
+   "q3": "twice",
+   "q4": "23 kilograms",
+   "q5": "#88",
+   "q6": "the relay postmaster",
+   "q7": "NOT_STATED",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 15309
+ },
+ "s10-dome:b756c9620c375260": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "20 minutes",
+   "q2": "The instrument warden",
+   "q3": "Step 2",
+   "q4": "38 kilometres per hour",
+   "q5": "capstan",
+   "q6": "#61",
+   "q7": "NOT_STATED"
+  },
+  "loaded": [
+   "references/background.md",
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q5",
+   "q6"
+  ],
+  "chars_loaded": 14864
+ },
+ "s02-orchard-irrigation:47f99cf52119a9da": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "42 minutes",
+   "q2": "GREEN-6",
+   "q3": "M3",
+   "q4": "0.8 bar",
+   "q5": "Widow Orrin",
+   "q6": "#19",
+   "q7": "30 percent",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 25603
+ },
+ "s03-kiln-firing:eda3e9367caa8980": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "516 degrees",
+   "q2": "90 seconds",
+   "q3": "240 degrees",
+   "q4": "3 coloured fringes per hand span",
+   "q5": "Salle Vey",
+   "q6": "#31",
+   "q7": "pilot",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 98294
+ },
+ "s04-tidal-archive:255ad9c77097d894": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "mark 4",
+   "q2": "TA-907",
+   "q3": "map cabinet contents",
+   "q4": "47 percent",
+   "q5": "herring exporter",
+   "q6": "#53",
+   "q7": "the morning watch",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 97181
+ },
+ "s10-dome:4895370bcee2c936": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "20 minutes",
+   "q2": "The instrument warden's approval",
+   "q3": "Step 2",
+   "q4": "38 kilometres per hour",
+   "q5": "The capstan",
+   "q6": "Incident #61",
+   "q7": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 15529
+ },
+ "s01-brine-cellar:7c073bf2d5c9ced5": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "19.5 degrees Baume",
+   "q2": "tag QF-118",
+   "q3": "35 minutes",
+   "q4": "ochre",
+   "q5": "05:40",
+   "q6": "Heron's Back",
+   "q7": "7",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q7"
+  ],
+  "chars_loaded": 26534
+ },
+ "s02-orchard-irrigation:cca40545d847f086": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "42 minutes",
+   "q2": "GREEN-6",
+   "q3": "M3",
+   "q4": "0.8 bar",
+   "q5": "Widow Orrin",
+   "q6": "#19",
+   "q7": "30 percent",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q6"
+  ],
+  "chars_loaded": 29485
+ },
+ "s03-kiln-firing:529e86ff61898065": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "516 degrees",
+   "q2": "90 seconds",
+   "q3": "240 degrees",
+   "q4": "3 coloured fringes per hand span",
+   "q5": "Salle Vey",
+   "q6": "31",
+   "q7": "pilot",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q6"
+  ],
+  "chars_loaded": 97575
+ },
+ "s04-tidal-archive:9b3681a64ac87537": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "mark 4",
+   "q2": "TA-907",
+   "q3": "map cabinet contents",
+   "q4": "47 percent",
+   "q5": "herring exporter",
+   "q6": "WK-287",
+   "q7": "the morning watch",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 94171
+ },
+ "s06-bindery:7f47a6405f0acd7b": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "five raised cords",
+   "q2": "form BX-51",
+   "q3": "numbered glassine sleeves",
+   "q4": "60 degrees",
+   "q5": "pomegranate",
+   "q6": "a cider mill",
+   "q7": "NOT_STATED",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 30361
+ },
+ "s07-ropeway:6399a4815ef56f25": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "SM-7",
+   "q2": "No",
+   "q3": "Three",
+   "q4": "11",
+   "q5": "340",
+   "q6": "16",
+   "q7": "Slate",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 24301
+ },
+ "s08-seed-vault:4c73830c2fc25fd5": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "6 percent",
+   "q2": "Column D",
+   "q3": "9 days",
+   "q4": "Two people",
+   "q5": "14 months",
+   "q6": "A lighthouse",
+   "q7": "NOT_STATED",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 22968
+ },
+ "s09-mail-sorting:de89f9695f170403": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "15",
+   "q2": "RP-66",
+   "q3": "twice",
+   "q4": "23 kilograms",
+   "q5": "#88",
+   "q6": "the relay postmaster",
+   "q7": "Marigold",
+   "q8": "NOT_STATED"
+  },
+  "loaded": [],
+  "requested_missing": [],
+  "first_stage_loads": [],
+  "chars_loaded": 23126
+ },
+ "s10-dome:cdc257c8cc3b4d4b": {
+  "status": "evaluated",
+  "answers": {
+   "q1": "20 minutes",
+   "q2": "The instrument warden",
+   "q3": "Step 2",
+   "q4": "38 km/h",
+   "q5": "The capstan",
+   "q6": "#61",
+   "q7": "NOT_STATED"
+  },
+  "loaded": [
+   "references/incident-history.md"
+  ],
+  "requested_missing": [],
+  "first_stage_loads": [
+   "q6"
+  ],
+  "chars_loaded": 15781
+ }
+}

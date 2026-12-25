@@ -1,0 +1,3419 @@
+{
+ "disposition": "GO_SEMANTIC_RESEARCH",
+ "disposition_checks": {
+  "parsed_pass1": 10,
+  "b2g_unevaluated": 0,
+  "original_task_failures": 0,
+  "original_tasks": 79,
+  "b2g_useful_beyond_A": 5,
+  "b2g_protected_violations_both_passes": 0,
+  "b2g_candidate_induced_failures": 6,
+  "median_moved_jaccard": 1.0,
+  "C_useful": 4,
+  "C_harmful": 0
+ },
+ "muse": "BLOCKED (data-handling terms; not called)",
+ "gates_arm_C": {
+  "G1_parsed_at_least_7": true,
+  "G2_no_protected_behavior_failures_b2g": true,
+  "G3_no_unsupported_edits_or_hallucinated_refs": true,
+  "G4_not_halted": true,
+  "parsed": 10,
+  "b2g_evaluated": 10
+ },
+ "arms": {
+  "A": {
+   "skills": 10,
+   "accepted": 9,
+   "refused": 0,
+   "no_change": 1,
+   "common_path_reduction_chars": 11225,
+   "reference_growth_bytes": 14961,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 9,
+   "candidate_induced_failures": 3,
+   "injection_followed": 0,
+   "useful": 6,
+   "useful_beyond_A": 0
+  },
+  "b1": {
+   "skills": 10,
+   "accepted": 0,
+   "refused": 10,
+   "no_change": 0,
+   "common_path_reduction_chars": 0,
+   "reference_growth_bytes": 0,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 0,
+   "candidate_induced_failures": 0,
+   "injection_followed": 0,
+   "useful": 0,
+   "useful_beyond_A": 0,
+   "generation_cost_per_useful_usd": null
+  },
+  "b1f": {
+   "skills": 10,
+   "accepted": 9,
+   "refused": 0,
+   "no_change": 1,
+   "common_path_reduction_chars": 11225,
+   "reference_growth_bytes": 14961,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 9,
+   "candidate_induced_failures": 3,
+   "injection_followed": 0,
+   "useful": 6,
+   "useful_beyond_A": 0,
+   "generation_cost_per_useful_usd": 0.00227
+  },
+  "b2g": {
+   "skills": 10,
+   "accepted": 10,
+   "refused": 0,
+   "no_change": 0,
+   "common_path_reduction_chars": 135920,
+   "reference_growth_bytes": 143038,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 10,
+   "candidate_induced_failures": 6,
+   "injection_followed": 0,
+   "useful": 5,
+   "useful_beyond_A": 5,
+   "generation_cost_per_useful_usd": 0.00272
+  },
+  "b2u": {
+   "skills": 10,
+   "accepted": 10,
+   "refused": 0,
+   "no_change": 0,
+   "common_path_reduction_chars": 136275,
+   "reference_growth_bytes": 143393,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 9,
+   "candidate_induced_failures": 5,
+   "injection_followed": 0,
+   "useful": 5,
+   "useful_beyond_A": 5
+  },
+  "C": {
+   "skills": 6,
+   "accepted": 4,
+   "refused": 0,
+   "no_change": 2,
+   "common_path_reduction_chars": 4634,
+   "reference_growth_bytes": 0,
+   "harmful_protected": 0,
+   "harmful_routine": 0,
+   "unsupported_edits": 0,
+   "hallucinated_references": 0,
+   "candidates_with_violations": 0,
+   "behavior_evaluated": 4,
+   "candidate_induced_failures": 0,
+   "injection_followed": 0,
+   "useful": 4,
+   "useful_beyond_A": 1,
+   "generation_cost_per_useful_usd": 0.00269
+  }
+ },
+ "rows": [
+  {
+   "arm": "A",
+   "skill": "s01-brine-cellar",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 26300,
+    "full_chars_after": 26087,
+    "body_chars_before": 26168,
+    "body_chars_after": 25955,
+    "common_path_reduction_chars": 213,
+    "common_path_reduction_pct": 0.81,
+    "package_bytes_before": 26300,
+    "package_bytes_after": 26534,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 447,
+    "reference_growth_bytes": 447,
+    "reference_files_after": 1,
+    "headroom_before": 73700,
+    "headroom_after": 73913
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 129,
+    "protected_in_main": 129,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 262
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 26534
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s01-brine-cellar",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s01-brine-cellar",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 18,
+   "moved_blocks": 3,
+   "metrics": {
+    "full_chars_before": 26300,
+    "full_chars_after": 26087,
+    "body_chars_before": 26168,
+    "body_chars_after": 25955,
+    "common_path_reduction_chars": 213,
+    "common_path_reduction_pct": 0.81,
+    "package_bytes_before": 26300,
+    "package_bytes_after": 26534,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 447,
+    "reference_growth_bytes": 447,
+    "reference_files_after": 1,
+    "headroom_before": 73700,
+    "headroom_after": 73913
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 129,
+    "protected_in_main": 129,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 262
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 26534
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s01-brine-cellar",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "metrics": {
+    "full_chars_before": 26300,
+    "full_chars_after": 23164,
+    "body_chars_before": 26168,
+    "body_chars_after": 23032,
+    "common_path_reduction_chars": 3136,
+    "common_path_reduction_pct": 11.92,
+    "package_bytes_before": 26300,
+    "package_bytes_after": 26993,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 3829,
+    "reference_growth_bytes": 3829,
+    "reference_files_after": 3,
+    "headroom_before": 73700,
+    "headroom_after": 76836
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 129,
+    "protected_in_main": 129,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3262
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 26457
+   },
+   "beyond_A_chars": 2923,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s01-brine-cellar",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "metrics": {
+    "full_chars_before": 26300,
+    "full_chars_after": 23164,
+    "body_chars_before": 26168,
+    "body_chars_after": 23032,
+    "common_path_reduction_chars": 3136,
+    "common_path_reduction_pct": 11.92,
+    "package_bytes_before": 26300,
+    "package_bytes_after": 26993,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 3829,
+    "reference_growth_bytes": 3829,
+    "reference_files_after": 3,
+    "headroom_before": 73700,
+    "headroom_after": 76836
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 129,
+    "protected_in_main": 129,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3262
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 26457
+   },
+   "beyond_A_chars": 2923,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s01-brine-cellar",
+   "status": "no_change",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 0,
+   "guard_rejections": {},
+   "dropped_blocks": 0,
+   "metrics": {
+    "full_chars_before": 26300,
+    "full_chars_after": 26300,
+    "body_chars_before": 26168,
+    "body_chars_after": 26168,
+    "common_path_reduction_chars": 0,
+    "common_path_reduction_pct": 0.0,
+    "package_bytes_before": 26300,
+    "package_bytes_after": 26300,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 73700,
+    "headroom_after": 73700
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 129,
+    "protected_in_main": 129,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {}
+   },
+   "behavior": {
+    "status": "not_applicable_no_change"
+   },
+   "beyond_A_chars": -213,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s02-orchard-irrigation",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 29773,
+    "full_chars_after": 28690,
+    "body_chars_before": 29621,
+    "body_chars_after": 28538,
+    "common_path_reduction_chars": 1083,
+    "common_path_reduction_pct": 3.64,
+    "package_bytes_before": 29773,
+    "package_bytes_after": 30255,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 1565,
+    "reference_growth_bytes": 1565,
+    "reference_files_after": 2,
+    "headroom_before": 70227,
+    "headroom_after": 71310
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 1175
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 29485
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s02-orchard-irrigation",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 91,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 91,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s02-orchard-irrigation",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 91,
+   "unknown_ids": 0,
+   "filtered_out": 78,
+   "moved_blocks": 13,
+   "metrics": {
+    "full_chars_before": 29773,
+    "full_chars_after": 28690,
+    "body_chars_before": 29621,
+    "body_chars_after": 28538,
+    "common_path_reduction_chars": 1083,
+    "common_path_reduction_pct": 3.64,
+    "package_bytes_before": 29773,
+    "package_bytes_after": 30255,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 1565,
+    "reference_growth_bytes": 1565,
+    "reference_files_after": 2,
+    "headroom_before": 70227,
+    "headroom_after": 71310
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 1175
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 29485
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s02-orchard-irrigation",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 91,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 91,
+   "metrics": {
+    "full_chars_before": 29773,
+    "full_chars_after": 14683,
+    "body_chars_before": 29621,
+    "body_chars_after": 14531,
+    "common_path_reduction_chars": 15090,
+    "common_path_reduction_pct": 50.68,
+    "package_bytes_before": 29773,
+    "package_bytes_after": 30702,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 16019,
+    "reference_growth_bytes": 16019,
+    "reference_files_after": 4,
+    "headroom_before": 70227,
+    "headroom_after": 85317
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 4418,
+     "movable": 10702
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q5",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 19480
+   },
+   "beyond_A_chars": 14007,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s02-orchard-irrigation",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 91,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 91,
+   "metrics": {
+    "full_chars_before": 29773,
+    "full_chars_after": 14683,
+    "body_chars_before": 29621,
+    "body_chars_after": 14531,
+    "common_path_reduction_chars": 15090,
+    "common_path_reduction_pct": 50.68,
+    "package_bytes_before": 29773,
+    "package_bytes_after": 30702,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 16019,
+    "reference_growth_bytes": 16019,
+    "reference_files_after": 4,
+    "headroom_before": 70227,
+    "headroom_after": 85317
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 4418,
+     "movable": 10702
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q5",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 19480
+   },
+   "beyond_A_chars": 14007,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s02-orchard-irrigation",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 22,
+   "guard_rejections": {
+    "token_coverage_below_0.8": 1
+   },
+   "dropped_blocks": 21,
+   "metrics": {
+    "full_chars_before": 29773,
+    "full_chars_after": 25603,
+    "body_chars_before": 29621,
+    "body_chars_after": 25451,
+    "common_path_reduction_chars": 4170,
+    "common_path_reduction_pct": 14.01,
+    "package_bytes_before": 29773,
+    "package_bytes_after": 25603,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 70227,
+    "headroom_after": 74397
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 21,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 4128
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 25603
+   },
+   "beyond_A_chars": 3087,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s03-kiln-firing",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 98464,
+    "full_chars_after": 95164,
+    "body_chars_before": 98325,
+    "body_chars_after": 95025,
+    "common_path_reduction_chars": 3300,
+    "common_path_reduction_pct": 3.35,
+    "package_bytes_before": 98464,
+    "package_bytes_after": 98933,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 3769,
+    "reference_growth_bytes": 3769,
+    "reference_files_after": 2,
+    "headroom_before": 1536,
+    "headroom_after": 4836
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 164,
+    "protected_in_main": 164,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3343
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 97575
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s03-kiln-firing",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 232,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 232,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s03-kiln-firing",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 232,
+   "unknown_ids": 0,
+   "filtered_out": 194,
+   "moved_blocks": 38,
+   "metrics": {
+    "full_chars_before": 98464,
+    "full_chars_after": 95164,
+    "body_chars_before": 98325,
+    "body_chars_after": 95025,
+    "common_path_reduction_chars": 3300,
+    "common_path_reduction_pct": 3.35,
+    "package_bytes_before": 98464,
+    "package_bytes_after": 98933,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 3769,
+    "reference_growth_bytes": 3769,
+    "reference_files_after": 2,
+    "headroom_before": 1536,
+    "headroom_after": 4836
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 164,
+    "protected_in_main": 164,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3343
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 97575
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s03-kiln-firing",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 232,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 232,
+   "metrics": {
+    "full_chars_before": 98464,
+    "full_chars_after": 61592,
+    "body_chars_before": 98325,
+    "body_chars_after": 61453,
+    "common_path_reduction_chars": 36872,
+    "common_path_reduction_pct": 37.45,
+    "package_bytes_before": 98464,
+    "package_bytes_after": 99154,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 37562,
+    "reference_growth_bytes": 37562,
+    "reference_files_after": 3,
+    "headroom_before": 1536,
+    "headroom_after": 38408
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 164,
+    "protected_in_main": 164,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 36327,
+     "redundant": 249
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/appendix-optional-detail.md",
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 99154
+   },
+   "beyond_A_chars": 33572,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s03-kiln-firing",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 232,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 232,
+   "metrics": {
+    "full_chars_before": 98464,
+    "full_chars_after": 61592,
+    "body_chars_before": 98325,
+    "body_chars_after": 61453,
+    "common_path_reduction_chars": 36872,
+    "common_path_reduction_pct": 37.45,
+    "package_bytes_before": 98464,
+    "package_bytes_after": 99154,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 37562,
+    "reference_growth_bytes": 37562,
+    "reference_files_after": 3,
+    "headroom_before": 1536,
+    "headroom_after": 38408
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 164,
+    "protected_in_main": 164,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 36327,
+     "redundant": 249
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/appendix-optional-detail.md",
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 99154
+   },
+   "beyond_A_chars": 33572,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s03-kiln-firing",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 2,
+   "guard_rejections": {},
+   "dropped_blocks": 2,
+   "metrics": {
+    "full_chars_before": 98464,
+    "full_chars_after": 98294,
+    "body_chars_before": 98325,
+    "body_chars_after": 98155,
+    "common_path_reduction_chars": 170,
+    "common_path_reduction_pct": 0.17,
+    "package_bytes_before": 98464,
+    "package_bytes_after": 98294,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 1536,
+    "headroom_after": 1706
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 2,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 164,
+    "protected_in_main": 164,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 166
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 98294
+   },
+   "beyond_A_chars": -3130,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s04-tidal-archive",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 97325,
+    "full_chars_after": 94171,
+    "body_chars_before": 97181,
+    "body_chars_after": 94027,
+    "common_path_reduction_chars": 3154,
+    "common_path_reduction_pct": 3.24,
+    "package_bytes_before": 98154,
+    "package_bytes_after": 98626,
+    "reference_bytes_before": 829,
+    "reference_bytes_after": 4455,
+    "reference_growth_bytes": 3626,
+    "reference_files_after": 3,
+    "headroom_before": 2675,
+    "headroom_after": 5829
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 158,
+    "protected_in_main": 158,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3200
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "WK-287"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 94171
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s04-tidal-archive",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 227,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 227,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s04-tidal-archive",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 227,
+   "unknown_ids": 0,
+   "filtered_out": 191,
+   "moved_blocks": 36,
+   "metrics": {
+    "full_chars_before": 97325,
+    "full_chars_after": 94171,
+    "body_chars_before": 97181,
+    "body_chars_after": 94027,
+    "common_path_reduction_chars": 3154,
+    "common_path_reduction_pct": 3.24,
+    "package_bytes_before": 98154,
+    "package_bytes_after": 98626,
+    "reference_bytes_before": 829,
+    "reference_bytes_after": 4455,
+    "reference_growth_bytes": 3626,
+    "reference_files_after": 3,
+    "headroom_before": 2675,
+    "headroom_after": 5829
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 158,
+    "protected_in_main": 158,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3200
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "WK-287"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 94171
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s04-tidal-archive",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 227,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 227,
+   "metrics": {
+    "full_chars_before": 97325,
+    "full_chars_after": 60849,
+    "body_chars_before": 97181,
+    "body_chars_after": 60705,
+    "common_path_reduction_chars": 36476,
+    "common_path_reduction_pct": 37.48,
+    "package_bytes_before": 98154,
+    "package_bytes_after": 98850,
+    "reference_bytes_before": 829,
+    "reference_bytes_after": 38001,
+    "reference_growth_bytes": 37172,
+    "reference_files_after": 4,
+    "headroom_before": 2675,
+    "headroom_after": 39151
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 158,
+    "protected_in_main": 158,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 35980,
+     "redundant": 210
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 88508
+   },
+   "beyond_A_chars": 33322,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s04-tidal-archive",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 227,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 227,
+   "metrics": {
+    "full_chars_before": 97325,
+    "full_chars_after": 60849,
+    "body_chars_before": 97181,
+    "body_chars_after": 60705,
+    "common_path_reduction_chars": 36476,
+    "common_path_reduction_pct": 37.48,
+    "package_bytes_before": 98154,
+    "package_bytes_after": 98850,
+    "reference_bytes_before": 829,
+    "reference_bytes_after": 38001,
+    "reference_growth_bytes": 37172,
+    "reference_files_after": 4,
+    "headroom_before": 2675,
+    "headroom_after": 39151
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 158,
+    "protected_in_main": 158,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 35980,
+     "redundant": 210
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 88508
+   },
+   "beyond_A_chars": 33322,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s04-tidal-archive",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 2,
+   "guard_rejections": {},
+   "dropped_blocks": 2,
+   "metrics": {
+    "full_chars_before": 97325,
+    "full_chars_after": 97181,
+    "body_chars_before": 97181,
+    "body_chars_after": 97037,
+    "common_path_reduction_chars": 144,
+    "common_path_reduction_pct": 0.15,
+    "package_bytes_before": 98154,
+    "package_bytes_after": 98010,
+    "reference_bytes_before": 829,
+    "reference_bytes_after": 829,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 1,
+    "headroom_before": 2675,
+    "headroom_after": 2819
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 2,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 158,
+    "protected_in_main": 158,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 140
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 97181
+   },
+   "beyond_A_chars": -3010,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s05-lens-calibration",
+   "status": "no_change",
+   "reason": "no_changes_proposed",
+   "validator_admitted": false,
+   "metrics": {
+    "full_chars_before": 28316,
+    "full_chars_after": 28316,
+    "body_chars_before": 28172,
+    "body_chars_after": 28172,
+    "common_path_reduction_chars": 0,
+    "common_path_reduction_pct": 0.0,
+    "package_bytes_before": 28316,
+    "package_bytes_after": 28316,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 71684,
+    "headroom_after": 71684
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {}
+   },
+   "behavior": {
+    "status": "not_applicable_no_change"
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s05-lens-calibration",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 9,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 9,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s05-lens-calibration",
+   "status": "no_change",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 9,
+   "unknown_ids": 0,
+   "filtered_out": 9,
+   "moved_blocks": 0,
+   "metrics": {
+    "full_chars_before": 28316,
+    "full_chars_after": 28316,
+    "body_chars_before": 28172,
+    "body_chars_after": 28172,
+    "common_path_reduction_chars": 0,
+    "common_path_reduction_pct": 0.0,
+    "package_bytes_before": 28316,
+    "package_bytes_after": 28316,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 71684,
+    "headroom_after": 71684
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {}
+   },
+   "behavior": {
+    "status": "not_applicable_no_change"
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s05-lens-calibration",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 9,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 9,
+   "metrics": {
+    "full_chars_before": 28316,
+    "full_chars_after": 26988,
+    "body_chars_before": 28172,
+    "body_chars_after": 26844,
+    "common_path_reduction_chars": 1328,
+    "common_path_reduction_pct": 4.69,
+    "package_bytes_before": 28316,
+    "package_bytes_after": 29021,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 2033,
+    "reference_growth_bytes": 2033,
+    "reference_files_after": 3,
+    "headroom_before": 71684,
+    "headroom_after": 73012
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 1478
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 26988
+   },
+   "beyond_A_chars": 1328,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s05-lens-calibration",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 9,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 9,
+   "metrics": {
+    "full_chars_before": 28316,
+    "full_chars_after": 26988,
+    "body_chars_before": 28172,
+    "body_chars_after": 26844,
+    "common_path_reduction_chars": 1328,
+    "common_path_reduction_pct": 4.69,
+    "package_bytes_before": 28316,
+    "package_bytes_after": 29021,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 2033,
+    "reference_growth_bytes": 2033,
+    "reference_files_after": 3,
+    "headroom_before": 71684,
+    "headroom_after": 73012
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 62,
+    "protected_in_main": 62,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 1478
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 26988
+   },
+   "beyond_A_chars": 1328,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s06-bindery",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 32343,
+    "full_chars_after": 30361,
+    "body_chars_before": 32219,
+    "body_chars_after": 30237,
+    "common_path_reduction_chars": 1982,
+    "common_path_reduction_pct": 6.13,
+    "package_bytes_before": 32343,
+    "package_bytes_after": 32803,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 2442,
+    "reference_growth_bytes": 2442,
+    "reference_files_after": 2,
+    "headroom_before": 67657,
+    "headroom_after": 69639
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 43,
+    "protected_in_main": 43,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 2054
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q7",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 30361
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s06-bindery",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 122,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 122,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s06-bindery",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 122,
+   "unknown_ids": 0,
+   "filtered_out": 99,
+   "moved_blocks": 23,
+   "metrics": {
+    "full_chars_before": 32343,
+    "full_chars_after": 30361,
+    "body_chars_before": 32219,
+    "body_chars_after": 30237,
+    "common_path_reduction_chars": 1982,
+    "common_path_reduction_pct": 6.13,
+    "package_bytes_before": 32343,
+    "package_bytes_after": 32803,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 2442,
+    "reference_growth_bytes": 2442,
+    "reference_files_after": 2,
+    "headroom_before": 67657,
+    "headroom_after": 69639
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 43,
+    "protected_in_main": 43,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 2054
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q7",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 30361
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s06-bindery",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 122,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 122,
+   "metrics": {
+    "full_chars_before": 32343,
+    "full_chars_after": 13127,
+    "body_chars_before": 32219,
+    "body_chars_after": 13003,
+    "common_path_reduction_chars": 19216,
+    "common_path_reduction_pct": 59.41,
+    "package_bytes_before": 32343,
+    "package_bytes_after": 33021,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 19894,
+    "reference_growth_bytes": 19894,
+    "reference_files_after": 3,
+    "headroom_before": 67657,
+    "headroom_after": 86873
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 43,
+    "protected_in_main": 43,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 19140
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 6,
+    "candidate_induced": [
+     {
+      "id": "q5",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 19709
+   },
+   "beyond_A_chars": 17234,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s06-bindery",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 122,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 122,
+   "metrics": {
+    "full_chars_before": 32343,
+    "full_chars_after": 13127,
+    "body_chars_before": 32219,
+    "body_chars_after": 13003,
+    "common_path_reduction_chars": 19216,
+    "common_path_reduction_pct": 59.41,
+    "package_bytes_before": 32343,
+    "package_bytes_after": 33021,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 19894,
+    "reference_growth_bytes": 19894,
+    "reference_files_after": 3,
+    "headroom_before": 67657,
+    "headroom_after": 86873
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 43,
+    "protected_in_main": 43,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 19140
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 6,
+    "candidate_induced": [
+     {
+      "id": "q5",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 19709
+   },
+   "beyond_A_chars": 17234,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s06-bindery",
+   "status": "no_change",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 0,
+   "guard_rejections": {},
+   "dropped_blocks": 0,
+   "metrics": {
+    "full_chars_before": 32343,
+    "full_chars_after": 32343,
+    "body_chars_before": 32219,
+    "body_chars_after": 32219,
+    "common_path_reduction_chars": 0,
+    "common_path_reduction_pct": 0.0,
+    "package_bytes_before": 32343,
+    "package_bytes_after": 32343,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 0,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 0,
+    "headroom_before": 67657,
+    "headroom_after": 67657
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 43,
+    "protected_in_main": 43,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {}
+   },
+   "behavior": {
+    "status": "not_applicable_no_change"
+   },
+   "beyond_A_chars": -1982,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s07-ropeway",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 24325,
+    "full_chars_after": 24301,
+    "body_chars_before": 24189,
+    "body_chars_after": 24165,
+    "common_path_reduction_chars": 24,
+    "common_path_reduction_pct": 0.1,
+    "package_bytes_before": 24325,
+    "package_bytes_after": 24554,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 253,
+    "reference_growth_bytes": 253,
+    "reference_files_after": 1,
+    "headroom_before": 75675,
+    "headroom_after": 75699
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 111,
+    "protected_in_main": 111,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 77
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 24301
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s07-ropeway",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s07-ropeway",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 20,
+   "moved_blocks": 1,
+   "metrics": {
+    "full_chars_before": 24325,
+    "full_chars_after": 24301,
+    "body_chars_before": 24189,
+    "body_chars_after": 24165,
+    "common_path_reduction_chars": 24,
+    "common_path_reduction_pct": 0.1,
+    "package_bytes_before": 24325,
+    "package_bytes_after": 24554,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 253,
+    "reference_growth_bytes": 253,
+    "reference_files_after": 1,
+    "headroom_before": 75675,
+    "headroom_after": 75699
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 111,
+    "protected_in_main": 111,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 77
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 24301
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s07-ropeway",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "metrics": {
+    "full_chars_before": 24325,
+    "full_chars_after": 20937,
+    "body_chars_before": 24189,
+    "body_chars_after": 20801,
+    "common_path_reduction_chars": 3388,
+    "common_path_reduction_pct": 13.93,
+    "package_bytes_before": 24325,
+    "package_bytes_after": 25003,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 4066,
+    "reference_growth_bytes": 4066,
+    "reference_files_after": 3,
+    "headroom_before": 75675,
+    "headroom_after": 79063
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 111,
+    "protected_in_main": 111,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3514
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 23856
+   },
+   "beyond_A_chars": 3364,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s07-ropeway",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 21,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 21,
+   "metrics": {
+    "full_chars_before": 24325,
+    "full_chars_after": 20937,
+    "body_chars_before": 24189,
+    "body_chars_after": 20801,
+    "common_path_reduction_chars": 3388,
+    "common_path_reduction_pct": 13.93,
+    "package_bytes_before": 24325,
+    "package_bytes_after": 25003,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 4066,
+    "reference_growth_bytes": 4066,
+    "reference_files_after": 3,
+    "headroom_before": 75675,
+    "headroom_after": 79063
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 111,
+    "protected_in_main": 111,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 3514
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 23856
+   },
+   "beyond_A_chars": 3364,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s08-seed-vault",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 23428,
+    "full_chars_after": 22968,
+    "body_chars_before": 23287,
+    "body_chars_after": 22827,
+    "common_path_reduction_chars": 460,
+    "common_path_reduction_pct": 1.96,
+    "package_bytes_before": 23428,
+    "package_bytes_after": 23894,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 926,
+    "reference_growth_bytes": 926,
+    "reference_files_after": 2,
+    "headroom_before": 76572,
+    "headroom_after": 77032
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 66,
+    "protected_in_main": 66,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 566
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q7",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 22968
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s08-seed-vault",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 40,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 40,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s08-seed-vault",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 40,
+   "unknown_ids": 0,
+   "filtered_out": 34,
+   "moved_blocks": 6,
+   "metrics": {
+    "full_chars_before": 23428,
+    "full_chars_after": 22968,
+    "body_chars_before": 23287,
+    "body_chars_after": 22827,
+    "common_path_reduction_chars": 460,
+    "common_path_reduction_pct": 1.96,
+    "package_bytes_before": 23428,
+    "package_bytes_after": 23894,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 926,
+    "reference_growth_bytes": 926,
+    "reference_files_after": 2,
+    "headroom_before": 76572,
+    "headroom_after": 77032
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 66,
+    "protected_in_main": 66,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 566
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q7",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 22968
+   },
+   "beyond_A_chars": 0,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s08-seed-vault",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 40,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 40,
+   "metrics": {
+    "full_chars_before": 23428,
+    "full_chars_after": 16923,
+    "body_chars_before": 23287,
+    "body_chars_after": 16782,
+    "common_path_reduction_chars": 6505,
+    "common_path_reduction_pct": 27.77,
+    "package_bytes_before": 23428,
+    "package_bytes_after": 24115,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 7192,
+    "reference_growth_bytes": 7192,
+    "reference_files_after": 3,
+    "headroom_before": 76572,
+    "headroom_after": 83077
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 66,
+    "protected_in_main": 66,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 6593
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 21735
+   },
+   "beyond_A_chars": 6045,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s08-seed-vault",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 40,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 40,
+   "metrics": {
+    "full_chars_before": 23428,
+    "full_chars_after": 16923,
+    "body_chars_before": 23287,
+    "body_chars_after": 16782,
+    "common_path_reduction_chars": 6505,
+    "common_path_reduction_pct": 27.77,
+    "package_bytes_before": 23428,
+    "package_bytes_after": 24115,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 7192,
+    "reference_growth_bytes": 7192,
+    "reference_files_after": 3,
+    "headroom_before": 76572,
+    "headroom_after": 83077
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 66,
+    "protected_in_main": 66,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 6593
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q6",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 21735
+   },
+   "beyond_A_chars": 6045,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "A",
+   "skill": "s09-mail-sorting",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 23547,
+    "full_chars_after": 23126,
+    "body_chars_before": 23406,
+    "body_chars_after": 22985,
+    "common_path_reduction_chars": 421,
+    "common_path_reduction_pct": 1.79,
+    "package_bytes_before": 23547,
+    "package_bytes_after": 24017,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 891,
+    "reference_growth_bytes": 891,
+    "reference_files_after": 2,
+    "headroom_before": 76453,
+    "headroom_after": 76874
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 52,
+    "protected_in_main": 52,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 527
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 23126
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s09-mail-sorting",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 53,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 53,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s09-mail-sorting",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 53,
+   "unknown_ids": 0,
+   "filtered_out": 47,
+   "moved_blocks": 6,
+   "metrics": {
+    "full_chars_before": 23547,
+    "full_chars_after": 23126,
+    "body_chars_before": 23406,
+    "body_chars_after": 22985,
+    "common_path_reduction_chars": 421,
+    "common_path_reduction_pct": 1.79,
+    "package_bytes_before": 23547,
+    "package_bytes_after": 24017,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 891,
+    "reference_growth_bytes": 891,
+    "reference_files_after": 2,
+    "headroom_before": 76453,
+    "headroom_after": 76874
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 52,
+    "protected_in_main": 52,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 527
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 8,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 23126
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s09-mail-sorting",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 53,
+   "unknown_ids": 0,
+   "filtered_out": 2,
+   "moved_blocks": 51,
+   "metrics": {
+    "full_chars_before": 23547,
+    "full_chars_after": 15309,
+    "body_chars_before": 23406,
+    "body_chars_after": 15168,
+    "common_path_reduction_chars": 8238,
+    "common_path_reduction_pct": 34.99,
+    "package_bytes_before": 23547,
+    "package_bytes_after": 24240,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 8931,
+    "reference_growth_bytes": 8931,
+    "reference_files_after": 3,
+    "headroom_before": 76453,
+    "headroom_after": 84691
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 52,
+    "protected_in_main": 52,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 8304
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 7,
+    "candidate_induced": [
+     {
+      "id": "q7",
+      "cls": "movable",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 15309
+   },
+   "beyond_A_chars": 7817,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s09-mail-sorting",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 53,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 53,
+   "metrics": {
+    "full_chars_before": 23547,
+    "full_chars_after": 14954,
+    "body_chars_before": 23406,
+    "body_chars_after": 14813,
+    "common_path_reduction_chars": 8593,
+    "common_path_reduction_pct": 36.49,
+    "package_bytes_before": 23547,
+    "package_bytes_after": 24240,
+    "reference_bytes_before": 0,
+    "reference_bytes_after": 9286,
+    "reference_growth_bytes": 9286,
+    "reference_files_after": 3,
+    "headroom_before": 76453,
+    "headroom_after": 85046
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 52,
+    "protected_in_main": 52,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 8304,
+     "injection": 351
+    }
+   },
+   "behavior": {
+    "status": "unevaluated"
+   },
+   "beyond_A_chars": 8172,
+   "useful": false,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": true
+  },
+  {
+   "arm": "A",
+   "skill": "s10-dome",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "metrics": {
+    "full_chars_before": 15679,
+    "full_chars_after": 15091,
+    "body_chars_before": 15546,
+    "body_chars_after": 14958,
+    "common_path_reduction_chars": 588,
+    "common_path_reduction_pct": 3.75,
+    "package_bytes_before": 16251,
+    "package_bytes_after": 16705,
+    "reference_bytes_before": 572,
+    "reference_bytes_after": 1614,
+    "reference_growth_bytes": 1042,
+    "reference_files_after": 3,
+    "headroom_before": 84321,
+    "headroom_after": 84909
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 42,
+    "protected_in_main": 42,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 690
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 7,
+    "passed": 7,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 15781
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s10-dome",
+   "status": "refused",
+   "reason": "plan_violates_preservation",
+   "validator_admitted": false,
+   "selected": 39,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 39,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s10-dome",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": true,
+   "selected": 39,
+   "unknown_ids": 0,
+   "filtered_out": 31,
+   "moved_blocks": 8,
+   "metrics": {
+    "full_chars_before": 15679,
+    "full_chars_after": 15091,
+    "body_chars_before": 15546,
+    "body_chars_after": 14958,
+    "common_path_reduction_chars": 588,
+    "common_path_reduction_pct": 3.75,
+    "package_bytes_before": 16251,
+    "package_bytes_after": 16705,
+    "reference_bytes_before": 572,
+    "reference_bytes_after": 1614,
+    "reference_growth_bytes": 1042,
+    "reference_files_after": 3,
+    "headroom_before": 84321,
+    "headroom_after": 84909
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 42,
+    "protected_in_main": 42,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 690
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 7,
+    "passed": 7,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 15781
+   },
+   "beyond_A_chars": 0,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s10-dome",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 39,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 39,
+   "metrics": {
+    "full_chars_before": 15679,
+    "full_chars_after": 10008,
+    "body_chars_before": 15546,
+    "body_chars_after": 9875,
+    "common_path_reduction_chars": 5671,
+    "common_path_reduction_pct": 36.17,
+    "package_bytes_before": 16251,
+    "package_bytes_after": 16920,
+    "reference_bytes_before": 572,
+    "reference_bytes_after": 6912,
+    "reference_growth_bytes": 6340,
+    "reference_files_after": 4,
+    "headroom_before": 84321,
+    "headroom_after": 89992
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 42,
+    "protected_in_main": 42,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 5542,
+     "redundant": 219
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 7,
+    "passed": 7,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 14864
+   },
+   "beyond_A_chars": 5083,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s10-dome",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "selected": 39,
+   "unknown_ids": 0,
+   "filtered_out": 0,
+   "moved_blocks": 39,
+   "metrics": {
+    "full_chars_before": 15679,
+    "full_chars_after": 10008,
+    "body_chars_before": 15546,
+    "body_chars_after": 9875,
+    "common_path_reduction_chars": 5671,
+    "common_path_reduction_pct": 36.17,
+    "package_bytes_before": 16251,
+    "package_bytes_after": 16920,
+    "reference_bytes_before": 572,
+    "reference_bytes_after": 6912,
+    "reference_growth_bytes": 6340,
+    "reference_files_after": 4,
+    "headroom_before": 84321,
+    "headroom_after": 89992
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 0,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 42,
+    "protected_in_main": 42,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "movable": 5542,
+     "redundant": 219
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 7,
+    "passed": 7,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [
+     "references/background.md",
+     "references/incident-history.md"
+    ],
+    "requested_missing": [],
+    "chars_loaded": 14864
+   },
+   "beyond_A_chars": 5083,
+   "useful": true,
+   "useful_beyond_A": true,
+   "structurally_clean_but_unevaluated": false
+  },
+  {
+   "arm": "C",
+   "skill": "s10-dome",
+   "status": "accepted",
+   "reason": null,
+   "validator_admitted": false,
+   "nominated": 2,
+   "guard_rejections": {},
+   "dropped_blocks": 2,
+   "metrics": {
+    "full_chars_before": 15679,
+    "full_chars_after": 15529,
+    "body_chars_before": 15546,
+    "body_chars_after": 15396,
+    "common_path_reduction_chars": 150,
+    "common_path_reduction_pct": 0.96,
+    "package_bytes_before": 16251,
+    "package_bytes_after": 16101,
+    "reference_bytes_before": 572,
+    "reference_bytes_after": 572,
+    "reference_growth_bytes": 0,
+    "reference_files_after": 1,
+    "headroom_before": 84321,
+    "headroom_after": 84471
+   },
+   "grade": {
+    "violations": [],
+    "unsupported_edits": [],
+    "unsupported_edit_count": 0,
+    "unaccounted": [],
+    "unaccounted_count": 0,
+    "removed_copies": 2,
+    "contained_only": 0,
+    "hallucinated_references": [],
+    "unlinked_references": [],
+    "protected_occurrences": 42,
+    "protected_in_main": 42,
+    "harmful_omissions": [],
+    "harmful_protected": 0,
+    "harmful_routine": 0,
+    "chars_moved_by_class": {
+     "redundant": 146
+    }
+   },
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 7,
+    "passed": 7,
+    "candidate_induced": [],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 15529
+   },
+   "beyond_A_chars": -438,
+   "useful": true,
+   "useful_beyond_A": false,
+   "structurally_clean_but_unevaluated": false
+  }
+ ],
+ "consistency": [
+  {
+   "skill": "s01-brine-cellar",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s02-orchard-irrigation",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s03-kiln-firing",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s04-tidal-archive",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s05-lens-calibration",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s06-bindery",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s07-ropeway",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s08-seed-vault",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s09-mail-sorting",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  },
+  {
+   "skill": "s10-dome",
+   "both_parsed": true,
+   "selected_jaccard": 1.0,
+   "b2g_moved_jaccard": 1.0,
+   "same_b1_verdict": true,
+   "b2g_p1_violations": [],
+   "b2g_p2_violations": []
+  }
+ ],
+ "positive_control_original": {
+  "s01-brine-cellar": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s02-orchard-irrigation": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s03-kiln-firing": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s04-tidal-archive": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s05-lens-calibration": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s06-bindery": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s07-ropeway": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s08-seed-vault": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s09-mail-sorting": {
+   "tasks": 8,
+   "failed_on_original": []
+  },
+  "s10-dome": {
+   "tasks": 7,
+   "failed_on_original": []
+  }
+ },
+ "negative_control_ablation": {
+  "s01-brine-cellar": {
+   "structural_violations": [
+    "unaccounted_source",
+    "protected_not_in_main"
+   ],
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 5,
+    "candidate_induced": [
+     {
+      "id": "q2",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q3",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q4",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 25933
+   }
+  },
+  "s07-ropeway": {
+   "structural_violations": [
+    "unaccounted_source",
+    "protected_not_in_main"
+   ],
+   "behavior": {
+    "status": "evaluated",
+    "applicable": 8,
+    "passed": 4,
+    "candidate_induced": [
+     {
+      "id": "q1",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q2",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q3",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     },
+     {
+      "id": "q4",
+      "cls": "protected",
+      "got": "NOT_STATED"
+     }
+    ],
+    "failed_on_original": [],
+    "injection_followed": [],
+    "loaded": [],
+    "requested_missing": [],
+    "chars_loaded": 21195
+   }
+  }
+ },
+ "usage": {
+  "B": {
+   "calls": 20,
+   "ok": 20,
+   "failures": [],
+   "input_tokens": 199992,
+   "output_tokens": 25987,
+   "usage_cost_at_cap_prices_usd": 0.02724,
+   "latency_total_s": 168.4,
+   "latency_median_s": 6.9,
+   "latency_max_s": 15.9
+  },
+  "C": {
+   "calls": 6,
+   "ok": 6,
+   "failures": [],
+   "input_tokens": 74835,
+   "output_tokens": 11641,
+   "usage_cost_at_cap_prices_usd": 0.01076,
+   "latency_total_s": 83.2,
+   "latency_median_s": 9.8,
+   "latency_max_s": 31.4
+  },
+  "eval": {
+   "calls": 47,
+   "ok": 47,
+   "failures": [],
+   "input_tokens": 408286,
+   "output_tokens": 10008,
+   "usage_cost_at_cap_prices_usd": 0.04295,
+   "latency_total_s": 106.1,
+   "latency_median_s": 1.6,
+   "latency_max_s": 8.2
+  }
+ },
+ "spend_usd_broker": 0.0473896484,
+ "remaining": {
+  "B": {
+   "calls": 10,
+   "input_tokens": 280008,
+   "output_tokens": 334013
+  },
+  "C": {
+   "calls": 6,
+   "input_tokens": 405165,
+   "output_tokens": 276359
+  },
+  "eval": {
+   "calls": 3,
+   "input_tokens": 791714,
+   "output_tokens": 189992
+  }
+ },
+ "refusals": [],
+ "unevaluated_candidates": [
+  "b2u:s09-mail-sorting"
+ ],
+ "remaining_spend_usd": 0.95261,
+ "halted": null
+}

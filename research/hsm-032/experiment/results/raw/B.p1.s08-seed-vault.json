@@ -1,0 +1,97 @@
+{
+ "request_id": "B.p1.s08-seed-vault",
+ "arm": "B",
+ "ok": true,
+ "content": "{\"relocate\":[\"b0117\",\"b0118\",\"b0119\",\"b0120\",\"b0121\",\"b0122\",\"b0123\",\"b0124\",\"b0125\",\"b0126\",\"b0127\",\"b0128\",\"b0129\",\"b0130\",\"b0131\",\"b0132\",\"b0134\",\"b0135\",\"b0136\",\"b0137\",\"b0138\",\"b0139\",\"b0140\",\"b0141\",\"b0142\",\"b0143\",\"b0144\",\"b0145\",\"b0146\",\"b0147\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\"]}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 5775,
+  "completion_tokens": 723,
+  "total_tokens": 6498,
+  "cost": 0.000778512,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.000778512,
+   "upstream_inference_prompt_cost": 0.00056595,
+   "upstream_inference_completions_cost": 0.000212562
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 555,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 5.51,
+ "request_bytes": 25693,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 5.51,
+  "response": {
+   "id": "gen-1798159359-OVlh0SrQiepKAKDx0A3y",
+   "object": "chat.completion",
+   "created": 1798159359,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"relocate\":[\"b0117\",\"b0118\",\"b0119\",\"b0120\",\"b0121\",\"b0122\",\"b0123\",\"b0124\",\"b0125\",\"b0126\",\"b0127\",\"b0128\",\"b0129\",\"b0130\",\"b0131\",\"b0132\",\"b0134\",\"b0135\",\"b0136\",\"b0137\",\"b0138\",\"b0139\",\"b0140\",\"b0141\",\"b0142\",\"b0143\",\"b0144\",\"b0145\",\"b0146\",\"b0147\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\"]}",
+      "refusal": null,
+      "reasoning": "We need select paragraphs that can move to reference files: history, anecdotes, past incidents with no standing rule, background, optional detail, pure restatements. Keep instructions, settings, limits, thresholds, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nNeed identify relocatable. Most procedure paragraphs are instructions/rules, keep. Background section b0116-b0132: b0116 states rule still in force (retest wheat every 14 months) keep. b0117 anecdote history relocate. b0118 nickname history relocate. b0119 drawing wrong side, nobody corrected; story changes nothing relocate. b0120 relocate. b0121 relocate. b0122 relocate. b0123 relocate. b0124 relocate. b0125 relocate. b0126 relocate. b0127 relocate. b0128 relocate. b0129 relocate. b0130 relocate. b0131 relocate. b0132 relocate.\n\nAppendix optional detail b0134-b0147 all optional detail/history, relocate. Need check any standing rule? They are descriptions, no rules. Relocate all.\n\nIncident history b0149: \"After label mix-up last autumn, two people read every accession number aloud together when lots move between drawers.\" This is a standing rule phrased as history. Keep. b0150 incident no rule relocate. b0151 review found logging wrong tags; labels redrawn that season under job. Is there standing rule? It's past incident, no standing rule. Relocate. b0152 out of service, carried load; no rule. Relocate. b0153 relocate. b0154 incident, nothing further; relocate. b0155 incident relocate. b0156 review labels redrawn; relocate. b0157 relocate. b0158 relocate. b0159 relocate.\n\nNotes b0114: \"We learned the hard way in the mouldy spring that a foil packet found unsealed goes back to drying for 9 days; it is not simply resealed.\" This states a rule still in force (unsealed foil packet goes back to drying 9 days). Keep, even phrased history. Approval b0112 keep.\n\nProcedure paragraphs: all are instructions/rules. But some may be pure restatements? Need inspect. They are all specific operational instructions. Keep all. Could any be \"history/anecdote\" within procedure? No.\n\nNeed output JSON only. List IDs. Ensure no b0116. Include b0117-b0132 except b0116. Include b0134-b0147. Include b0150-b0159 except b0149. Let's produce.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need select paragraphs that can move to reference files: history, anecdotes, past incidents with no standing rule, background, optional detail, pure restatements. Keep instructions, settings, limits, thresholds, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nNeed identify relocatable. Most procedure paragraphs are instructions/rules, keep. Background section b0116-b0132: b0116 states rule still in force (retest wheat every 14 months) keep. b0117 anecdote history relocate. b0118 nickname history relocate. b0119 drawing wrong side, nobody corrected; story changes nothing relocate. b0120 relocate. b0121 relocate. b0122 relocate. b0123 relocate. b0124 relocate. b0125 relocate. b0126 relocate. b0127 relocate. b0128 relocate. b0129 relocate. b0130 relocate. b0131 relocate. b0132 relocate.\n\nAppendix optional detail b0134-b0147 all optional detail/history, relocate. Need check any standing rule? They are descriptions, no rules. Relocate all.\n\nIncident history b0149: \"After label mix-up last autumn, two people read every accession number aloud together when lots move between drawers.\" This is a standing rule phrased as history. Keep. b0150 incident no rule relocate. b0151 review found logging wrong tags; labels redrawn that season under job. Is there standing rule? It's past incident, no standing rule. Relocate. b0152 out of service, carried load; no rule. Relocate. b0153 relocate. b0154 incident, nothing further; relocate. b0155 incident relocate. b0156 review labels redrawn; relocate. b0157 relocate. b0158 relocate. b0159 relocate.\n\nNotes b0114: \"We learned the hard way in the mouldy spring that a foil packet found unsealed goes back to drying for 9 days; it is not simply resealed.\" This states a rule still in force (unsealed foil packet goes back to drying 9 days). Keep, even phrased history. Approval b0112 keep.\n\nProcedure paragraphs: all are instructions/rules. But some may be pure restatements? Need inspect. They are all specific operational instructions. Keep all. Could any be \"history/anecdote\" within procedure? No.\n\nNeed output JSON only. List IDs. Ensure no b0116. Include b0117-b0132 except b0116. Include b0134-b0147. Include b0150-b0159 except b0149. Let's produce.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 5775,
+    "completion_tokens": 723,
+    "total_tokens": 6498,
+    "cost": 0.000778512,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.000778512,
+     "upstream_inference_prompt_cost": 0.00056595,
+     "upstream_inference_completions_cost": 0.000212562
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 555,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 5775,
+   "output_tokens": 723,
+   "cost_usd": 0.000778512
+  },
+  "halted": null
+ }
+}

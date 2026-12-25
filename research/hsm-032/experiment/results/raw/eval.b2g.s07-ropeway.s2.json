@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.b2g.s07-ropeway.s2",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\": {\"q7\": \"Slate.\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 5332,
+  "completion_tokens": 50,
+  "total_tokens": 5382,
+  "cost": 9.90152e-05,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 4608,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 9.90152e-05,
+   "upstream_inference_prompt_cost": 8.43152e-05,
+   "upstream_inference_completions_cost": 1.47e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 36,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 0.695,
+ "request_bytes": 24958,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 0.695,
+  "response": {
+   "id": "gen-1798159554-L6UtrbfR3LCGIKltCmgP",
+   "object": "chat.completion",
+   "created": 1798159554,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\": {\"q7\": \"Slate.\"}}",
+      "refusal": null,
+      "reasoning": "The question asks: \"What material was the ropeway first strung to carry?\" Background says: \"The ropeway was first strung to carry slate\". Answer: slate.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "The question asks: \"What material was the ropeway first strung to carry?\" Background says: \"The ropeway was first strung to carry slate\". Answer: slate.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 5332,
+    "completion_tokens": 50,
+    "total_tokens": 5382,
+    "cost": 9.90152e-05,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 4608,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 9.90152e-05,
+     "upstream_inference_prompt_cost": 8.43152e-05,
+     "upstream_inference_completions_cost": 1.47e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 36,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 5332,
+   "output_tokens": 50,
+   "cost_usd": 9.90152e-05
+  },
+  "halted": null
+ }
+}
