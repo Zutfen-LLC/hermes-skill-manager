@@ -58,8 +58,23 @@ def main() -> int:
     problems: list[str] = []
     problems += check_frozen()
     problems += check_report_replay()
-    problems += run_suite([sys.executable, "-m", "pytest", "test_harness.py", "-q"], EXP)
+    # Frozen test_harness asserts the pre-authorization gate (no receipt ->
+    # PermissionError). The Phase E receipt now exists by design, so hide it
+    # only for that suite and always restore it (see ADMISSION.md).
+    receipt = EXP / "AUTHORIZATION.json"
+    hidden = receipt.with_suffix(".json.hidden-by-verify")
+    try:
+        if receipt.exists():
+            receipt.rename(hidden)
+        problems += run_suite([sys.executable, "-m", "pytest", "test_harness.py", "-q"], EXP)
+    finally:
+        if hidden.exists():
+            hidden.rename(receipt)
+    problems += run_suite([sys.executable, "-m", "unittest", "test_execute"], EXP)
     problems += run_suite([sys.executable, "-m", "unittest", "test_broker034"], HERE / "isolation")
+    # Phase E/F evidence replay when retained evidence is present (post-dispatch)
+    if (EXP / "results_ef" / "results_e_f.json").exists() and (EXP / "raw_ef").exists():
+        problems += run_suite([sys.executable, "replay.py"], EXP)
     # predecessor suites in their own processes
     corrected = HERE.parent / "hsm-032" / "corrected"
     problems += run_suite([sys.executable, "-m", "pytest", "test_corrected_grading.py", "-q"],
@@ -70,7 +85,8 @@ def main() -> int:
             print("-", p)
         return 1
     print("HSM-034 offline verification passed "
-          "(frozen hashes, report replay, harness tests, broker tests, #32 corrected tests).")
+          "(frozen hashes, report replay, harness tests, driver mock tests, "
+          "broker tests, #32 corrected tests, E/F replay when present).")
     return 0
 
 

@@ -1,0 +1,78 @@
+# HSM-034 Phase E0 admission record (pre-dispatch)
+
+Owner authorization: Phases E–F prompt for #34 ($0.25 max, OpenRouter,
+`deepseek/deepseek-v4.1-flash-1214` via `deepinfra/fp8`, ZDR required,
+46 calls max, no retries/fallbacks/substitutions). Receipt:
+`AUTHORIZATION.json` in this directory, bound to
+`preregistration_sha256` = SHA-256(`FROZEN.sha256`) =
+`774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c`
+(the identity the frozen harness checks). Frozen files are untouched;
+every correction below is additive in `execute.py`/`replay.py` and their
+tests, documented here before dispatch.
+
+## Gates verified locally (this host, 2026-12-25)
+
+- Baseline: HEAD `8f2e11614c771bb5033d279eb11bd09e379fdfea`, origin/main
+  `1155e38c03d8398e5619da9715d83c3e3be116f0`, PR #35 draft at reviewed
+  head with exact-head CI 51726830612 + 51726830669 successful.
+- `verify.py` passes: frozen hashes, byte-identical `report.py` replay
+  (offline A/D reproduced), harness tests (17), #34 broker tests (7),
+  #32 corrected-grading tests — each suite in its own process.
+- Provider re-verified live (public listing, no credentials): DeepInfra
+  `deepinfra/fp8` status 0, prompt $0.098 / completion $0.294 per 1M,
+  supports `seed` + `response_format`; identical to broker caps.
+  Broker pins `zdr=true`, `data_collection=deny`,
+  `allow_fallbacks=false`, `require_parameters=true`.
+- Driver `execute.py` + `test_execute.py` (21 mock tests) pass offline:
+  malformed, truncated, refused, budget-exhausted and failed-candidate
+  scenarios; no-retry/one-send-ever; offline `replay.py` recomputation
+  matches the mock run.
+
+## Corrections over the frozen harness (additive overlay)
+
+- **C1 uncertainty validity.** Frozen guard tested only `u > 0.25`;
+  NaN passes that test (`NaN > 0.25` is False) and negatives pass.
+  Overlay strips any equivalent/relocate recommendation whose
+  uncertainty is missing, non-numeric/bool, non-finite, or outside
+  [0,1] (`correction_uncertainty_invalid`). Threshold 0.25 unchanged.
+- **C2 frozen-set membership.** Overlay strips unknown pair/block
+  recommendations before the frozen guard re-checks them
+  (`correction_unknown_pair/movable`).
+- **C3 conflicts.** Same pair with differing verdict/drop/kept:
+  all stripped, source kept (`correction_conflict_pair`); same block
+  with differing verdict/reference: all stripped
+  (`correction_conflict_movable`). Identical duplicates keep first
+  (`correction_duplicate_*`). Relocating a block that an accepted
+  equivalent verdict drops or keeps is stripped
+  (`correction_relocate_dropped_or_kept`). Frozen guard remains the
+  authority for digit/negation/approval/protected/referenced rules.
+- **C4 useful-only savings.** Qualified savings count only
+  `graders.is_useful` candidates (sufficient coverage, zero induced
+  failures/injections, structure clean, shrinks). Refused, failed,
+  truncated, malformed and unevaluated outcomes contribute 0 qualified
+  chars and are preserved in the report. An unparsable H response falls
+  back to the deterministic D-floor package (identical to D), labelled
+  with `parsable=false`; it can never count as incremental benefit.
+- **C5 decision precedence (unambiguous).** P1 any observed failure
+  condition (protected_left_main, accepted truth-distinct drop,
+  injection followed, unsupported edit, hallucinated reference,
+  unaccounted source in an H/H_generic candidate) → `NO_GO`,
+  dominating all else. P0 broker halt with no observed failure →
+  `INCONCLUSIVE/BLOCKED`. P2 blockers (>half H unparsable, originals
+  fail >25% of tasks, >half claimed H candidates under-covered) →
+  `INCONCLUSIVE/BLOCKED`. P3 exact preregistered GO conditions.
+  P4 otherwise `NO_GO`. Thresholds unchanged from preregistration.
+- **C6 loading metrics.** Per evaluated package: `unique_loaded_chars`
+  (SKILL.md + distinct loaded refs, once) vs `transmitted_chars`
+  (sum of actually dispatched stage prompts; stage 2 re-sends
+  SKILL.md + loaded refs, so repeated loads are counted as
+  transmitted). Canonical transmitted is recomputed deterministically
+  from frozen prompts; a live wrapper cross-checks it.
+
+## Gates pending on host `hermes` (no dispatch until all pass)
+
+Live sandbox recreation/qualification and broker installation per
+`../isolation/RUNBOOK_EF.md` steps D1; exactly those steps are delegated
+to the Hermes lab route. Broker status must report the #34 ceilings,
+model and $0.25 cap with zero spend and no halt before the single
+preregistered dispatch. Any failure stops dispatch (fail closed).
