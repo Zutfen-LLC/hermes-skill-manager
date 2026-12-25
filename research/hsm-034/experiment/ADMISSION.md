@@ -114,3 +114,39 @@ Corrections (additive; frozen files and hashes unchanged):
   probe with $0 additional spend and leave the environment
   `QUALIFIED_NOT_ARMED` (broker stopped) before any admission
   transition is considered.
+
+## E0-FIX2 correction (admission-boundary completion)
+
+Maintainer review of the FIX1 launcher found the qualification mode
+was not genuinely non-forwarding and armed admission validation was
+a partial duplicate of `admission.py`. Corrections (additive;
+frozen files and D1 evidence unchanged; no dispatch authorized):
+
+- **F05** `broker_launcher.py` no longer delegates any route to the
+  frozen handler's dispatch. Qualification refuses every
+  inference-bearing POST before credential access, ledger mutation,
+  or upstream contact: `/experiment/chat`, the inherited controller
+  route `/anthropic/v1/messages`, and every unrecognized POST route.
+  Armed REC01 likewise permits only `/experiment/chat`; REC01
+  requires no live controller inference. Mock-only regressions with
+  credential/TLS spies prove refusals produce no credential reads,
+  ledger reservations, or upstream calls (`test_arming034.py`).
+- **F06** The launcher independently enforces the complete REC01
+  authorization contract: exact corrected head (required 40-hex
+  `--expected-head` match), frozen preregistration identity
+  (`774dcec1…`, parameter and record), campaign
+  `hsm-034-e0-rec01`, `request_namespace` `REC01.`, exact
+  model/provider, complete typed ceilings including per-call caps
+  (H 2000, eval 1500) and `total_calls_max` 46, non-empty-string
+  owner authorization reference, and exact reconciled accounting
+  (original/cap $0.25, D1 $0.000007448, remaining $0.249992552).
+  Missing, malformed, contradictory, or mismatched fields fail
+  closed; incident accounting never defaults to zero. Per request,
+  the REC01 namespace (`REC01.H.*` / `REC01.eval-*`) and per-call
+  caps are enforced before reservation, and a dispatch lock makes
+  the cumulative ceiling check atomic with the frozen reservation.
+  Armed startup also verifies the frozen `broker.py` SHA-256.
+  `admission.py` mirrors the namespace requirement client-side.
+- REC01 remains `PROPOSED_NOT_ACTIVATED`; no `DISPATCH_ADMISSION.json`
+  exists and no dispatch is authorized by FIX2. Cumulative spend
+  remains $0.000007448 (remaining $0.249992552).

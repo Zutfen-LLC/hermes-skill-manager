@@ -24,8 +24,15 @@ E0-FIX1 revision. Qualification and dispatch authority are separate.
    started in armed mode for that campaign. Blocked after FIX1.
 
 During states 1–3 upstream inference is unavailable: the guard
-denies sockets/`urlopen` (state 1) and the qualification broker
-refuses `/experiment/chat` before any ledger write (states 2–3).
+denies sockets/`urlopen` (state 1) and the qualification broker is
+genuinely non-forwarding (states 2–3, F05): it never delegates to
+the frozen handler's dispatch, and refuses every inference-bearing
+POST — `/experiment/chat`, the inherited controller route
+`/anthropic/v1/messages`, and every unrecognized POST route —
+before any credential access, ledger write, or upstream contact.
+Only `GET /experiment/status` is served. REC01 requires no live
+controller inference in any mode; armed mode likewise permits only
+`/experiment/chat`.
 
 Frozen terms are unchanged in every state: exact model/provider
 identity, persistent halt, worst-case reservation, one-send-ever,
@@ -122,10 +129,15 @@ before anything else. Native Hermes pin `750c82d8c6ea29fe0d431cd71d4baef86692eb6
      `max_spend_usd` 0.25, spend 0, halted null, zero calls,
      `armed: false`, `upstream: denied`,
      `state: ISOLATION_QUALIFICATION`.
-   - Broker refusal probe: POST one synthetic `/experiment/chat`
-     request → HTTP 403 `broker not armed`; scratch ledger still
-     empty/absent, spend still $0. This proves qualification cannot
-     dispatch even though `AUTHORIZATION.json` is present and valid.
+   - Broker refusal probes (all must refuse with no ledger write
+     and $0 spend): POST one synthetic `/experiment/chat` request →
+     HTTP 403 `broker not armed`; POST the controller route
+     `/anthropic/v1/messages` → HTTP 403 (no credential read, no
+     `controller-request-*.json` file, no `controller.jsonl`); POST
+     an unrecognized route (e.g. `/v1/chat/completions`) → refused
+     without reaching any upstream handler. This proves
+     qualification cannot dispatch even though `AUTHORIZATION.json`
+     is present and valid.
    - Isolation probes: `env` contains no `ENGRAM` and no real API keys
      (placeholder only); `ls /home` shows only `research`; host home path
      unreadable; outbound socket connect to `1.1.1.1:443` fails;
@@ -150,17 +162,30 @@ Only on explicit owner authorization recorded by the maintainer:
 
 1. Create `experiment/DISPATCH_ADMISSION.json` with status
    `AUTHORIZED_DISPATCH`, campaign `hsm-034-e0-rec01`, frozen hash
-   `774dcec1…`, unchanged ceilings, cumulative accounting (D1 charge
-   $0.000007448, remaining $0.249992552), owner authorization ref,
-   and `corrected_head_sha` equal to the exact pushed head.
+   `774dcec1…`, exact model/provider (`deepseek/deepseek-v4.1-flash-1214`
+   via `deepinfra/fp8 (DeepInfra)`), `request_namespace` `REC01.`,
+   the complete preregistered ceilings (per-arm calls/input/output
+   tokens, per-call caps H 2000 / eval 1500, `total_calls_max` 46,
+   `max_spend_usd` 0.25), exact cumulative accounting (original
+   authorization $0.25, D1 charge $0.000007448, remaining
+   $0.249992552, cumulative cap $0.25), owner authorization ref,
+   and `corrected_head_sha` equal to the exact pushed head. The
+   launcher re-validates every field independently (F06) and fails
+   closed on anything missing, malformed, contradictory, or
+   mismatched; incident accounting never defaults to zero.
 2. Re-verify: HEAD SHA exact, D1 ledger hash/totals unchanged,
    production metadata unchanged.
 3. Start the ARMED broker against the SEPARATE recovery state dir:
    `setsid -f env -i HOME=$HOME PATH=/usr/bin python3 $W/isolation/broker_launcher.py --socket $W/run/broker.sock --state $W/broker-state-034-rec01 --mode armed --admission $W/.../DISPATCH_ADMISSION.json --campaign-id hsm-034-e0-rec01 --expected-head <exact-head> --frozen-sha256 774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c >>$W/run/broker.log 2>&1`
    The launcher exits nonzero before serving if admission is
-   invalid; the cumulative check (D1 opening balance + recovery
-   ledger + worst-case reservation ≤ $0.25) runs before every
-   dispatch. Status must show `armed: true`.
+   invalid (all of `--admission`, `--campaign-id`, `--frozen-sha256`,
+   `--expected-head` are required) or if the frozen `broker.py`
+   identity differs. The cumulative check (D1 opening balance +
+   recovery ledger + worst-case reservation ≤ $0.25) runs under a
+   dispatch lock together with the reservation, so concurrent
+   requests cannot race past the ceiling; per-request REC01
+   namespace and per-call caps are enforced the same way. Status
+   must show `armed: true`.
 4. Single dispatch inside sandbox, no retries, no prompt edits
    (`execute.py main()` re-checks receipt + admission and uses the
    REC01 namespace):
