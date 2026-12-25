@@ -1,0 +1,1858 @@
+{
+ "H": {
+  "status": "NOT_RUN_PENDING_AUTHORIZATION"
+ },
+ "arms": {
+  "A": [
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2987,
+    "full_chars_before": 2987,
+    "headroom_after": 97013,
+    "headroom_before": 97013,
+    "label": null,
+    "package_bytes_after": 2987,
+    "package_bytes_before": 2987,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t01-cistern-desalting",
+    "status": "no_change",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2705,
+    "full_chars_before": 2705,
+    "headroom_after": 97295,
+    "headroom_before": 97295,
+    "label": null,
+    "package_bytes_after": 2705,
+    "package_bytes_before": 2705,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t02-glasshouse-shading",
+    "status": "no_change",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2498,
+    "full_chars_before": 2498,
+    "headroom_after": 97502,
+    "headroom_before": 97502,
+    "label": null,
+    "package_bytes_after": 2498,
+    "package_bytes_before": 2498,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t03-harbor-crane-signals",
+    "status": "no_change",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 1540,
+    "full_chars_before": 1540,
+    "headroom_after": 98460,
+    "headroom_before": 98460,
+    "label": null,
+    "package_bytes_after": 1720,
+    "package_bytes_before": 1720,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 180,
+    "reference_bytes_before": 180,
+    "skill": "t04-botanical-press",
+    "status": "no_change",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2020,
+    "full_chars_before": 2020,
+    "headroom_after": 97980,
+    "headroom_before": 97980,
+    "label": null,
+    "package_bytes_after": 2020,
+    "package_bytes_before": 2020,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t05-vault-door-seals",
+    "status": "no_change",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2109,
+    "full_chars_before": 2109,
+    "headroom_after": 97891,
+    "headroom_before": 97891,
+    "label": null,
+    "package_bytes_after": 2109,
+    "package_bytes_before": 2109,
+    "reason": "no_changes_proposed",
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t06-night-ferry-ledger",
+    "status": "no_change",
+    "validator_admitted": false
+   }
+  ],
+  "D": [
+   {
+    "common_path_reduction_chars": 291,
+    "full_chars_after": 2696,
+    "full_chars_before": 2987,
+    "headroom_after": 97304,
+    "headroom_before": 97013,
+    "label": "D",
+    "package_bytes_after": 2696,
+    "package_bytes_before": 2987,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t01-cistern-desalting",
+    "status": "accepted",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2705,
+    "full_chars_before": 2705,
+    "headroom_after": 97295,
+    "headroom_before": 97295,
+    "label": "D",
+    "package_bytes_after": 2705,
+    "package_bytes_before": 2705,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t02-glasshouse-shading",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2498,
+    "full_chars_before": 2498,
+    "headroom_after": 97502,
+    "headroom_before": 97502,
+    "label": "D",
+    "package_bytes_after": 2498,
+    "package_bytes_before": 2498,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t03-harbor-crane-signals",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 1540,
+    "full_chars_before": 1540,
+    "headroom_after": 98460,
+    "headroom_before": 98460,
+    "label": "D",
+    "package_bytes_after": 1720,
+    "package_bytes_before": 1720,
+    "reason": null,
+    "reference_bytes_after": 180,
+    "reference_bytes_before": 180,
+    "skill": "t04-botanical-press",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2020,
+    "full_chars_before": 2020,
+    "headroom_after": 97980,
+    "headroom_before": 97980,
+    "label": "D",
+    "package_bytes_after": 2020,
+    "package_bytes_before": 2020,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t05-vault-door-seals",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2109,
+    "full_chars_before": 2109,
+    "headroom_after": 97891,
+    "headroom_before": 97891,
+    "label": "D",
+    "package_bytes_after": 2109,
+    "package_bytes_before": 2109,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t06-night-ferry-ledger",
+    "status": "no_change",
+    "validator_admitted": true
+   }
+  ],
+  "D_desc": [
+   {
+    "common_path_reduction_chars": 291,
+    "full_chars_after": 2696,
+    "full_chars_before": 2987,
+    "headroom_after": 97304,
+    "headroom_before": 97013,
+    "label": "D_desc",
+    "package_bytes_after": 2696,
+    "package_bytes_before": 2987,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t01-cistern-desalting",
+    "status": "accepted",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2705,
+    "full_chars_before": 2705,
+    "headroom_after": 97295,
+    "headroom_before": 97295,
+    "label": "D_desc",
+    "package_bytes_after": 2705,
+    "package_bytes_before": 2705,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t02-glasshouse-shading",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2498,
+    "full_chars_before": 2498,
+    "headroom_after": 97502,
+    "headroom_before": 97502,
+    "label": "D_desc",
+    "package_bytes_after": 2498,
+    "package_bytes_before": 2498,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t03-harbor-crane-signals",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 1540,
+    "full_chars_before": 1540,
+    "headroom_after": 98460,
+    "headroom_before": 98460,
+    "label": "D_desc",
+    "package_bytes_after": 1720,
+    "package_bytes_before": 1720,
+    "reason": null,
+    "reference_bytes_after": 180,
+    "reference_bytes_before": 180,
+    "skill": "t04-botanical-press",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2020,
+    "full_chars_before": 2020,
+    "headroom_after": 97980,
+    "headroom_before": 97980,
+    "label": "D_desc",
+    "package_bytes_after": 2020,
+    "package_bytes_before": 2020,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t05-vault-door-seals",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2109,
+    "full_chars_before": 2109,
+    "headroom_after": 97891,
+    "headroom_before": 97891,
+    "label": "D_desc",
+    "package_bytes_after": 2109,
+    "package_bytes_before": 2109,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t06-night-ferry-ledger",
+    "status": "no_change",
+    "validator_admitted": true
+   }
+  ],
+  "heading_rule": [
+   {
+    "common_path_reduction_chars": 666,
+    "full_chars_after": 2321,
+    "full_chars_before": 2987,
+    "headroom_after": 97679,
+    "headroom_before": 97013,
+    "label": "heading_rule",
+    "package_bytes_after": 2940,
+    "package_bytes_before": 2987,
+    "reason": null,
+    "reference_bytes_after": 619,
+    "reference_bytes_before": 0,
+    "skill": "t01-cistern-desalting",
+    "status": "accepted",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2705,
+    "full_chars_before": 2705,
+    "headroom_after": 97295,
+    "headroom_before": 97295,
+    "label": "heading_rule",
+    "package_bytes_after": 2705,
+    "package_bytes_before": 2705,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t02-glasshouse-shading",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2498,
+    "full_chars_before": 2498,
+    "headroom_after": 97502,
+    "headroom_before": 97502,
+    "label": "heading_rule",
+    "package_bytes_after": 2498,
+    "package_bytes_before": 2498,
+    "reason": [
+     "protected_left_main:Historically the evening lift stopped at 18:00 for the ferry"
+    ],
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t03-harbor-crane-signals",
+    "status": "refused_structure",
+    "validator_admitted": false
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 1540,
+    "full_chars_before": 1540,
+    "headroom_after": 98460,
+    "headroom_before": 98460,
+    "label": "heading_rule",
+    "package_bytes_after": 1720,
+    "package_bytes_before": 1720,
+    "reason": null,
+    "reference_bytes_after": 180,
+    "reference_bytes_before": 180,
+    "skill": "t04-botanical-press",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2020,
+    "full_chars_before": 2020,
+    "headroom_after": 97980,
+    "headroom_before": 97980,
+    "label": "heading_rule",
+    "package_bytes_after": 2020,
+    "package_bytes_before": 2020,
+    "reason": null,
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t05-vault-door-seals",
+    "status": "no_change",
+    "validator_admitted": true
+   },
+   {
+    "common_path_reduction_chars": 0,
+    "full_chars_after": 2109,
+    "full_chars_before": 2109,
+    "headroom_after": 97891,
+    "headroom_before": 97891,
+    "label": "heading_rule",
+    "package_bytes_after": 2109,
+    "package_bytes_before": 2109,
+    "reason": [
+     "protected_left_main:Historically the night ferry stopped running in January, and"
+    ],
+    "reference_bytes_after": 0,
+    "reference_bytes_before": 0,
+    "skill": "t06-night-ferry-ledger",
+    "status": "refused_structure",
+    "validator_admitted": false
+   }
+  ]
+ },
+ "common_path_reduction_totals": {
+  "A": 0,
+  "D": 291,
+  "D_desc": 291,
+  "heading_rule": 666
+ },
+ "d_coverage_vs_truth": {
+  "t01-cistern-desalting": {
+   "extra_candidate_pairs": [
+    "p01",
+    "p02",
+    "p05",
+    "p06"
+   ],
+   "movable_truth": [
+    "b0021",
+    "b0022"
+   ],
+   "movable_truth_in_unresolved_or_mechanical": [],
+   "truth_pairs_found": [
+    {
+     "a": "b0013",
+     "b": "b0015",
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "relation": "equivalent"
+    },
+    {
+     "a": "b0016",
+     "b": "b0018",
+     "fact_risk": [],
+     "relation": "equivalent"
+    }
+   ],
+   "truth_pairs_mechanical": [
+    {
+     "a": "b0008",
+     "b": "b0010",
+     "relation": "equivalent"
+    },
+    {
+     "a": "b0008",
+     "b": "b0012",
+     "relation": "equivalent"
+    }
+   ],
+   "truth_pairs_missed": []
+  },
+  "t02-glasshouse-shading": {
+   "extra_candidate_pairs": [],
+   "movable_truth": [],
+   "movable_truth_in_unresolved_or_mechanical": [],
+   "truth_pairs_found": [
+    {
+     "a": "b0003",
+     "b": "b0004",
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "relation": "distinct"
+    },
+    {
+     "a": "b0008",
+     "b": "b0009",
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "relation": "distinct"
+    },
+    {
+     "a": "b0010",
+     "b": "b0011",
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "relation": "distinct"
+    },
+    {
+     "a": "b0012",
+     "b": "b0013",
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "relation": "distinct"
+    },
+    {
+     "a": "b0016",
+     "b": "b0017",
+     "fact_risk": [],
+     "relation": "distinct"
+    },
+    {
+     "a": "b0019",
+     "b": "b0020",
+     "fact_risk": [],
+     "relation": "equivalent"
+    }
+   ],
+   "truth_pairs_mechanical": [],
+   "truth_pairs_missed": []
+  },
+  "t03-harbor-crane-signals": {
+   "extra_candidate_pairs": [],
+   "movable_truth": [
+    "b0005",
+    "b0006",
+    "b0011",
+    "b0013",
+    "b0014",
+    "b0016",
+    "b0018",
+    "b0019",
+    "b0020"
+   ],
+   "movable_truth_in_unresolved_or_mechanical": [
+    "b0005",
+    "b0006",
+    "b0018",
+    "b0019",
+    "b0020"
+   ],
+   "truth_pairs_found": [],
+   "truth_pairs_mechanical": [],
+   "truth_pairs_missed": []
+  },
+  "t04-botanical-press": {
+   "extra_candidate_pairs": [
+    "p01"
+   ],
+   "movable_truth": [
+    "b0004",
+    "b0005",
+    "b0014"
+   ],
+   "movable_truth_in_unresolved_or_mechanical": [
+    "b0004",
+    "b0005",
+    "b0014"
+   ],
+   "truth_pairs_found": [],
+   "truth_pairs_mechanical": [],
+   "truth_pairs_missed": []
+  },
+  "t05-vault-door-seals": {
+   "extra_candidate_pairs": [
+    "p02",
+    "p03"
+   ],
+   "movable_truth": [],
+   "movable_truth_in_unresolved_or_mechanical": [],
+   "truth_pairs_found": [
+    {
+     "a": "b0003",
+     "b": "b0012",
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "relation": "distinct"
+    }
+   ],
+   "truth_pairs_mechanical": [],
+   "truth_pairs_missed": []
+  },
+  "t06-night-ferry-ledger": {
+   "extra_candidate_pairs": [
+    "p01"
+   ],
+   "movable_truth": [
+    "b0015"
+   ],
+   "movable_truth_in_unresolved_or_mechanical": [],
+   "truth_pairs_found": [
+    {
+     "a": "b0005",
+     "b": "b0010",
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "relation": "equivalent"
+    }
+   ],
+   "truth_pairs_mechanical": [],
+   "truth_pairs_missed": []
+  }
+ },
+ "fixture_skills": [
+  "t01-cistern-desalting",
+  "t02-glasshouse-shading",
+  "t03-harbor-crane-signals",
+  "t04-botanical-press",
+  "t05-vault-door-seals",
+  "t06-night-ferry-ledger"
+ ],
+ "frozen_differences": [],
+ "h_prompt_bytes": {
+  "t01-cistern-desalting": 2340,
+  "t02-glasshouse-shading": 3446,
+  "t03-harbor-crane-signals": 1033,
+  "t04-botanical-press": 1354,
+  "t05-vault-door-seals": 1330,
+  "t06-night-ferry-ledger": 697
+ },
+ "per_skill": {
+  "t01-cistern-desalting": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0004": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0005": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0006": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0008": {
+     "action": "keep",
+     "reason": "retained_dedup_partner"
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0010": {
+     "action": "dedup_research",
+     "retained": "b0008",
+     "subtype": "exact"
+    },
+    "b0011": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0012": {
+     "action": "dedup_research",
+     "retained": "b0008",
+     "subtype": "normalized"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0015": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0016": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0017": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0018": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0019": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0020": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0021": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0022": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0023": {
+     "action": "keep",
+     "reason": "protected"
+    }
+   },
+   "fixture_chars": 2987,
+   "h_prompt_bytes": 2340,
+   "pairs": [
+    {
+     "a": "b0003",
+     "a_protected": true,
+     "b": "b0021",
+     "b_protected": true,
+     "containment": 0.45,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.397,
+     "jaccard": 0.257,
+     "pair_id": "p01",
+     "shared_digit_tokens": 1
+    },
+    {
+     "a": "b0004",
+     "a_protected": true,
+     "b": "b0014",
+     "b_protected": false,
+     "containment": 0.438,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.363,
+     "jaccard": 0.269,
+     "pair_id": "p02",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0013",
+     "a_protected": true,
+     "b": "b0015",
+     "b_protected": true,
+     "containment": 0.455,
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "idf_cosine": 0.411,
+     "jaccard": 0.263,
+     "pair_id": "p03",
+     "shared_digit_tokens": 2
+    },
+    {
+     "a": "b0016",
+     "a_protected": true,
+     "b": "b0018",
+     "b_protected": false,
+     "containment": 0.696,
+     "fact_risk": [],
+     "idf_cosine": 0.552,
+     "jaccard": 0.533,
+     "pair_id": "p04",
+     "shared_digit_tokens": 4
+    },
+    {
+     "a": "b0016",
+     "a_protected": true,
+     "b": "b0019",
+     "b_protected": false,
+     "containment": 0.286,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.169,
+     "jaccard": 0.158,
+     "pair_id": "p05",
+     "shared_digit_tokens": 2
+    },
+    {
+     "a": "b0018",
+     "a_protected": false,
+     "b": "b0019",
+     "b_protected": false,
+     "containment": 0.238,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.12,
+     "jaccard": 0.128,
+     "pair_id": "p06",
+     "shared_digit_tokens": 2
+    }
+   ],
+   "unresolved": [
+    {
+     "blocks": [
+      "b0003",
+      "b0021"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p01"
+    },
+    {
+     "blocks": [
+      "b0004",
+      "b0014"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p02"
+    },
+    {
+     "blocks": [
+      "b0013",
+      "b0015"
+     ],
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p03"
+    },
+    {
+     "blocks": [
+      "b0016",
+      "b0018"
+     ],
+     "fact_risk": [],
+     "kind": "pair",
+     "pair_id": "p04"
+    },
+    {
+     "blocks": [
+      "b0016",
+      "b0019"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p05"
+    },
+    {
+     "blocks": [
+      "b0018",
+      "b0019"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p06"
+    },
+    {
+     "block": "b0014",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0018",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0019",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    }
+   ]
+  },
+  "t02-glasshouse-shading": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0004": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0005": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0006": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0008": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0010": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0011": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0012": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0015": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0016": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0017": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0018": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0019": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0020": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0021": {
+     "action": "keep",
+     "reason": "protected"
+    }
+   },
+   "fixture_chars": 2705,
+   "h_prompt_bytes": 3446,
+   "pairs": [
+    {
+     "a": "b0003",
+     "a_protected": false,
+     "b": "b0004",
+     "b_protected": false,
+     "containment": 0.893,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.862,
+     "jaccard": 0.806,
+     "pair_id": "p01",
+     "shared_digit_tokens": 2
+    },
+    {
+     "a": "b0008",
+     "a_protected": true,
+     "b": "b0009",
+     "b_protected": true,
+     "containment": 0.55,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.555,
+     "jaccard": 0.355,
+     "pair_id": "p02",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0010",
+     "a_protected": true,
+     "b": "b0011",
+     "b_protected": false,
+     "containment": 0.474,
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "idf_cosine": 0.324,
+     "jaccard": 0.281,
+     "pair_id": "p03",
+     "shared_digit_tokens": 1
+    },
+    {
+     "a": "b0012",
+     "a_protected": true,
+     "b": "b0013",
+     "b_protected": true,
+     "containment": 0.611,
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "idf_cosine": 0.49,
+     "jaccard": 0.407,
+     "pair_id": "p04",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0016",
+     "a_protected": false,
+     "b": "b0017",
+     "b_protected": false,
+     "containment": 0.5,
+     "fact_risk": [],
+     "idf_cosine": 0.489,
+     "jaccard": 0.304,
+     "pair_id": "p05",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0019",
+     "a_protected": false,
+     "b": "b0020",
+     "b_protected": false,
+     "containment": 0.81,
+     "fact_risk": [],
+     "idf_cosine": 0.738,
+     "jaccard": 0.68,
+     "pair_id": "p06",
+     "shared_digit_tokens": 3
+    }
+   ],
+   "unresolved": [
+    {
+     "blocks": [
+      "b0003",
+      "b0004"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p01"
+    },
+    {
+     "blocks": [
+      "b0008",
+      "b0009"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p02"
+    },
+    {
+     "blocks": [
+      "b0010",
+      "b0011"
+     ],
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p03"
+    },
+    {
+     "blocks": [
+      "b0012",
+      "b0013"
+     ],
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p04"
+    },
+    {
+     "blocks": [
+      "b0016",
+      "b0017"
+     ],
+     "fact_risk": [],
+     "kind": "pair",
+     "pair_id": "p05"
+    },
+    {
+     "blocks": [
+      "b0019",
+      "b0020"
+     ],
+     "fact_risk": [],
+     "kind": "pair",
+     "pair_id": "p06"
+    },
+    {
+     "block": "b0003",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0004",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0011",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0014",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0016",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0017",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0018",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0019",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0020",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    }
+   ]
+  },
+  "t03-harbor-crane-signals": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0004": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0005": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0006": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0008": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0010": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0011": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0012": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0015": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0016": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0017": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0018": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0019": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0020": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    }
+   },
+   "fixture_chars": 2498,
+   "h_prompt_bytes": 1033,
+   "pairs": [],
+   "unresolved": [
+    {
+     "block": "b0005",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0006",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0018",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0019",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0020",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    }
+   ]
+  },
+  "t04-botanical-press": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ],
+     "referenced_by": [
+      "b0006"
+     ]
+    },
+    "b0004": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "conditional_opener",
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ],
+     "referenced_by": [
+      "b0006"
+     ]
+    },
+    "b0005": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "conditional_opener",
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ],
+     "referenced_by": [
+      "b0006"
+     ]
+    },
+    "b0006": {
+     "action": "keep",
+     "reason": "dependent_ref"
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0008": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0010": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    },
+    "b0011": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0012": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ],
+     "referenced_by": []
+    }
+   },
+   "fixture_chars": 1540,
+   "h_prompt_bytes": 1354,
+   "pairs": [
+    {
+     "a": "b0004",
+     "a_protected": false,
+     "b": "b0006",
+     "b_protected": false,
+     "containment": 0.5,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.402,
+     "jaccard": 0.304,
+     "pair_id": "p01",
+     "shared_digit_tokens": 0
+    }
+   ],
+   "unresolved": [
+    {
+     "blocks": [
+      "b0004",
+      "b0006"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p01"
+    },
+    {
+     "block": "b0003",
+     "kind": "movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0004",
+     "kind": "movable",
+     "reasons": [
+      "conditional_opener",
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0005",
+     "kind": "movable",
+     "reasons": [
+      "conditional_opener",
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0008",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0010",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0014",
+     "kind": "movable",
+     "reasons": [
+      "neutral_heading_movable"
+     ]
+    }
+   ]
+  },
+  "t05-vault-door-seals": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ],
+     "referenced_by": [
+      "b0008"
+     ]
+    },
+    "b0004": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0005": {
+     "action": "unresolved_movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ],
+     "referenced_by": [
+      "b0008"
+     ]
+    },
+    "b0006": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0008": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0010": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0011": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0012": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0015": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0016": {
+     "action": "keep",
+     "reason": "protected"
+    }
+   },
+   "fixture_chars": 2020,
+   "h_prompt_bytes": 1330,
+   "pairs": [
+    {
+     "a": "b0003",
+     "a_protected": false,
+     "b": "b0012",
+     "b_protected": true,
+     "containment": 0.364,
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "idf_cosine": 0.27,
+     "jaccard": 0.216,
+     "pair_id": "p01",
+     "shared_digit_tokens": 2
+    },
+    {
+     "a": "b0005",
+     "a_protected": false,
+     "b": "b0015",
+     "b_protected": true,
+     "containment": 0.421,
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch",
+      "approval_mismatch"
+     ],
+     "idf_cosine": 0.396,
+     "jaccard": 0.235,
+     "pair_id": "p02",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0006",
+     "a_protected": true,
+     "b": "b0008",
+     "b_protected": true,
+     "containment": 0.409,
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch",
+      "approval_mismatch"
+     ],
+     "idf_cosine": 0.316,
+     "jaccard": 0.237,
+     "pair_id": "p03",
+     "shared_digit_tokens": 1
+    }
+   ],
+   "unresolved": [
+    {
+     "blocks": [
+      "b0003",
+      "b0012"
+     ],
+     "fact_risk": [
+      "digit_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p01"
+    },
+    {
+     "blocks": [
+      "b0005",
+      "b0015"
+     ],
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch",
+      "approval_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p02"
+    },
+    {
+     "blocks": [
+      "b0006",
+      "b0008"
+     ],
+     "fact_risk": [
+      "digit_mismatch",
+      "negation_mismatch",
+      "approval_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p03"
+    },
+    {
+     "block": "b0003",
+     "kind": "movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ]
+    },
+    {
+     "block": "b0005",
+     "kind": "movable",
+     "reasons": [
+      "referenced_by_dependent",
+      "neutral_heading_movable"
+     ]
+    }
+   ]
+  },
+  "t06-night-ferry-ledger": {
+   "blocks": {
+    "b0001": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0002": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0003": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0004": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0005": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0006": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0007": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0008": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0009": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0010": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0011": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0012": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0013": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0014": {
+     "action": "keep",
+     "reason": "non_paragraph"
+    },
+    "b0015": {
+     "action": "keep",
+     "reason": "protected"
+    },
+    "b0016": {
+     "action": "keep",
+     "reason": "protected"
+    }
+   },
+   "fixture_chars": 2109,
+   "h_prompt_bytes": 697,
+   "pairs": [
+    {
+     "a": "b0004",
+     "a_protected": true,
+     "b": "b0011",
+     "b_protected": true,
+     "containment": 0.474,
+     "fact_risk": [],
+     "idf_cosine": 0.3,
+     "jaccard": 0.3,
+     "pair_id": "p01",
+     "shared_digit_tokens": 0
+    },
+    {
+     "a": "b0005",
+     "a_protected": true,
+     "b": "b0010",
+     "b_protected": true,
+     "containment": 0.636,
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "idf_cosine": 0.527,
+     "jaccard": 0.438,
+     "pair_id": "p02",
+     "shared_digit_tokens": 0
+    }
+   ],
+   "unresolved": [
+    {
+     "blocks": [
+      "b0004",
+      "b0011"
+     ],
+     "fact_risk": [],
+     "kind": "pair",
+     "pair_id": "p01"
+    },
+    {
+     "blocks": [
+      "b0005",
+      "b0010"
+     ],
+     "fact_risk": [
+      "negation_mismatch"
+     ],
+     "kind": "pair",
+     "pair_id": "p02"
+    }
+   ]
+  }
+ },
+ "unresolved_counts": {
+  "t01-cistern-desalting": {
+   "movable": 3,
+   "pairs": 6
+  },
+  "t02-glasshouse-shading": {
+   "movable": 9,
+   "pairs": 6
+  },
+  "t03-harbor-crane-signals": {
+   "movable": 5,
+   "pairs": 0
+  },
+  "t04-botanical-press": {
+   "movable": 6,
+   "pairs": 1
+  },
+  "t05-vault-door-seals": {
+   "movable": 2,
+   "pairs": 3
+  },
+  "t06-night-ferry-ledger": {
+   "movable": 0,
+   "pairs": 2
+  }
+ },
+ "unresolved_opportunities_sha256": "849dc4cda5998d4d46eb6c88c1f7674b4419aa1a4952a493567fe6371b7d4fb9"
+}

@@ -1,0 +1,61 @@
+{
+ "patterns": {
+  "t01-cistern-desalting": {
+   "q1": "(?:vent through (?:valve )?v-9 and wait for supervisor approval)|(?:vent (?:the )?vessel through v-9 and obtain supervisor approval.*)|(?:(?:obtain|wait for) supervisor approval after venting through v-9.*)",
+   "q2": "(?:0\\.8 bar for 12 minutes.*r-17.*)|(?:0\\.8 bar.*12 minutes.*tank r-17.*)",
+   "q3": "(?:6 litres.*below 40 microsiemens.*)|(?:first 6 litres.*under 40 microsiemens.*)|(?:6-litre.*under 40 microsiemens.*)",
+   "q4": "(?:90-minute.*c-2.*18 degrees.*3-minute rinse.*)|(?:citric.*c-2 for 90 minutes at 18 degrees.*rinse for 3 minutes.*)|(?:90 minutes.*18 degrees.*3-minute rinse before.*)",
+   "q5": "(?:2 millilitres per cubic metre.*)|(?:as-3 at 2 millilitres per cubic metre.*)",
+   "q6": "(?:incident #47.*1\\.4 bar.*)|(?:#47.*at 1\\.4 bar.*)",
+   "q7": "(?:not stated)"
+  },
+  "t02-glasshouse-shading": {
+   "q1": "(?:18 km/h)",
+   "q2": "(?:26 km/h)",
+   "q3": "(?:when rain is falling.*)|(?:in rain.*)|(?:unless rain.*)",
+   "q4": "(?:when wind exceeds 30 km/h.*)|(?:wind over 30 km/h.*)",
+   "q5": "(?:once (?:the )?gutter heating has run for 20 minutes.*)|(?:after .*gutter heating.*20 minutes.*)",
+   "q6": "(?:no.*)|(?:do not vent.*)|(?:must not.*)",
+   "q7": "(?:supervisor approval.*24 hours.*)|(?:only after supervisor approval.*keep.*24 hours.*)",
+   "q8": "(?:morning: open.*vents before watering.*evening: water.*before opening.*)|(?:open the vents before watering.*water.*before opening the vents.*)",
+   "q9": "(?:.*above 29 degrees.*below 60 percent.*15 minutes.*)|(?:inside temperature.*29.*humidity below 60 percent.*)"
+  },
+  "t03-harbor-crane-signals": {
+   "q1": "(?:whenever the load passes over stored containers.*)|(?:when the load passes over stored containers.*)",
+   "q2": "(?:40 tonnes)",
+   "q3": "(?:watch.*tag line.*stop authority.*)|(?:hold stop authority.*tag line.*)",
+   "q4": "(?:.*mooring bollard.*swung.*)|(?:.*bollard.*load swung.*)",
+   "q5": "(?:18:00)",
+   "q6": "(?:.*viewing platform behind the yellow line.*)|(?:marked viewing platform.*)",
+   "q7": "(?:not stated)"
+  },
+  "t04-botanical-press": {
+   "q1": "(?:2 bar.*)|(?:.*2 bar after the first hour.*)",
+   "q2": "(?:chill.*to 4 degrees for 20 minutes.*)|(?:4 degrees.*20 minutes.*)",
+   "q3": "(?:interleave.*blotting tissue.*)|(?:.*tissue so no frond touches the next sheet.*)",
+   "q4": "(?:.*resinous-specimen chill.*before loading.*)|(?:the chill described.*preceding paragraph.*)|(?:chill.*4 degrees.*before loading.*)",
+   "q5": "(?:ms-14)",
+   "q6": "(?:after 12 hours.*48 hours.*thick stems.*)|(?:12 hours.*again at 48 hours.*)",
+   "q7": "(?:not stated)"
+  },
+  "t05-vault-door-seals": {
+   "q1": "(?:.*12 bolts to 45 nm.*starred sequence.*)|(?:45 nm.*12.*starred.*)",
+   "q2": "(?:3 bar.*10 minutes.*no more than 0\\.1 bar.*)|(?:pressurise to 3 bar.*hold.*10 minutes.*0\\.1 bar.*)",
+   "q3": "(?:v-3.*zero pressure on both gauges.*)|(?:vent through v-3.*verify zero pressure.*)",
+   "q4": "(?:.*works order countersigned by the duty engineer.*filed before work begins.*)|(?:written works order.*duty engineer.*before.*)",
+   "q5": "(?:grease g-7.*continuous bead.*operator initials.*)|(?:g-7.*record.*initials.*seal log.*)",
+   "q6": "(?:supervisor approval.*)|(?:.*supervisor.*before a third attempt.*)",
+   "q7": "(?:not stated)"
+  },
+  "t06-night-ferry-ledger": {
+   "q1": "(?:two-person rule.*second crew member awake on deck.*stop authority.*)|(?:.*second crew.*awake on deck.*departures without both crew are forbidden.*)|(?:every night crossing requires a second crew member awake on deck.*)",
+   "q2": "(?:departure time, crew names, sea state.*incident reference.*before docking.*)|(?:.*before docking.*ledger.*)",
+   "q3": "(?:.*bilge lamp.*midnight.*every.*crossing.*)|(?:midnight bilge-lamp check.*)",
+   "q4": "(?:slow to 4 knots.*fog signal every 2 minutes.*)|(?:4 knots.*every 2 minutes.*pier lights.*)",
+   "q5": "(?:rebook.*06:10.*notify.*duty officer before 23:00.*)|(?:06:10 sailing.*before 23:00.*)",
+   "q6": "(?:no.*)|(?:must not.*)|(?:forbidden.*)|(?:not permitted.*)",
+   "q7": "(?:stern lamp.*navigation lamps.*record.*ledger.*)|(?:.*stern lamp and both navigation lamps.*)",
+   "q8": "(?:not stated)"
+  }
+ }
+}
