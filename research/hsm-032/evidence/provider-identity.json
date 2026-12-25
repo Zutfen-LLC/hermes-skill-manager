@@ -1,0 +1,12 @@
+{
+ "note": "Excerpt of the public OpenRouter endpoint listing retained before HSM-032 inference.",
+ "source_file_sha256": "2e26ebebac376b09550a9304124ab7111363cf828da95ecf436e8c649bc16fdc",
+ "id": "deepseek/deepseek-v4.1-flash-1214",
+ "endpoint": {
+  "name": "DeepInfra | deepseek/deepseek-v4.1-flash-20261214",
+  "model_id": "deepseek/deepseek-v4.1-flash-1214",
+  "provider_name": "DeepInfra",
+  "tag": "deepinfra/fp8",
+  "quantization": "fp8"
+ }
+}

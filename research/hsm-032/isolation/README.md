@@ -33,6 +33,12 @@ Real credentials exist only in the host broker process. It reads the one `OPENRO
 `~/.hermes/.env`, and the Claude Code OAuth access token read-only (never refreshed). Nothing is copied into
 the sandbox. No new key was created.
 
+## Response identity (FIX1)
+The broker accepts only `deepseek/deepseek-v4.1-flash-1214` or its recorded permaslug
+`deepseek/deepseek-v4.1-flash-20261214`, from DeepInfra. Anything else is charged, halts the broker and has its
+output withheld. The host copy of the broker that ran HSM-032 (`~/hsm-032-research/isolation/broker.py`) was left
+as it ran and still matches by prefix: copy in this one, and requalify, before any further authorized dispatch.
+
 ## Limitations
 - The boundary is bubblewrap under the same Unix user, not a VM or separate account. A kernel or bwrap
   escape is out of scope, and host processes run by this user can read the sandbox.

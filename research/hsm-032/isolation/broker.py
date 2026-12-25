@@ -11,6 +11,9 @@ from http.server import BaseHTTPRequestHandler
 HOME = os.path.expanduser("~")
 MODEL = "deepseek/deepseek-v4.1-flash-1214"
 PROVIDER_TAG, PROVIDER_NAME = "deepinfra/fp8", "DeepInfra"
+# Exact response identities only; no prefix or pattern matching. The second entry is the endpoint permaslug that
+# the retained OpenRouter endpoint listing ties to MODEL (evidence/provider-identity.json).
+APPROVED_RESPONSE_MODELS = frozenset({MODEL, "deepseek/deepseek-v4.1-flash-20261214"})
 PRICE_IN, PRICE_OUT = 0.098, 0.294            # USD per 1M tokens (approved caps)
 CONTROLLER_MODEL = "claude-sonnet-5-6"
 CONTROLLER_MAX_CALLS = 250
@@ -110,6 +113,11 @@ def validate(ledger, req):
     return payload, bound, mt
 
 
+def identity_approved(body):
+    model = body.get("model")
+    return isinstance(model, str) and model in APPROVED_RESPONSE_MODELS and body.get("provider") == PROVIDER_NAME
+
+
 def openrouter_key():
     with open(os.path.join(HOME, ".hermes", ".env")) as f:
         for line in f:
@@ -162,10 +170,9 @@ def experiment(ledger, req, rawdir, upstream=upstream_openrouter):
         ledger.write(out)
         with open(os.path.join(rawdir, rid.replace(":", "_") + ".json"), "w") as f:
             json.dump({"status": status, "body": body}, f)
-        if status == 200 and "choices" in body:
-            m = str(body.get("model") or "")
-            if not (m.startswith("deepseek/deepseek-v4.1-flash") and body.get("provider") == PROVIDER_NAME):
-                ledger.write({"type": "halt", "reason": "model/provider identity mismatch"})
+        if status == 200 and "choices" in body and not identity_approved(body):
+            ledger.write({"type": "halt", "reason": "model/provider identity mismatch"})
+            body = {k: v for k, v in body.items() if k != "choices"}   # never hand unapproved output back
         c = ledger.calls[rid]
         if c["input_tokens"] > bound or c["output_tokens"] > mt or c["cost_usd"] > worst_cost(bound, mt) + 1e-9:
             ledger.write({"type": "halt", "reason": "usage exceeded reservation"})

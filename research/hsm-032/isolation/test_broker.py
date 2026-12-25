@@ -58,6 +58,26 @@ class T(unittest.TestCase):
         again = b.Ledger(self.l.path)
         self.assertEqual(again.totals()[0]["B"]["output_tokens"], 100)
 
+    def test_approved_identities_pass(self):
+        for i, model in enumerate(("deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-20261214")):
+            out = self.run_(req(i), ok(model=model))
+            self.assertIsNone(out["halted"], model)
+            self.assertIn("choices", out["response"])
+
+    def test_unapproved_identities_halt_and_withhold_output(self):
+        base = "deepseek/deepseek-v4.1-flash"
+        for i, model in enumerate((base, base + "-1017", base + "-1214:tee", base + "-1214-preview", base + "-12140",
+                                   base + "-20261017", base.upper() + "-1214", " " + base + "-1214", "", None, 7,
+                                   ["deepseek/deepseek-v4.1-flash-1214"])):
+            with self.subTest(model=model):
+                self.l = b.Ledger(os.path.join(self.d, "l%d.jsonl" % i))
+                out = self.run_(req(1), ok(model=model))
+                self.assertEqual(out["halted"], "model/provider identity mismatch")
+                self.assertNotIn("choices", out["response"])
+                self.assertEqual(self.l.totals()[0]["B"]["input_tokens"], 10)   # still charged
+                self.refused(req(2), "halted")
+                self.assertIsNotNone(b.Ledger(self.l.path).halted)               # persists across restart
+
     def test_identity_mismatch_halts(self):
         self.run_(req(1), ok(provider="Other"))
         self.refused(req(2), "halted")
