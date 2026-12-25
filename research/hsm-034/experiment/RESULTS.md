@@ -1,5 +1,13 @@
 # HSM-034 results — Phases 0–D (pre-authorization)
 
+**REC01 addendum (Phases E–F executed):** recovery campaign
+`hsm-034-e0-rec01` ran once under owner authorization; verdict
+**INCONCLUSIVE/BLOCKED** (P2: `h_unparsable:4/6`, `h_undercovered:1/1`;
+incremental qualified H−D = 0; REC01 spend $0.0047888796, cumulative
+$0.0047963276). Full record: `RESULTS_REC01.md`; evidence head
+`ff33e62c33c5f8eb5006d72ee37edbaa8b772d7e`. `GO_MONITORING_ONLY`
+preserved.
+
 STATUS: **INCONCLUSIVE/BLOCKED pending owner authorization** (Phase D stop).
 No experimental inference has been dispatched. Spend to date: $0.
 Arm H results, behavioral oracle runs and the GO/NO-GO verdict require the

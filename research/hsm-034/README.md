@@ -9,9 +9,11 @@ synthetic only. Follow-up to #32 / PR #33 (`1155e38`).
   one accidental synthetic-fixture dispatch occurred during D1
   qualification (`experiment/INCIDENT_E0_D1.md`, $0.000007448, no
   private exposure); the additive correction layer separates
-  offline verification from dispatch authority and prepares a
-  distinct recovery campaign (`hsm-034-e0-rec01`, not activated).
-  No experimental inference has been dispatched.
+  offline verification from dispatch authority. Recovery campaign
+  `hsm-034-e0-rec01` was then authorized and executed once
+  (Phases E–F): verdict **INCONCLUSIVE/BLOCKED**, incremental
+  qualified H−D = 0 — see `experiment/RESULTS_REC01.md`
+  (evidence at `ff33e62`).
 - `experiment/` holds the frozen panel, oracles, Arm A/D pipeline,
   strict graders, gated Arm H harness and offline results.
 - `isolation/` holds the #34 broker instance (corrected #32 broker with
