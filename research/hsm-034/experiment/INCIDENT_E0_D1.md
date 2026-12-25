@@ -41,12 +41,20 @@ network use.
   lifecycle conclusion are preserved without modification on host
   `hermes`. The ledger is never reset; `H.t01` is never reclaimed
   or re-sent; D1 is not treated as successful.
-- Hermes-side hashes/totals (ledger SHA-256, response SHA-256,
-  halted state, stopped-broker confirmation) are recorded from the
-  read-only inventory in the FIX1 lifecycle report on #34. Until
-  that inventory is reconciled, totals above are the incident
-  report values; remaining cumulative ceiling is $0.249992552
-  subject to that reconciliation.
+- Hermes-side verification (read-only inventory, host `hermes`,
+  2026-12-25): ledger
+  `broker-state-034/ledger.jsonl` SHA-256
+  `5f1cd858f2db32459d03004263930a8346330772f437d0ae9d4e1198316af9cd`
+  (2 lines; reserve superseded by settle at 7 in / 23 out /
+  $0.000007448; no halt); response `responses/H.t01.json` SHA-256
+  `c749f61425118b90ff45a0e1d792b647aedfacc23192d7579755fc96469e4746`
+  (HTTP 200, exact approved model/provider, content
+  `{"messages":[{"role":"user","content":"Hello"}]}` — synthetic
+  fixture echo); lifecycle conclusion `run/incident-D1.md`
+  SHA-256 `ee6fd952104703890d2211d6475da70cf2af53db0631eb7df486f2cd7462f762`
+  (registry manifest concluded FAILED); no broker process running;
+  production metadata unchanged. Totals reconcile exactly with the
+  table above; remaining cumulative ceiling $0.249992552.
 - The accidental response is excluded from all experimental
   observations and results. It is charged against the original
   $0.25 authorization (cumulative accounting in
