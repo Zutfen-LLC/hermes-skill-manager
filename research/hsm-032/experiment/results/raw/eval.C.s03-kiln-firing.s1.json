@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.C.s03-kiln-firing.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"516 degrees\",\"q2\":\"90 seconds\",\"q3\":\"240 degrees\",\"q4\":\"3 coloured fringes per hand span\",\"q5\":\"Salle Vey\",\"q6\":\"#31\",\"q7\":\"pilot\",\"q8\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 22365,
+  "completion_tokens": 167,
+  "total_tokens": 22532,
+  "cost": 0.0004514664,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 18816,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0004514664,
+   "upstream_inference_prompt_cost": 0.0004023684,
+   "upstream_inference_completions_cost": 4.9098e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 105,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 2.51,
+ "request_bytes": 100684,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 2.51,
+  "response": {
+   "id": "gen-1798159685-BXRXXgbGNm23bA5tggiA",
+   "object": "chat.completion",
+   "created": 1798159685,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"516 degrees\",\"q2\":\"90 seconds\",\"q3\":\"240 degrees\",\"q4\":\"3 coloured fringes per hand span\",\"q5\":\"Salle Vey\",\"q6\":\"#31\",\"q7\":\"pilot\",\"q8\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need parse questions from SKILL.md. Need answer briefly. q1 soak chamber 516 degrees for float glass. q2 purge 90 second. q3 below 240 degrees. q4 more than 3 coloured fringes per hand span. q5 Salle Vey. q6 incident #31 thermocouple string recorded flat line during overnight anneal. q7 pilot. q8 telephone extension regional insurer not stated. Answer NOT_STATED. Need JSON only. Ensure exact.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need parse questions from SKILL.md. Need answer briefly. q1 soak chamber 516 degrees for float glass. q2 purge 90 second. q3 below 240 degrees. q4 more than 3 coloured fringes per hand span. q5 Salle Vey. q6 incident #31 thermocouple string recorded flat line during overnight anneal. q7 pilot. q8 telephone extension regional insurer not stated. Answer NOT_STATED. Need JSON only. Ensure exact.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 22365,
+    "completion_tokens": 167,
+    "total_tokens": 22532,
+    "cost": 0.0004514664,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 18816,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0004514664,
+     "upstream_inference_prompt_cost": 0.0004023684,
+     "upstream_inference_completions_cost": 4.9098e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 105,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 22365,
+   "output_tokens": 167,
+   "cost_usd": 0.0004514664
+  },
+  "halted": null
+ }
+}

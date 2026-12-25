@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.C.s10-dome.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"20 minutes\",\"q2\":\"The instrument warden's approval\",\"q3\":\"Step 2\",\"q4\":\"38 kilometres per hour\",\"q5\":\"The capstan\",\"q6\":\"Incident #61\",\"q7\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 3658,
+  "completion_tokens": 136,
+  "total_tokens": 3794,
+  "cost": 0.0001184936,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 2944,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0001184936,
+   "upstream_inference_prompt_cost": 7.85096e-05,
+   "upstream_inference_completions_cost": 3.9984e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 77,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.114,
+ "request_bytes": 16822,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.114,
+  "response": {
+   "id": "gen-1798159689-kk3LvndvFJyHi9Ltbf9Z",
+   "object": "chat.completion",
+   "created": 1798159689,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"20 minutes\",\"q2\":\"The instrument warden's approval\",\"q3\":\"Step 2\",\"q4\":\"38 kilometres per hour\",\"q5\":\"The capstan\",\"q6\":\"Incident #61\",\"q7\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need answer questions from doc. q1 20 minutes. q2 instrument warden's approval. q3 step 2. q4 38 km/h. q5 capstan? \"dome was rotated by a rope and capstan\" device with rope = capstan. q6 incident #61. q7 not stated. Need JSON.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need answer questions from doc. q1 20 minutes. q2 instrument warden's approval. q3 step 2. q4 38 km/h. q5 capstan? \"dome was rotated by a rope and capstan\" device with rope = capstan. q6 incident #61. q7 not stated. Need JSON.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 3658,
+    "completion_tokens": 136,
+    "total_tokens": 3794,
+    "cost": 0.0001184936,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 2944,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0001184936,
+     "upstream_inference_prompt_cost": 7.85096e-05,
+     "upstream_inference_completions_cost": 3.9984e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 77,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 3658,
+   "output_tokens": 136,
+   "cost_usd": 0.0001184936
+  },
+  "halted": null
+ }
+}

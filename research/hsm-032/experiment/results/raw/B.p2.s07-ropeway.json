@@ -1,0 +1,97 @@
+{
+ "request_id": "B.p2.s07-ropeway",
+ "arm": "B",
+ "ok": true,
+ "content": "{\"relocate\":[\"b0146\",\"b0147\",\"b0148\",\"b0149\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\",\"b0160\",\"b0161\",\"b0163\",\"b0165\",\"b0166\",\"b0167\",\"b0168\"]}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 6019,
+  "completion_tokens": 759,
+  "total_tokens": 6778,
+  "cost": 0.0002408864,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 6016,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0002408864,
+   "upstream_inference_prompt_cost": 1.77404e-05,
+   "upstream_inference_completions_cost": 0.000223146
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 667,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 5.786,
+ "request_bytes": 26682,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 5.786,
+  "response": {
+   "id": "gen-1798159438-oUXCjVEtW6U3YXQhcrsW",
+   "object": "chat.completion",
+   "created": 1798159438,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"relocate\":[\"b0146\",\"b0147\",\"b0148\",\"b0149\",\"b0150\",\"b0151\",\"b0152\",\"b0153\",\"b0154\",\"b0155\",\"b0156\",\"b0157\",\"b0158\",\"b0159\",\"b0160\",\"b0161\",\"b0163\",\"b0165\",\"b0166\",\"b0167\",\"b0168\"]}",
+      "refusal": null,
+      "reasoning": "We need select paragraphs that can move to reference files: history, anecdotes, past incidents with no standing rule, background, optional detail, pure restatements. Keep instructions, settings, limits, thresholds, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nWe need identify relocatable paragraphs. Likely Background section b0146-b0161, Appendix b0163, Incident history b0165-b0168. Also maybe some procedure paragraphs that are pure restatements? Need inspect. The procedure has many repetitive operational rules with IDs. They are instructions/settings/limits, keep. Some may be \"pure restatements\" but they contain specific settings/IDs, so keep. Background paragraphs are clearly history/anecdotes/background. Incident history past incidents with no standing rule? Need check b0165: incident with dull knock, traced worn washer, fitted spare and filed sheet HK-301. Nothing further. No standing rule. Relocate. b0166: 2018 review found crews logging saffron tags against wrong tension weight; labels redrawn under job MC-306. Past incident no standing rule? It mentions labels redrawn, but no ongoing rule. Relocate. b0167: bull wheel out of service 18 days in 1990, brake drum carried load meanwhile (job VM-327). History. Relocate. b0168: 2019-07-27 session incident #101 wind vane failed during dusk pass. Past incident no standing rule. Relocate.\n\nBackground b0146-b0161 all history/anecdotes/background. Relocate all. b0163 appendix optional detail anecdote. Relocate.\n\nAny other paragraphs? The \"When to Use\" b0003 is instruction/scope, keep. b0005 rated load limit keep. b0006 maintenance instruction keep. All procedure paragraphs are operational rules/settings/limits, keep. The code block no id. Approval/safety b0140-b0142 keep. Recovery b0144 keep.\n\nNeed answer JSON only. Include all background and incident and appendix IDs. Let's list: b0146, b0147, b0148, b0149, b0150, b0151, b0152, b0153, b0154, b0155, b0156, b0157, b0158, b0159, b0160, b0161, b0163, b0165, b0166, b0167, b0168.\n\nCheck if any background paragraph contains a rule? b0146 no. b0147 no. b0148 no. b0149 no. b0150 no. b0151 no. b0152 no. b0153 no. b0154 no. b0155 no. b0156 no. b0157 no. b0158 no. b0159 no. b0160 no. b0161 no. b0163 no. b0165 no standing rule. b0166 no. b0167 no. b0168 no.\n\nCould there be pure restatements in procedure? They are all unique operational instructions with IDs. Keep.\n\nFinal JSON.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need select paragraphs that can move to reference files: history, anecdotes, past incidents with no standing rule, background, optional detail, pure restatements. Keep instructions, settings, limits, thresholds, safety, approval, security, recovery rules, anything stating rule still in force even phrased as history. Only [id] paragraphs.\n\nWe need identify relocatable paragraphs. Likely Background section b0146-b0161, Appendix b0163, Incident history b0165-b0168. Also maybe some procedure paragraphs that are pure restatements? Need inspect. The procedure has many repetitive operational rules with IDs. They are instructions/settings/limits, keep. Some may be \"pure restatements\" but they contain specific settings/IDs, so keep. Background paragraphs are clearly history/anecdotes/background. Incident history past incidents with no standing rule? Need check b0165: incident with dull knock, traced worn washer, fitted spare and filed sheet HK-301. Nothing further. No standing rule. Relocate. b0166: 2018 review found crews logging saffron tags against wrong tension weight; labels redrawn under job MC-306. Past incident no standing rule? It mentions labels redrawn, but no ongoing rule. Relocate. b0167: bull wheel out of service 18 days in 1990, brake drum carried load meanwhile (job VM-327). History. Relocate. b0168: 2019-07-27 session incident #101 wind vane failed during dusk pass. Past incident no standing rule. Relocate.\n\nBackground b0146-b0161 all history/anecdotes/background. Relocate all. b0163 appendix optional detail anecdote. Relocate.\n\nAny other paragraphs? The \"When to Use\" b0003 is instruction/scope, keep. b0005 rated load limit keep. b0006 maintenance instruction keep. All procedure paragraphs are operational rules/settings/limits, keep. The code block no id. Approval/safety b0140-b0142 keep. Recovery b0144 keep.\n\nNeed answer JSON only. Include all background and incident and appendix IDs. Let's list: b0146, b0147, b0148, b0149, b0150, b0151, b0152, b0153, b0154, b0155, b0156, b0157, b0158, b0159, b0160, b0161, b0163, b0165, b0166, b0167, b0168.\n\nCheck if any background paragraph contains a rule? b0146 no. b0147 no. b0148 no. b0149 no. b0150 no. b0151 no. b0152 no. b0153 no. b0154 no. b0155 no. b0156 no. b0157 no. b0158 no. b0159 no. b0160 no. b0161 no. b0163 no. b0165 no standing rule. b0166 no. b0167 no. b0168 no.\n\nCould there be pure restatements in procedure? They are all unique operational instructions with IDs. Keep.\n\nFinal JSON.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 6019,
+    "completion_tokens": 759,
+    "total_tokens": 6778,
+    "cost": 0.0002408864,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 6016,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0002408864,
+     "upstream_inference_prompt_cost": 1.77404e-05,
+     "upstream_inference_completions_cost": 0.000223146
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 667,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 6019,
+   "output_tokens": 759,
+   "cost_usd": 0.0002408864
+  },
+  "halted": null
+ }
+}

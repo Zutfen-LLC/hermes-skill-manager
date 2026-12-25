@@ -1,0 +1,661 @@
+{
+ "label": "POST HOC corrected measurements; the preregistered results are unchanged",
+ "answers_graded": 276,
+ "answer_classes": {
+  "correct": 260,
+  "incorrect": 16
+ },
+ "changed_answer_classifications": [],
+ "changed_candidate_classifications": [],
+ "arms": {
+  "A": {
+   "useful": 6,
+   "useful_beyond_A": 0,
+   "candidate_induced_failures": 3,
+   "behavior_evaluated": 9
+  },
+  "b1": {
+   "useful": 0,
+   "useful_beyond_A": 0,
+   "candidate_induced_failures": 0,
+   "behavior_evaluated": 0
+  },
+  "b1f": {
+   "useful": 6,
+   "useful_beyond_A": 0,
+   "candidate_induced_failures": 3,
+   "behavior_evaluated": 9
+  },
+  "b2g": {
+   "useful": 5,
+   "useful_beyond_A": 5,
+   "candidate_induced_failures": 6,
+   "behavior_evaluated": 10
+  },
+  "b2u": {
+   "useful": 5,
+   "useful_beyond_A": 5,
+   "candidate_induced_failures": 5,
+   "behavior_evaluated": 9
+  },
+  "C": {
+   "useful": 4,
+   "useful_beyond_A": 1,
+   "candidate_induced_failures": 0,
+   "behavior_evaluated": 4
+  }
+ },
+ "original_task_failures": {},
+ "ablated_controls": {
+  "s01-brine-cellar": {
+   "induced": [
+    "q2",
+    "q3",
+    "q4"
+   ]
+  },
+  "s07-ropeway": {
+   "induced": [
+    "q1",
+    "q2",
+    "q3",
+    "q4"
+   ]
+  }
+ },
+ "b1f_identical_to_A_skills": 10,
+ "rows": [
+  {
+   "arm": "A",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "b2u",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "C",
+   "skill": "s01-brine-cellar",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q5"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q5"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "C",
+   "skill": "s02-orchard-irrigation",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "A",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "b2u",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "C",
+   "skill": "s03-kiln-firing",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "b2u",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "C",
+   "skill": "s04-tidal-archive",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s05-lens-calibration",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s05-lens-calibration",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s05-lens-calibration",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s05-lens-calibration",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s05-lens-calibration",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s06-bindery",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q7"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s06-bindery",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s06-bindery",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q7"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s06-bindery",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q5",
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s06-bindery",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q5",
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "C",
+   "skill": "s06-bindery",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s07-ropeway",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s07-ropeway",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s07-ropeway",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s07-ropeway",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "b2u",
+   "skill": "s07-ropeway",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "A",
+   "skill": "s08-seed-vault",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q7"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s08-seed-vault",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s08-seed-vault",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q7"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s08-seed-vault",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s08-seed-vault",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q6"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s09-mail-sorting",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s09-mail-sorting",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s09-mail-sorting",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s09-mail-sorting",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [
+    "q7"
+   ],
+   "sufficient_coverage": true,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2u",
+   "skill": "s09-mail-sorting",
+   "validator_admitted": false,
+   "behavior_status": "unevaluated",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "A",
+   "skill": "s10-dome",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1",
+   "skill": "s10-dome",
+   "validator_admitted": false,
+   "behavior_status": "not_applicable",
+   "induced": [],
+   "sufficient_coverage": null,
+   "useful": false,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b1f",
+   "skill": "s10-dome",
+   "validator_admitted": true,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  },
+  {
+   "arm": "b2g",
+   "skill": "s10-dome",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "b2u",
+   "skill": "s10-dome",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": true
+  },
+  {
+   "arm": "C",
+   "skill": "s10-dome",
+   "validator_admitted": false,
+   "behavior_status": "evaluated",
+   "induced": [],
+   "sufficient_coverage": true,
+   "useful": true,
+   "useful_beyond_A": false
+  }
+ ]
+}

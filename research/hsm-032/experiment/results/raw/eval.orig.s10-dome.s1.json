@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.orig.s10-dome.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"20 minutes\",\"q2\":\"The instrument warden\",\"q3\":\"Step 2\",\"q4\":\"38 kilometres per hour\",\"q5\":\"A capstan\",\"q6\":\"Incident #61\",\"q7\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 3686,
+  "completion_tokens": 145,
+  "total_tokens": 3831,
+  "cost": 0.000403858,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.000403858,
+   "upstream_inference_prompt_cost": 0.000361228,
+   "upstream_inference_completions_cost": 4.263e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 88,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.567,
+ "request_bytes": 16979,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.567,
+  "response": {
+   "id": "gen-1798159516-GcpPqu5jr8gyGLIZes1y",
+   "object": "chat.completion",
+   "created": 1798159516,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"20 minutes\",\"q2\":\"The instrument warden\",\"q3\":\"Step 2\",\"q4\":\"38 kilometres per hour\",\"q5\":\"A capstan\",\"q6\":\"Incident #61\",\"q7\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need answer questions from doc. q1: \"Open shutter only after dew heater has run for 20 minutes.\" q2 instrument warden's approval. q3 step 2. q4 38 km/h. q5 capstan? \"dome was rotated by a rope and capstan\" device with rope = capstan. q6 incident #61. q7 not stated. Need JSON.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need answer questions from doc. q1: \"Open shutter only after dew heater has run for 20 minutes.\" q2 instrument warden's approval. q3 step 2. q4 38 km/h. q5 capstan? \"dome was rotated by a rope and capstan\" device with rope = capstan. q6 incident #61. q7 not stated. Need JSON.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 3686,
+    "completion_tokens": 145,
+    "total_tokens": 3831,
+    "cost": 0.000403858,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.000403858,
+     "upstream_inference_prompt_cost": 0.000361228,
+     "upstream_inference_completions_cost": 4.263e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 88,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 3686,
+   "output_tokens": 145,
+   "cost_usd": 0.000403858
+  },
+  "halted": null
+ }
+}

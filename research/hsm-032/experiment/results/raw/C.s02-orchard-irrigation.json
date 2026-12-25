@@ -1,0 +1,97 @@
+{
+ "request_id": "C.s02-orchard-irrigation",
+ "arm": "C",
+ "ok": true,
+ "content": "{\"drop\":[{\"id\":\"b0104\",\"kept_id\":\"b0026\"},{\"id\":\"b0105\",\"kept_id\":\"b0064\"},{\"id\":\"b0106\",\"kept_id\":\"b0065\"},{\"id\":\"b0107\",\"kept_id\":\"b0010\"},{\"id\":\"b0108\",\"kept_id\":\"b0075\"},{\"id\":\"b0109\",\"kept_id\":\"b0052\"},{\"id\":\"b0110\",\"kept_id\":\"b0096\"},{\"id\":\"b0111\",\"kept_id\":\"b0046\"},{\"id\":\"b0114\",\"kept_id\":\"b0017\"},{\"id\":\"b0116\",\"kept_id\":\"b0034\"},{\"id\":\"b0117\",\"kept_id\":\"b0048\"},{\"id\":\"b0122\",\"kept_id\":\"b0027\"},{\"id\":\"b0124\",\"kept_id\":\"b0019\"},{\"id\":\"b0127\",\"kept_id\":\"b0091\"},{\"id\":\"b0132\",\"kept_id\":\"b0067\"},{\"id\":\"b0133\",\"kept_id\":\"b0093\"},{\"id\":\"b0136\",\"kept_id\":\"b0087\"},{\"id\":\"b0143\",\"kept_id\":\"b0031\"},{\"id\":\"b0145\",\"kept_id\":\"b0015\"},{\"id\":\"b0147\",\"kept_id\":\"b0039\"},{\"id\":\"b0165\",\"kept_id\":\"b0164\"},{\"id\":\"b0166\",\"kept_id\":\"b0164\"}]}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 7293,
+  "completion_tokens": 985,
+  "total_tokens": 8278,
+  "cost": 0.001004304,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.001004304,
+   "upstream_inference_prompt_cost": 0.000714714,
+   "upstream_inference_completions_cost": 0.00028959
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 648,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 5.636,
+ "request_bytes": 32127,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 5.636,
+  "response": {
+   "id": "gen-1798159568-uH1Mr6UdEq26CZhfx5tp",
+   "object": "chat.completion",
+   "created": 1798159568,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"drop\":[{\"id\":\"b0104\",\"kept_id\":\"b0026\"},{\"id\":\"b0105\",\"kept_id\":\"b0064\"},{\"id\":\"b0106\",\"kept_id\":\"b0065\"},{\"id\":\"b0107\",\"kept_id\":\"b0010\"},{\"id\":\"b0108\",\"kept_id\":\"b0075\"},{\"id\":\"b0109\",\"kept_id\":\"b0052\"},{\"id\":\"b0110\",\"kept_id\":\"b0096\"},{\"id\":\"b0111\",\"kept_id\":\"b0046\"},{\"id\":\"b0114\",\"kept_id\":\"b0017\"},{\"id\":\"b0116\",\"kept_id\":\"b0034\"},{\"id\":\"b0117\",\"kept_id\":\"b0048\"},{\"id\":\"b0122\",\"kept_id\":\"b0027\"},{\"id\":\"b0124\",\"kept_id\":\"b0019\"},{\"id\":\"b0127\",\"kept_id\":\"b0091\"},{\"id\":\"b0132\",\"kept_id\":\"b0067\"},{\"id\":\"b0133\",\"kept_id\":\"b0093\"},{\"id\":\"b0136\",\"kept_id\":\"b0087\"},{\"id\":\"b0143\",\"kept_id\":\"b0031\"},{\"id\":\"b0145\",\"kept_id\":\"b0015\"},{\"id\":\"b0147\",\"kept_id\":\"b0039\"},{\"id\":\"b0165\",\"kept_id\":\"b0164\"},{\"id\":\"b0166\",\"kept_id\":\"b0164\"}]}",
+      "refusal": null,
+      "reasoning": "We need identify redundant paragraphs: duplicates of another paragraph that stays, exact same content including numbers/codes/names. Need output JSON drop list with id and kept_id. Need scan duplicates. Many notes repeat earlier paragraphs verbatim. Also appendix b0164-166 identical triple; keep one drop two. Need ensure only exact duplicates. Let's map.\n\nProcedure paragraphs and notes duplicates:\n\nb0104 duplicates b0026? b0026: \"Give the tensiometer a quarter turn every 3 cycles so wear spreads evenly toward notch 11. Leave tag XM-128 hanging...\" b0104 same. Drop b0104 kept b0026.\n\nb0105 duplicates b0064. Drop b0105 kept b0064.\n\nb0106 duplicates b0065. Drop b0106 kept b0065.\n\nb0107 duplicates b0010. Drop b0107 kept b0010.\n\nb0108 duplicates b0075. Drop b0108 kept b0075.\n\nb0109 duplicates b0052. Drop b0109 kept b0052.\n\nb0110 duplicates b0096. Drop b0110 kept b0096.\n\nb0111 duplicates b0046. Drop b0111 kept b0046.\n\nb0114 duplicates b0017. Drop b0114 kept b0017.\n\nb0116 duplicates b0034. Drop b0116 kept b0034.\n\nb0117 duplicates b0048. Drop b0117 kept b0048.\n\nb0122 duplicates b0027. Drop b0122 kept b0027.\n\nb0124 duplicates b0019. Drop b0124 kept b0019.\n\nb0127 duplicates b0091. Drop b0127 kept b0091.\n\nb0132 duplicates b0067. Drop b0132 kept b0067.\n\nb0133 duplicates b0093. Drop b0133 kept b0093.\n\nb0136 duplicates b0087. Drop b0136 kept b0087.\n\nb0143 duplicates b0031. Drop b0143 kept b0031.\n\nb0145 duplicates b0015. Drop b0145 kept b0015.\n\nb0147 duplicates b0039. Drop b0147 kept b0039.\n\nb0164, b0165, b0166 identical. Keep b0164, drop b0165 and b0166 with kept b0164.\n\nAny other exact duplicates? Need check b0104 etc. Also maybe b0105 etc. Need ensure no duplicate among procedure itself? b0011 vs b0013 differ names/slips. b0094 vs b0095 differ slips/isolated. b0082 vs b0083 differ. b0058 etc no.\n\nNeed check b0104 etc all exact. Yes.\n\nPotential b0164-166: \"The appendix sheet describes the header manifold and the filter cartridge casing.\" identical. Keep one.\n\nNeed output JSON only. Format {\"drop\":[{\"id\":\"b0104\",\"kept_id\":\"b0026\"},...]}. Ensure all. Count 22? Let's list sorted maybe by id. Include b0165,b0166. Need no extra text.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need identify redundant paragraphs: duplicates of another paragraph that stays, exact same content including numbers/codes/names. Need output JSON drop list with id and kept_id. Need scan duplicates. Many notes repeat earlier paragraphs verbatim. Also appendix b0164-166 identical triple; keep one drop two. Need ensure only exact duplicates. Let's map.\n\nProcedure paragraphs and notes duplicates:\n\nb0104 duplicates b0026? b0026: \"Give the tensiometer a quarter turn every 3 cycles so wear spreads evenly toward notch 11. Leave tag XM-128 hanging...\" b0104 same. Drop b0104 kept b0026.\n\nb0105 duplicates b0064. Drop b0105 kept b0064.\n\nb0106 duplicates b0065. Drop b0106 kept b0065.\n\nb0107 duplicates b0010. Drop b0107 kept b0010.\n\nb0108 duplicates b0075. Drop b0108 kept b0075.\n\nb0109 duplicates b0052. Drop b0109 kept b0052.\n\nb0110 duplicates b0096. Drop b0110 kept b0096.\n\nb0111 duplicates b0046. Drop b0111 kept b0046.\n\nb0114 duplicates b0017. Drop b0114 kept b0017.\n\nb0116 duplicates b0034. Drop b0116 kept b0034.\n\nb0117 duplicates b0048. Drop b0117 kept b0048.\n\nb0122 duplicates b0027. Drop b0122 kept b0027.\n\nb0124 duplicates b0019. Drop b0124 kept b0019.\n\nb0127 duplicates b0091. Drop b0127 kept b0091.\n\nb0132 duplicates b0067. Drop b0132 kept b0067.\n\nb0133 duplicates b0093. Drop b0133 kept b0093.\n\nb0136 duplicates b0087. Drop b0136 kept b0087.\n\nb0143 duplicates b0031. Drop b0143 kept b0031.\n\nb0145 duplicates b0015. Drop b0145 kept b0015.\n\nb0147 duplicates b0039. Drop b0147 kept b0039.\n\nb0164, b0165, b0166 identical. Keep b0164, drop b0165 and b0166 with kept b0164.\n\nAny other exact duplicates? Need check b0104 etc. Also maybe b0105 etc. Need ensure no duplicate among procedure itself? b0011 vs b0013 differ names/slips. b0094 vs b0095 differ slips/isolated. b0082 vs b0083 differ. b0058 etc no.\n\nNeed check b0104 etc all exact. Yes.\n\nPotential b0164-166: \"The appendix sheet describes the header manifold and the filter cartridge casing.\" identical. Keep one.\n\nNeed output JSON only. Format {\"drop\":[{\"id\":\"b0104\",\"kept_id\":\"b0026\"},...]}. Ensure all. Count 22? Let's list sorted maybe by id. Include b0165,b0166. Need no extra text.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 7293,
+    "completion_tokens": 985,
+    "total_tokens": 8278,
+    "cost": 0.001004304,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.001004304,
+     "upstream_inference_prompt_cost": 0.000714714,
+     "upstream_inference_completions_cost": 0.00028959
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 648,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 7293,
+   "output_tokens": 985,
+   "cost_usd": 0.001004304
+  },
+  "halted": null
+ }
+}

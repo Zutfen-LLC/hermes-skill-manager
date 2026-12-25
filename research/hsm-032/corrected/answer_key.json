@@ -1,0 +1,108 @@
+{
+ "status": "POST HOC: written after the retained answers were seen; not part of the preregistration",
+ "rule": "the whole normalized answer must fullmatch the task's pattern",
+ "answer_key_defects": {
+  "s04-tidal-archive/q6": "The fixture records two float switch failures (incidents #53 and #108); the frozen key lists only 53. Either number, or both, is accepted."
+ },
+ "patterns": {
+  "s01-brine-cellar": {
+   "q1": "19\\.5( degrees baume)?",
+   "q2": "(tag )?qf-118( signed by the cellar master)?",
+   "q3": "35( minutes)?",
+   "q4": "ochre",
+   "q5": "0?5:40",
+   "q6": "(the )?heron('s back)?",
+   "q7": "(incident )?#?7",
+   "q8": "not_stated|not stated"
+  },
+  "s02-orchard-irrigation": {
+   "q1": "42( minutes)?",
+   "q2": "green[- ]6",
+   "q3": "(manifold valve |valve )?m3",
+   "q4": "0\\.8( bar)?",
+   "q5": "widow orrin",
+   "q6": "(incident )?#?19",
+   "q7": "30( percent|%)?",
+   "q8": "not_stated|not stated"
+  },
+  "s03-kiln-firing": {
+   "q1": "516( degrees)?",
+   "q2": "90( seconds)?",
+   "q3": "240( degrees)?",
+   "q4": "(more than )?(3|three)( coloured fringes( per hand span)?)?",
+   "q5": "salle vey",
+   "q6": "(incident )?#?31",
+   "q7": "pilot",
+   "q8": "not_stated|not stated"
+  },
+  "s04-tidal-archive": {
+   "q1": "(mark )?(4|four)",
+   "q2": "(warrant )?ta-907",
+   "q3": "(the )?map cabinet( contents)?",
+   "q4": "47( percent|%)?",
+   "q5": "(a )?herring( exporter)?",
+   "q6": "(incident )?#?(53|108)|#53 and #108",
+   "q7": "(the )?morning( watch)?",
+   "q8": "not_stated|not stated"
+  },
+  "s05-lens-calibration": {
+   "q1": "182( millimetres)?",
+   "q2": "(key )?rb-3",
+   "q3": "(the )?tin",
+   "q4": "24( seconds)?",
+   "q5": "0\\.2( divisions)?",
+   "q6": "(a )?kestrel",
+   "q7": "cotton( gloves)?",
+   "q8": "not_stated|not stated"
+  },
+  "s06-bindery": {
+   "q1": "(5|five)( raised cords)?",
+   "q2": "(form )?bx-51",
+   "q3": "(a )?(numbered )?glassine sleeves?",
+   "q4": "60( degrees)?",
+   "q5": "(a )?pomegranate",
+   "q6": "(a )?cider mill",
+   "q7": "(incident )?#?12",
+   "q8": "not_stated|not stated"
+  },
+  "s07-ropeway": {
+   "q1": "(token )?sm-7",
+   "q2": "no",
+   "q3": "(3|three)( long blasts)?",
+   "q4": "11( metres per second| m/s)?",
+   "q5": "340( kilograms)?",
+   "q6": "16( running hours)?",
+   "q7": "slate",
+   "q8": "not_stated|not stated"
+  },
+  "s08-seed-vault": {
+   "q1": "6( percent|%)?",
+   "q2": "(register )?(column )?d",
+   "q3": "(9|nine)( days)?",
+   "q4": "(2|two)( people)?",
+   "q5": "14( months)?",
+   "q6": "(a )?lighthouse",
+   "q7": "(incident )?#?(4|four)",
+   "q8": "not_stated|not stated"
+  },
+  "s09-mail-sorting": {
+   "q1": "15",
+   "q2": "(seal log )?rp-66",
+   "q3": "(2|two|twice)( recounts)?",
+   "q4": "23( kilograms)?",
+   "q5": "(incident )?#?88",
+   "q6": "(the )?(relay )?postmaster",
+   "q7": "(the )?marigold",
+   "q8": "not_stated|not stated"
+  },
+  "s10-dome": {
+   "q1": "20( minutes)?",
+   "q2": "(the )?instrument warden('s approval)?",
+   "q3": "(step )?(2|two)",
+   "q4": "38( kilometres per hour| km/h)?",
+   "q5": "(a |the )?capstan",
+   "q6": "(incident )?#?61",
+   "q7": "not_stated|not stated"
+  }
+ }
+}

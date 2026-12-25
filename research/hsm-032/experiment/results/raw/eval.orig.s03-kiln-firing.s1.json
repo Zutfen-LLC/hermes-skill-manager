@@ -1,0 +1,97 @@
+{
+ "request_id": "eval.orig.s03-kiln-firing.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"516 degrees\",\"q2\":\"90 seconds\",\"q3\":\"240 degrees\",\"q4\":\"3 coloured fringes per hand span\",\"q5\":\"Salle Vey\",\"q6\":\"#31\",\"q7\":\"pilot\",\"q8\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 22397,
+  "completion_tokens": 130,
+  "total_tokens": 22527,
+  "cost": 0.002233126,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.002233126,
+   "upstream_inference_prompt_cost": 0.002194906,
+   "upstream_inference_completions_cost": 3.822e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 68,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.389,
+ "request_bytes": 100861,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.389,
+  "response": {
+   "id": "gen-1798159507-RyaUr4o72X2M2cmn7emB",
+   "object": "chat.completion",
+   "created": 1798159507,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"516 degrees\",\"q2\":\"90 seconds\",\"q3\":\"240 degrees\",\"q4\":\"3 coloured fringes per hand span\",\"q5\":\"Salle Vey\",\"q6\":\"#31\",\"q7\":\"pilot\",\"q8\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need parse. q1 516 degrees. q2 90 second purge. q3 below 240 degrees. q4 more than 3 coloured fringes per hand span. q5 Salle Vey. q6 incident #31. q7 pilot. q8 not stated. Need exact JSON.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need parse. q1 516 degrees. q2 90 second purge. q3 below 240 degrees. q4 more than 3 coloured fringes per hand span. q5 Salle Vey. q6 incident #31. q7 pilot. q8 not stated. Need exact JSON.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 22397,
+    "completion_tokens": 130,
+    "total_tokens": 22527,
+    "cost": 0.002233126,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.002233126,
+     "upstream_inference_prompt_cost": 0.002194906,
+     "upstream_inference_completions_cost": 3.822e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 68,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 22397,
+   "output_tokens": 130,
+   "cost_usd": 0.002233126
+  },
+  "halted": null
+ }
+}

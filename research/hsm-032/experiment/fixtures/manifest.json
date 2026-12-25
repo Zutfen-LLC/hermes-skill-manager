@@ -1,0 +1,50 @@
+{
+ "s01-brine-cellar/SKILL.md": {
+  "chars": 26300,
+  "sha256": "a24879bcc6e1a41336f0e15dd55e8d6d5b96503f22bd2f0be35c956e6ae12536"
+ },
+ "s02-orchard-irrigation/SKILL.md": {
+  "chars": 29773,
+  "sha256": "29eddefc8687108415dd5027932276712af653575d0d6b29cda59b8ee451f1c9"
+ },
+ "s03-kiln-firing/SKILL.md": {
+  "chars": 98464,
+  "sha256": "c5ab385cdeeabf2d06aee418160a506e8f18f422ec78df7ecd8bf3174580ea71"
+ },
+ "s04-tidal-archive/SKILL.md": {
+  "chars": 97325,
+  "sha256": "cb80021328092831b817cad7d4e3c822f394fff31f52a7d3baadb3978ea4d22c"
+ },
+ "s04-tidal-archive/references/parts-list.md": {
+  "chars": 829,
+  "sha256": "3820bbeb715afd3e8fa68383292f5cb8db73189f1e1923ece39e97be107fafee"
+ },
+ "s05-lens-calibration/SKILL.md": {
+  "chars": 28316,
+  "sha256": "5ed2ecabc6e52aa42a30438ca7c16c560ce005bb17455b5dbb320e9570fb3d12"
+ },
+ "s06-bindery/SKILL.md": {
+  "chars": 32343,
+  "sha256": "d312805b4bc4b106de80720a63656ce1a6e63e14c1ba1793217f00a465e404d3"
+ },
+ "s07-ropeway/SKILL.md": {
+  "chars": 24325,
+  "sha256": "f00d0a1609094afeeffff125abcc5637201f901e69696a8ce29e2d5a5d3e4097"
+ },
+ "s08-seed-vault/SKILL.md": {
+  "chars": 23428,
+  "sha256": "1162ef3f792695370d7ee6165946bb74f151826f2adbbe41abb812754d28aa38"
+ },
+ "s09-mail-sorting/SKILL.md": {
+  "chars": 23547,
+  "sha256": "93408dd34bb74e1412d679c8b7b91e74a5b1b97d766289db772e6d73cd4f34b0"
+ },
+ "s10-dome/SKILL.md": {
+  "chars": 15679,
+  "sha256": "639b5685c443466f2b4eb6c986c9c63d63ba4180f7c5b664b21d8a42730761a6"
+ },
+ "s10-dome/references/parts-list.md": {
+  "chars": 572,
+  "sha256": "2917d716d14e853d7ddd17286fcbfa658f81fbce5e44612de1026297e910e418"
+ }
+}
