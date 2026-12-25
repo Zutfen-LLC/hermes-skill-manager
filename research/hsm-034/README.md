@@ -5,8 +5,13 @@ synthetic only. Follow-up to #32 / PR #33 (`1155e38`).
 
 - Read `experiment/RESULTS.md` for the Phase 0–D record and
   `experiment/PREREGISTRATION.md` for the frozen design and the
-  authorization request. Status: **INCONCLUSIVE/BLOCKED pending owner
-  authorization** — no experimental inference has been dispatched.
+  authorization request. Status: **Phase E BLOCKED after E0-FIX1** —
+  one accidental synthetic-fixture dispatch occurred during D1
+  qualification (`experiment/INCIDENT_E0_D1.md`, $0.000007448, no
+  private exposure); the additive correction layer separates
+  offline verification from dispatch authority and prepares a
+  distinct recovery campaign (`hsm-034-e0-rec01`, not activated).
+  No experimental inference has been dispatched.
 - `experiment/` holds the frozen panel, oracles, Arm A/D pipeline,
   strict graders, gated Arm H harness and offline results.
 - `isolation/` holds the #34 broker instance (corrected #32 broker with
