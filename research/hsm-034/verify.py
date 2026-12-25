@@ -66,8 +66,36 @@ def run_suite(argv: list[str], cwd: Path, pythonpath: str | None = None,
     return []
 
 
+def check_rec01() -> list[str]:
+    # Completion is a fact of this revision, not inferred from mutable files.
+    # ff33e62 evidence plus reviewed 5dcd636 reporting; no Git history needed.
+    manifest = HERE / 'REC01.sha256'
+    try:
+        data = manifest.read_bytes()
+        if sha(data) != 'af1ff51054919e15194386f8773b0947bf49e252ec6a11c23e19397ce53d3fcb':
+            return ['REC01 manifest differs']
+        for line in data.decode().splitlines():
+            digest, rel = line.split('  ', 1)
+            path = HERE / rel
+            if path.resolve() != path or not path.is_file() or sha(path.read_bytes()) != digest:
+                return [f'REC01 missing or modified: {rel}']
+    except OSError as exc:
+        return [f'REC01 archive unavailable: {exc}']
+    problems = run_suite([sys.executable, 'replay.py', '--raw', 'raw_rec01',
+                          '--out', 'results_rec01', '--request-prefix', 'REC01.'], EXP, guarded=True)
+    problems += run_suite([sys.executable, str(HERE / 'audit_rec01.py')], EXP, guarded=True)
+    if problems:
+        return ['REC01 verification failed', *problems]
+    print('REC01 offline replay and evidence reconciliation passed (16 calls retained).')
+    return []
+
+
 def main() -> int:
     problems: list[str] = []
+    problems += check_rec01()
+    if problems:
+        print('HSM-034 verification FAILED:', *problems, sep='\n')
+        return 1
     problems += check_frozen()
     problems += check_report_replay()
     # F01: the offline guard denies live transport before any marker in
@@ -80,6 +108,7 @@ def main() -> int:
     problems += run_suite([sys.executable, "-m", "unittest", "test_recovery_admission"], EXP, guarded=True)
     problems += run_suite([sys.executable, "-m", "unittest", "test_broker034"], HERE / "isolation", guarded=True)
     problems += run_suite([sys.executable, "-m", "unittest", "test_arming034"], HERE / "isolation", guarded=True)
+    problems += run_suite([sys.executable, '-m', 'unittest', 'test_rec01'], HERE, guarded=True)
     # Phase E/F evidence replay when retained evidence is present (post-dispatch)
     if (EXP / "results_ef" / "results_e_f.json").exists() and (EXP / "raw_ef").exists():
         problems += run_suite([sys.executable, "replay.py"], EXP)
