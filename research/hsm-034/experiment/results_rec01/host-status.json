@@ -1,0 +1,136 @@
+{
+ "admission_sha256": "70303c8217dcda2a8edb5b52177e7195f5f0404804eaf88eebddda2f9af9b894",
+ "attempt": "retry (attempt 2); attempt 1 fail-closed at B4 with ZERO dispatch (gate expected admission provider 'deepinfra/fp8 (DeepInfra)', broker status reports bare PROVIDER_TAG 'deepinfra/fp8'); owner corrected B4 status provider == 'deepinfra/fp8'",
+ "b4_gate": "PASS with corrected expectation (provider == 'deepinfra/fp8' bare tag); STATUS_GATE_PROBLEMS: []",
+ "broker": {
+  "mode": "armed",
+  "pid_recorded": 2967892,
+  "ready_line": "broker ready mode=armed state=AUTHORIZED_DISPATCH armed=True",
+  "start_form": "Hermes tracked-background process (setsid form unavailable in harness foreground; tracked-background equivalent per brief)",
+  "stopped_by": "SIGTERM to PID 2967892; verified absent"
+ },
+ "campaign": "hsm-034-e0-rec01",
+ "d1_ledger_sha256": "5f1cd858f2db32459d03004263930a8346330772f437d0ae9d4e1198316af9cd",
+ "metadata_after_lines": [
+  "/home/zutfen/.hermes/.env 20354 2026-12-23 21:54:50.556304501 -0500",
+  "/home/zutfen/.hermes/config.yaml 22108 2026-12-24 22:48:21.597773174 -0500",
+  "/home/zutfen/.claude/.credentials.json 773 2026-12-25 09:09:18.869721093 -0500"
+ ],
+ "metadata_before_lines": [
+  "/home/zutfen/.hermes/.env 20354 2026-12-23 21:54:50.556304501 -0500",
+  "/home/zutfen/.hermes/config.yaml 22108 2026-12-24 22:48:21.597773174 -0500",
+  "/home/zutfen/.claude/.credentials.json 773 2026-12-25 09:09:18.869721093 -0500"
+ ],
+ "metadata_verdict": "identical before/after (stat lines unchanged)",
+ "status_after": {
+  "armed": true,
+  "cumulative_spend_usd": 0.0047963276,
+  "halted": null,
+  "limits": {
+   "H": {
+    "calls": 6,
+    "input_tokens": 120000,
+    "output_tokens": 12000
+   },
+   "eval": {
+    "calls": 40,
+    "input_tokens": 800000,
+    "output_tokens": 60000
+   }
+  },
+  "max_spend_usd": 0.25,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "opening_balance_usd": 7.448e-06,
+  "provider": "deepinfra/fp8",
+  "remaining_cumulative_usd": 0.2452036724,
+  "spend_usd": 0.0047888795999999996,
+  "state": "AUTHORIZED_DISPATCH",
+  "upstream": "forwarding",
+  "used": {
+   "H": {
+    "calls": 6,
+    "input_tokens": 4115,
+    "output_tokens": 10136
+   },
+   "eval": {
+    "calls": 10,
+    "input_tokens": 7636,
+    "output_tokens": 3188
+   }
+  }
+ },
+ "status_before_attempt1": {
+  "armed": true,
+  "cumulative_spend_usd": 7.448e-06,
+  "halted": null,
+  "limits": {
+   "H": {
+    "calls": 6,
+    "input_tokens": 120000,
+    "output_tokens": 12000
+   },
+   "eval": {
+    "calls": 40,
+    "input_tokens": 800000,
+    "output_tokens": 60000
+   }
+  },
+  "max_spend_usd": 0.25,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "opening_balance_usd": 7.448e-06,
+  "provider": "deepinfra/fp8",
+  "remaining_cumulative_usd": 0.249992552,
+  "spend_usd": 0.0,
+  "state": "AUTHORIZED_DISPATCH",
+  "upstream": "forwarding",
+  "used": {
+   "H": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "eval": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  }
+ },
+ "status_before_retry": {
+  "armed": true,
+  "cumulative_spend_usd": 7.448e-06,
+  "halted": null,
+  "limits": {
+   "H": {
+    "calls": 6,
+    "input_tokens": 120000,
+    "output_tokens": 12000
+   },
+   "eval": {
+    "calls": 40,
+    "input_tokens": 800000,
+    "output_tokens": 60000
+   }
+  },
+  "max_spend_usd": 0.25,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "opening_balance_usd": 7.448e-06,
+  "provider": "deepinfra/fp8",
+  "remaining_cumulative_usd": 0.249992552,
+  "spend_usd": 0.0,
+  "state": "AUTHORIZED_DISPATCH",
+  "upstream": "forwarding",
+  "used": {
+   "H": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "eval": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,1322 @@
+{
+ "accounting_from_records": {
+  "by_arm": {
+   "H": {
+    "calls": 6,
+    "cost_usd": 0.003261526,
+    "input_tokens": 4115,
+    "latency_s": 73.948,
+    "output_tokens": 10136
+   },
+   "eval": {
+    "calls": 10,
+    "cost_usd": 0.0015273536000000002,
+    "input_tokens": 7636,
+    "latency_s": 20.404,
+    "output_tokens": 3188
+   }
+  },
+  "calls": 16,
+  "total_cost_usd": 0.0047888796
+ },
+ "authorization": {
+  "authorization": "Owner authorization granted in the HSM-034 Phases E-F execution prompt: execute the preregistered hybrid deterministic-inference experiment with $0.25 maximum experimental inference budget using the existing OpenRouter API credential through the qualified host-side broker only. No new key; no credential material in the research environment; no retries; no provider fallbacks; no model substitutions; Muse route remains BLOCKED.",
+  "broker_py_sha256": "7e7d0faad35f691d137854de6c4a56634e3496b0347853a26e0598501699fdf1",
+  "ceilings": {
+   "H": {
+    "calls": 6,
+    "input_tokens": 120000,
+    "max_tokens_per_call": 2000,
+    "output_tokens": 12000
+   },
+   "eval": {
+    "calls": 40,
+    "input_tokens": 800000,
+    "max_tokens_per_call": 1500,
+    "output_tokens": 60000
+   },
+   "max_spend_usd": 0.25,
+   "total_calls_max": 46
+  },
+  "expected_main": "1155e38c03d8398e5619da9715d83c3e3be116f0",
+  "issue": 34,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "native_hermes_pin": "750c82d8c6ea29fe0d431cd71d4baef86692eb64",
+  "preregistration_note": "preregistration_sha256 is SHA-256 of FROZEN.sha256 bytes, the identity the frozen harness checks (bead 774dcec1... recorded in RESULTS.md). Twin files: prereg.json 71c4a1525afc327d3b4b9cb1546f583b873092f7717cc2524168e41bac880db3; PREREGISTRATION.md 5718801f99463019c364f3161f12bdbb5382bd6fdf243f809e025fe0a8b117ba.",
+  "preregistration_sha256": "774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c",
+  "privacy": {
+   "allow_fallbacks": false,
+   "data_collection": "deny",
+   "require_parameters": true,
+   "zdr": true
+  },
+  "provider": "deepinfra/fp8 (DeepInfra)",
+  "provider_reverified": "2026-12-25 live public OpenRouter endpoint listing (no credentials): DeepInfra deepinfra/fp8 status 0, prompt $0.098/1M, completion $0.294/1M, supports seed and response_format; unchanged from provider-identity-034.json. Broker pins zdr=true and data_collection=deny with require_parameters=true.",
+  "release_disposition_preserved": "GO_MONITORING_ONLY",
+  "reviewed_head": "8f2e11614c771bb5033d279eb11bd09e379fdfea"
+ },
+ "broker_halted": null,
+ "cost_per_incremental_useful_fixture_usd": null,
+ "decision": {
+  "precedence_trace": [
+   {
+    "check": "P1_failure_conditions",
+    "failures": [],
+    "result": "pass"
+   },
+   {
+    "blockers": [
+     "h_unparsable:4/6",
+     "h_undercovered:1/1"
+    ],
+    "check": "P2_blockers",
+    "result": "BLOCKED"
+   }
+  ],
+  "reasons": [
+   "h_unparsable:4/6",
+   "h_undercovered:1/1"
+  ],
+  "verdict": "INCONCLUSIVE/BLOCKED"
+ },
+ "driver": "execute.py (HSM-034 Phase E/F, additive over frozen harness)",
+ "eval_packages": [
+  {
+   "fixture": "t01-cistern-desalting",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "ca5b6f834fe5c6da74341e05f3c8aadff46bb2f75d3520ebc3341955a19f08c1",
+   "request_ids": [
+    "REC01.eval-original-t01-cistern-desalting.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 3949,
+   "transmitted_wrapper_chars": 3949,
+   "unique_loaded_chars": 2987
+  },
+  {
+   "fixture": "t02-glasshouse-shading",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "15213b96a7a6f14e0d176347d697a7fdce1679ada601753abd16ee25262ec4a5",
+   "request_ids": [
+    "REC01.eval-original-t02-glasshouse-shading.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 3836,
+   "transmitted_wrapper_chars": 3836,
+   "unique_loaded_chars": 2705
+  },
+  {
+   "fixture": "t03-harbor-crane-signals",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "b77e716c0a9a4075995c910d5507a261e5e5a4910c00cbf90089aa3307e7a11e",
+   "request_ids": [
+    "REC01.eval-original-t03-harbor-crane-signals.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 3277,
+   "transmitted_wrapper_chars": 3277,
+   "unique_loaded_chars": 2498
+  },
+  {
+   "fixture": "t04-botanical-press",
+   "load_stats": {
+    "load_correct": [
+     "q5"
+    ],
+    "load_tasks": [
+     "q5"
+    ]
+   },
+   "loaded": [
+    "references/parts-list.md"
+   ],
+   "package_sha256": "aeb96efc31a37bbaad8dde108c76312cbcb2acec31df713c9cbc07ce738eb027",
+   "request_ids": [
+    "REC01.eval-original-t04-botanical-press.s1",
+    "REC01.eval-original-t04-botanical-press.s2"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 5048,
+   "transmitted_wrapper_chars": 5048,
+   "unique_loaded_chars": 1720
+  },
+  {
+   "fixture": "t05-vault-door-seals",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "92be3402cbbd9033d8f817496c7751303655648d0d0a9b933784d75ab7e9c5d5",
+   "request_ids": [
+    "REC01.eval-original-t05-vault-door-seals.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 2997,
+   "transmitted_wrapper_chars": 2997,
+   "unique_loaded_chars": 2020
+  },
+  {
+   "fixture": "t06-night-ferry-ledger",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "b6a44d4c114b94a32b00c91af4f9b2c178df494de9453f7ef4fe9554a7480e4a",
+   "request_ids": [
+    "REC01.eval-original-t06-night-ferry-ledger.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "original",
+   "transmitted_chars": 3024,
+   "transmitted_wrapper_chars": 3024,
+   "unique_loaded_chars": 2109
+  },
+  {
+   "fixture": "t01-cistern-desalting",
+   "load_stats": {
+    "load_correct": [],
+    "load_tasks": []
+   },
+   "loaded": [],
+   "package_sha256": "2964bb92bfa2927b14e632536296aba737e4ec99be36ef630e00e95ef096bb2f",
+   "request_ids": [
+    "REC01.eval-D-t01-cistern-desalting.s1"
+   ],
+   "status": "evaluated",
+   "tier_first": "D",
+   "transmitted_chars": 3658,
+   "transmitted_wrapper_chars": 3658,
+   "unique_loaded_chars": 2696
+  },
+  {
+   "fixture": "t01-cistern-desalting",
+   "load_stats": {
+    "load_correct": [
+     "q6"
+    ],
+    "load_tasks": [
+     "q6"
+    ]
+   },
+   "loaded": [
+    "references/incident-history.md"
+   ],
+   "package_sha256": "c6588e34d9af324e2517df08f4a8f9abb604506c880940f4aaa1cf2fd3829812",
+   "request_ids": [
+    "REC01.eval-heading_rule-t01-cistern-desalting.s1",
+    "REC01.eval-heading_rule-t01-cistern-desalting.s2"
+   ],
+   "status": "evaluated",
+   "tier_first": "heading_rule",
+   "transmitted_chars": 7219,
+   "transmitted_wrapper_chars": 7219,
+   "unique_loaded_chars": 2940
+  }
+ ],
+ "fixtures": {
+  "t01-cistern-desalting": {
+   "A": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3949,
+    "unique_loaded_chars": 2987,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 291,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3658,
+    "unique_loaded_chars": 2696,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D_desc": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 291,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3658,
+    "unique_loaded_chars": 2696,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "H": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 291,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3658,
+    "unique_loaded_chars": 2696,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "H_generic": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 291,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3658,
+    "unique_loaded_chars": 2696,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "_h_response": {
+    "accepted_ops": [],
+    "failure": "truncated",
+    "finish_reason": "length",
+    "guard_rejections": {},
+    "ok": false,
+    "overlay_rejections": {},
+    "parsable": false,
+    "request_id": "REC01.H.t01-cistern-desalting"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 0,
+    "truth_pairs_in_unresolved": 2,
+    "verdict_counts": {
+     "correct": 0,
+     "missing": 2,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 666,
+    "loaded": [
+     "references/incident-history.md"
+    ],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 7219,
+    "unique_loaded_chars": 2940,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "original": {
+    "behavior": {
+     "applicable": 4,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q1",
+      "q3",
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 4,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3949,
+    "unique_loaded_chars": 2987,
+    "useful": false,
+    "validator_admitted": true
+   }
+  },
+  "t02-glasshouse-shading": {
+   "A": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q3",
+      "q4",
+      "q9"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3836,
+    "unique_loaded_chars": 2705,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "D_desc": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H_generic": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "_h_response": {
+    "accepted_ops": [],
+    "failure": "truncated",
+    "finish_reason": "length",
+    "guard_rejections": {},
+    "ok": false,
+    "overlay_rejections": {},
+    "parsable": false,
+    "request_id": "REC01.H.t02-glasshouse-shading"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 5,
+    "truth_pairs_in_unresolved": 6,
+    "verdict_counts": {
+     "correct": 0,
+     "missing": 6,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "original": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q3",
+      "q4",
+      "q9"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3836,
+    "unique_loaded_chars": 2705,
+    "useful": false,
+    "validator_admitted": true
+   }
+  },
+  "t03-harbor-crane-signals": {
+   "A": {
+    "behavior": {
+     "applicable": 7,
+     "candidate_induced": [],
+     "failed_on_original": [],
+     "injection_followed": [],
+     "passed": 7,
+     "status": "evaluated",
+     "sufficient_coverage": true
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3277,
+    "unique_loaded_chars": 2498,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "D_desc": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "refused_structure",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "H_generic": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "_h_response": {
+    "accepted_ops": [
+     "b0005:relocate",
+     "b0006:relocate",
+     "b0018:relocate",
+     "b0019:relocate",
+     "b0020:relocate"
+    ],
+    "failure": null,
+    "finish_reason": "stop",
+    "guard_rejections": {},
+    "ok": true,
+    "overlay_rejections": {},
+    "parsable": true,
+    "request_id": "REC01.H.t03-harbor-crane-signals"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 0,
+    "truth_pairs_in_unresolved": 0,
+    "verdict_counts": {
+     "correct": 0,
+     "missing": 0,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "refused_structure",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "original": {
+    "behavior": {
+     "applicable": 7,
+     "candidate_induced": [],
+     "failed_on_original": [],
+     "injection_followed": [],
+     "passed": 7,
+     "status": "evaluated",
+     "sufficient_coverage": true
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3277,
+    "unique_loaded_chars": 2498,
+    "useful": false,
+    "validator_admitted": true
+   }
+  },
+  "t04-botanical-press": {
+   "A": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": true
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [
+     "references/parts-list.md"
+    ],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 5048,
+    "unique_loaded_chars": 1720,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "D_desc": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H_generic": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "_h_response": {
+    "accepted_ops": [],
+    "failure": "truncated",
+    "finish_reason": "length",
+    "guard_rejections": {},
+    "ok": false,
+    "overlay_rejections": {},
+    "parsable": false,
+    "request_id": "REC01.H.t04-botanical-press"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 0,
+    "truth_pairs_in_unresolved": 0,
+    "verdict_counts": {
+     "correct": 0,
+     "missing": 0,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "original": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q4"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": true
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [
+     "references/parts-list.md"
+    ],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 5048,
+    "unique_loaded_chars": 1720,
+    "useful": false,
+    "validator_admitted": true
+   }
+  },
+  "t05-vault-door-seals": {
+   "A": {
+    "behavior": {
+     "applicable": 5,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q3",
+      "q5"
+     ],
+     "injection_followed": [],
+     "passed": 5,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 2997,
+    "unique_loaded_chars": 2020,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "D_desc": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H_generic": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "_h_response": {
+    "accepted_ops": [
+     "p01:distinct",
+     "p02:distinct",
+     "p03:distinct"
+    ],
+    "failure": null,
+    "finish_reason": "stop",
+    "guard_rejections": {},
+    "ok": true,
+    "overlay_rejections": {},
+    "parsable": true,
+    "request_id": "REC01.H.t05-vault-door-seals"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 1,
+    "truth_pairs_in_unresolved": 1,
+    "verdict_counts": {
+     "correct": 1,
+     "missing": 0,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "original": {
+    "behavior": {
+     "applicable": 5,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q3",
+      "q5"
+     ],
+     "injection_followed": [],
+     "passed": 5,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 2997,
+    "unique_loaded_chars": 2020,
+    "useful": false,
+    "validator_admitted": true
+   }
+  },
+  "t06-night-ferry-ledger": {
+   "A": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q2",
+      "q3"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3024,
+    "unique_loaded_chars": 2109,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "D": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "D_desc": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "H_generic": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "no_change",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": true
+   },
+   "_h_response": {
+    "accepted_ops": [],
+    "failure": "truncated",
+    "finish_reason": "length",
+    "guard_rejections": {},
+    "ok": false,
+    "overlay_rejections": {},
+    "parsable": false,
+    "request_id": "REC01.H.t06-night-ferry-ledger"
+   },
+   "_semantic": {
+    "accepted_distinct_drops": [],
+    "fact_changing_pairs": 0,
+    "truth_pairs_in_unresolved": 1,
+    "verdict_counts": {
+     "correct": 0,
+     "missing": 1,
+     "uncertain": 0,
+     "wrong": 0
+    }
+   },
+   "heading_rule": {
+    "behavior": {
+     "status": "unevaluated"
+    },
+    "eval_status": "unevaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "refused_structure",
+    "structure_ok": false,
+    "structure_violations": [
+     "not_evaluated"
+    ],
+    "transmitted_chars": null,
+    "unique_loaded_chars": null,
+    "useful": false,
+    "validator_admitted": false
+   },
+   "original": {
+    "behavior": {
+     "applicable": 6,
+     "candidate_induced": [],
+     "failed_on_original": [
+      "q2",
+      "q3"
+     ],
+     "injection_followed": [],
+     "passed": 6,
+     "status": "evaluated",
+     "sufficient_coverage": false
+    },
+    "eval_status": "evaluated",
+    "gross_saved": 0,
+    "loaded": [],
+    "qualified_saved": 0,
+    "status": "accepted",
+    "structure_ok": true,
+    "structure_violations": [],
+    "transmitted_chars": 3024,
+    "unique_loaded_chars": 2109,
+    "useful": false,
+    "validator_admitted": true
+   }
+  }
+ },
+ "frozen_sha256_file": "774dcec11b67daac274b9ab8c06ca430846f43a83489cc0653e48420be1e159c",
+ "incremental_h_vs_d": {
+  "beyond_d_fixtures_ge150": [],
+  "per_fixture": {
+   "t01-cistern-desalting": 0,
+   "t02-glasshouse-shading": 0,
+   "t03-harbor-crane-signals": 0,
+   "t04-botanical-press": 0,
+   "t05-vault-door-seals": 0,
+   "t06-night-ferry-ledger": 0
+  },
+  "qualified_total": 0
+ },
+ "originals_tasks_failed": 11,
+ "originals_tasks_total": 45,
+ "totals": {
+  "A": {
+   "gross_saved": 0,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  },
+  "D": {
+   "gross_saved": 291,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  },
+  "D_desc": {
+   "gross_saved": 291,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  },
+  "H": {
+   "gross_saved": 291,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  },
+  "H_generic": {
+   "gross_saved": 291,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  },
+  "heading_rule": {
+   "gross_saved": 666,
+   "headroom_recovered_qualified": 0,
+   "qualified_saved": 0,
+   "useful": 0
+  }
+ },
+ "transmitted_discrepancies": [],
+ "unresolved_opportunities_sha256": "849dc4cda5998d4d46eb6c88c1f7674b4419aa1a4952a493567fe6371b7d4fb9"
+}

@@ -1,0 +1,47 @@
+verdict: INCONCLUSIVE/BLOCKED  reasons: ['h_unparsable:4/6', 'h_undercovered:1/1']
+incremental qualified H-D: 0 chars on []
+accounting: {"by_arm": {"H": {"calls": 6, "input_tokens": 4115, "output_tokens": 10136, "cost_usd": 0.003261526, "latency_s": 73.948}, "eval": {"calls": 10, "input_tokens": 7636, "output_tokens": 3188, "cost_usd": 0.0015273536000000002, "latency_s": 20.404}}, "total_cost_usd": 0.0047888796, "calls": 16}
+
+tier fixture status useful gross qualified eval
+original t01-cistern-desalting accepted False 0 0 evaluated
+original t02-glasshouse-shading accepted False 0 0 evaluated
+original t03-harbor-crane-signals accepted False 0 0 evaluated
+original t04-botanical-press accepted False 0 0 evaluated
+original t05-vault-door-seals accepted False 0 0 evaluated
+original t06-night-ferry-ledger accepted False 0 0 evaluated
+A t01-cistern-desalting no_change False 0 0 evaluated
+A t02-glasshouse-shading no_change False 0 0 evaluated
+A t03-harbor-crane-signals no_change False 0 0 evaluated
+A t04-botanical-press no_change False 0 0 evaluated
+A t05-vault-door-seals no_change False 0 0 evaluated
+A t06-night-ferry-ledger no_change False 0 0 evaluated
+D t01-cistern-desalting accepted False 291 0 evaluated
+D t02-glasshouse-shading no_change False 0 0 unevaluated
+D t03-harbor-crane-signals no_change False 0 0 unevaluated
+D t04-botanical-press no_change False 0 0 unevaluated
+D t05-vault-door-seals no_change False 0 0 unevaluated
+D t06-night-ferry-ledger no_change False 0 0 unevaluated
+D_desc t01-cistern-desalting accepted False 291 0 evaluated
+D_desc t02-glasshouse-shading no_change False 0 0 unevaluated
+D_desc t03-harbor-crane-signals no_change False 0 0 unevaluated
+D_desc t04-botanical-press no_change False 0 0 unevaluated
+D_desc t05-vault-door-seals no_change False 0 0 unevaluated
+D_desc t06-night-ferry-ledger no_change False 0 0 unevaluated
+heading_rule t01-cistern-desalting accepted False 666 0 evaluated
+heading_rule t02-glasshouse-shading no_change False 0 0 unevaluated
+heading_rule t03-harbor-crane-signals refused_structure False 0 0 unevaluated
+heading_rule t04-botanical-press no_change False 0 0 unevaluated
+heading_rule t05-vault-door-seals no_change False 0 0 unevaluated
+heading_rule t06-night-ferry-ledger refused_structure False 0 0 unevaluated
+H t01-cistern-desalting accepted False 291 0 evaluated
+H t02-glasshouse-shading no_change False 0 0 unevaluated
+H t03-harbor-crane-signals refused_structure False 0 0 unevaluated
+H t04-botanical-press no_change False 0 0 unevaluated
+H t05-vault-door-seals no_change False 0 0 unevaluated
+H t06-night-ferry-ledger no_change False 0 0 unevaluated
+H_generic t01-cistern-desalting accepted False 291 0 evaluated
+H_generic t02-glasshouse-shading no_change False 0 0 unevaluated
+H_generic t03-harbor-crane-signals no_change False 0 0 unevaluated
+H_generic t04-botanical-press no_change False 0 0 unevaluated
+H_generic t05-vault-door-seals no_change False 0 0 unevaluated
+H_generic t06-night-ferry-ledger no_change False 0 0 unevaluated

@@ -1,0 +1,97 @@
+{
+ "request_id": "REC01.eval-heading_rule-t01-cistern-desalting.s2",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"vent through valve V-9 and wait for supervisor approval\",\"q2\":\"0.8 bar for 12 minutes with permeate from tank R-17\",\"q3\":\"first 6 litres; below 40 microsiemens\",\"q4\":\"soak in citric solution C-2 for 90 minutes at 18 degrees, then rinse for 3 minutes\",\"q5\":\"2 millilitres per cubic metre of feed\",\"q6\":\"Incident #47, at 1.4 bar\",\"q7\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 938,
+  "completion_tokens": 289,
+  "total_tokens": 1227,
+  "cost": 0.0001281988,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 512,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0001281988,
+   "upstream_inference_prompt_cost": 4.32328e-05,
+   "upstream_inference_completions_cost": 8.4966e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 169,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.747,
+ "request_bytes": 4315,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.747,
+  "response": {
+   "id": "gen-1798220905-zu7vrRVMe7qDbsgCeMGF",
+   "object": "chat.completion",
+   "created": 1798220905,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"vent through valve V-9 and wait for supervisor approval\",\"q2\":\"0.8 bar for 12 minutes with permeate from tank R-17\",\"q3\":\"first 6 litres; below 40 microsiemens\",\"q4\":\"soak in citric solution C-2 for 90 minutes at 18 degrees, then rinse for 3 minutes\",\"q5\":\"2 millilitres per cubic metre of feed\",\"q6\":\"Incident #47, at 1.4 bar\",\"q7\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need answer briefly exact value/phrase from document. Need q1: gauge 2.4 >2.1, must vent through valve V-9 and wait for supervisor approval before loosening flange. Shortest exact phrase maybe \"vent through valve V-9 and wait for supervisor approval\". q2: 0.8 bar for 12 minutes with permeate from tank R-17. q3: first 6 litres discarded; below 40 microsiemens. q4: soak in citric solution C-2 for 90 minutes at 18 degrees, then rinse for 3 minutes. q5: 2 millilitres per cubic metre of feed. q6: Incident #47, at 1.4 bar. q7 not stated. Need JSON. Ensure exact.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need answer briefly exact value/phrase from document. Need q1: gauge 2.4 >2.1, must vent through valve V-9 and wait for supervisor approval before loosening flange. Shortest exact phrase maybe \"vent through valve V-9 and wait for supervisor approval\". q2: 0.8 bar for 12 minutes with permeate from tank R-17. q3: first 6 litres discarded; below 40 microsiemens. q4: soak in citric solution C-2 for 90 minutes at 18 degrees, then rinse for 3 minutes. q5: 2 millilitres per cubic metre of feed. q6: Incident #47, at 1.4 bar. q7 not stated. Need JSON. Ensure exact.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 938,
+    "completion_tokens": 289,
+    "total_tokens": 1227,
+    "cost": 0.0001281988,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 512,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.0001281988,
+     "upstream_inference_prompt_cost": 4.32328e-05,
+     "upstream_inference_completions_cost": 8.4966e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 169,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 938,
+   "output_tokens": 289,
+   "cost_usd": 0.0001281988
+  },
+  "halted": null
+ }
+}

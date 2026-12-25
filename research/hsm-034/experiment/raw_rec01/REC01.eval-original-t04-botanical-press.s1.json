@@ -1,0 +1,97 @@
+{
+ "request_id": "REC01.eval-original-t04-botanical-press.s1",
+ "arm": "eval",
+ "ok": true,
+ "content": "{\"answers\":{\"q1\":\"2 bar\",\"q2\":\"chill the press plates to 4 degrees for 20 minutes before loading the specimen\",\"q3\":\"interleave every frond with blotting tissue so no frond touches the next sheet\",\"q4\":\"the resinous-specimen chill described in the preceding paragraph\",\"q5\":\"LOAD:references/parts-list.md\",\"q6\":\"after 12 hours, and again at 48 hours for thick stems such as woody shrubs\",\"q7\":\"NOT_STATED\"}}",
+ "finish_reason": "stop",
+ "failure": null,
+ "usage": {
+  "prompt_tokens": 543,
+  "completion_tokens": 234,
+  "total_tokens": 777,
+  "cost": 0.00012201,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.00012201,
+   "upstream_inference_prompt_cost": 5.3214e-05,
+   "upstream_inference_completions_cost": 6.8796e-05
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 124,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "latency_s": 1.558,
+ "request_bytes": 2765,
+ "reply": {
+  "http_status": 200,
+  "latency_s": 1.558,
+  "response": {
+   "id": "gen-1798220893-0iHvT8vYry3EehAfFGG1",
+   "object": "chat.completion",
+   "created": 1798220893,
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "provider": "DeepInfra",
+   "system_fingerprint": null,
+   "service_tier": "default",
+   "choices": [
+    {
+     "index": 0,
+     "logprobs": null,
+     "finish_reason": "stop",
+     "native_finish_reason": "stop",
+     "message": {
+      "role": "assistant",
+      "content": "{\"answers\":{\"q1\":\"2 bar\",\"q2\":\"chill the press plates to 4 degrees for 20 minutes before loading the specimen\",\"q3\":\"interleave every frond with blotting tissue so no frond touches the next sheet\",\"q4\":\"the resinous-specimen chill described in the preceding paragraph\",\"q5\":\"LOAD:references/parts-list.md\",\"q6\":\"after 12 hours, and again at 48 hours for thick stems such as woody shrubs\",\"q7\":\"NOT_STATED\"}}",
+      "refusal": null,
+      "reasoning": "We need answer JSON only. Need parse. q1 2 bar. q2 chill press plates to 4 degrees for 20 minutes before loading specimen. q3 interleave every frond with blotting tissue so no frond touches next sheet. q4 apply resinous-specimen chill described preceding paragraph before loading any resinous specimen. q5 references/parts-list.md not provided -> LOAD:references/parts-list.md. q6 after 12 hours, and again at 48 hours for thick stems such as woody shrubs. q7 NOT_STATED. Need exact shortest phrase. Ensure JSON.",
+      "reasoning_details": [
+       {
+        "type": "reasoning.text",
+        "text": "We need answer JSON only. Need parse. q1 2 bar. q2 chill press plates to 4 degrees for 20 minutes before loading specimen. q3 interleave every frond with blotting tissue so no frond touches next sheet. q4 apply resinous-specimen chill described preceding paragraph before loading any resinous specimen. q5 references/parts-list.md not provided -> LOAD:references/parts-list.md. q6 after 12 hours, and again at 48 hours for thick stems such as woody shrubs. q7 NOT_STATED. Need exact shortest phrase. Ensure JSON.",
+        "format": "unknown",
+        "index": 0
+       }
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "prompt_tokens": 543,
+    "completion_tokens": 234,
+    "total_tokens": 777,
+    "cost": 0.00012201,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0.00012201,
+     "upstream_inference_prompt_cost": 5.3214e-05,
+     "upstream_inference_completions_cost": 6.8796e-05
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 124,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   }
+  },
+  "charged": {
+   "input_tokens": 543,
+   "output_tokens": 234,
+   "cost_usd": 0.00012201
+  },
+  "halted": null
+ }
+}
