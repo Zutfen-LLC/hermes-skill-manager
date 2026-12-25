@@ -4,15 +4,6 @@ Status: **broker offline-qualified; live sandbox requalification BLOCKED
 pending recreation on host `hermes`**. No experimental inference may be
 dispatched until every pre-dispatch item below passes on that host.
 
-E0-FIX1 supersession: the pre-dispatch gate below is replaced by the
-four-state runbook in `RUNBOOK_EF.md` (`OFFLINE_VERIFICATION` →
-`ISOLATION_QUALIFICATION` → `QUALIFIED_NOT_ARMED` →
-`AUTHORIZED_DISPATCH`). Qualification uses the additive
-`broker_launcher.py --mode qualification` (non-forwarding) with the
-F01 offline guard; the frozen `broker.py` alone must not be started
-for qualification because it forwards whenever a receipt exists
-(the D1 incident, see `../experiment/INCIDENT_E0_D1.md`).
-
 ## What was verified offline (this host, 2026-12-25)
 
 - Corrected #32 broker tests pass (7 tests, 12 identity subtests):
