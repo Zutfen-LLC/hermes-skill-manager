@@ -128,9 +128,11 @@ class Panel:
     def stopped(self):
         return bool(self.outcomes and self.outcomes[-1]['issue'])
 
-    def settle(self, payload, reply, error, elapsed, cutoff):
+    def settle(self, payload, reply, error, status, elapsed, cutoff):
         require(type(elapsed) is int and elapsed >= self.elapsed, 'settlement time ordering')
         require(error in (None, 'privacy', 'transport', 'timeout', 'usage'), 'unknown transport disposition')
+        require((status is None or type(status) is int and 100 <= status <= 599)
+                and (reply is None or type(reply) is dict and reply.get('status') == status), 'HTTP status mismatch')
         self.elapsed = elapsed
         rid, fx, phase = self.order[len(self.outcomes)]
         issue, usage, text, cost = inspect(self.receipt, c.b.parse(payload), reply, error, elapsed, self.seen)
@@ -152,23 +154,36 @@ class Panel:
                 self.normalized[rid] = c.normalize(text, key['tasks'])
         self.outcomes.append(record)
         self.costs.append(cost)
-        return dict(rid=rid, reply=reply, error=error, elapsed_ms=elapsed, verdict=record, reported_usd=cost)
+        return dict(rid=rid, reply=reply, error=error, http_status=status, elapsed_ms=elapsed, verdict=record, reported_usd=cost)
 
-    def report(self, reservations, attempts, terminal):
+    def report(self, rows, terminal, ended_at):
+        reservations = sum(r['type'] == 'reserve' for r in rows)
+        intents = sum(r['type'] == 'attempt' for r in rows)
+        invocations = sum(r['type'] == 'invoke' for r in rows)
+        settlements = [r for r in rows if r['type'] == 'settle']
         ids = [f'{c.CAMPAIGN}.{i:02d}.answer' for i in (1, 7)]
         repeat = self.normalized[ids[0]] == self.normalized[ids[1]] if all(i in self.normalized for i in ids) else None
         us = [r['usage'] for r, cost in zip(self.outcomes, self.costs, strict=True) if cost is not None]
         out = c.summarize(self.population, self.oracle, self.outcomes, repeat,
                           [u['cost_nusd'] for u in us], [u['latency_s'] for u in us])
         verdict = out.pop('simulated_outcome')
-        if terminal == 'interrupted':
+        if terminal != 'panel':
             verdict = 'INCONCLUSIVE'
-        costs_complete = len(us) == attempts and reservations == attempts
-        return out | dict(mode='live', outcome=verdict, real_calls=attempts,
+        costs_complete = len(us) == invocations == len(settlements)
+        return out | dict(mode='live', outcome=verdict, real_calls=len(settlements),
                           real_spend_usd=str(sum(map(Decimal, self.costs), Decimal(0))) if costs_complete else None,
                           reserved_nusd=reservations*RESERVE, remaining_nusd=c.CAP_NUSD-reservations*RESERVE,
-                          pending=reservations-len(self.outcomes), end_elapsed_ms=self.elapsed, terminal=terminal,
-                          transport_responses=sum(r['usage'] is not None for r in self.outcomes))
+                          pending=reservations-len(settlements), end_elapsed_ms=ended_at, terminal=terminal,
+                          attempt_intents=intents, invocation_intents=invocations,
+                          unresolved_invocations=invocations-len(settlements),
+                          transport_responses=sum(r['http_status'] is not None for r in settlements),
+                          validated_usage=len(us))
+
+    def terminal(self, elapsed):
+        require(type(elapsed) is int and elapsed >= self.elapsed, 'terminal clock ordering')
+        if elapsed >= c.CAMPAIGN_SECONDS*1000:
+            return 'campaign_deadline'
+        return 'panel' if self.stopped or len(self.outcomes) == c.MAX_CALLS else 'interrupted'
 
 
 class Broker:
@@ -211,23 +226,28 @@ class Broker:
         self.record('attempt', rid=rid, elapsed_ms=before)
         cutoff = self.started + fields['cutoff_ms']/1000
         require(self.clock() < cutoff, 'request deadline before transport')
-        reply, error = transport(payload, cutoff)
-        self.record('settle', **self.panel.settle(payload, reply, error, self.elapsed(), fields['cutoff_ms']))
+        self.record('invoke', rid=rid, elapsed_ms=self.elapsed())
+        result = transport(payload, cutoff)
+        reply, error = result[:2]
+        status = result[2] if len(result) == 3 else (None if reply is None else reply.get('status'))
+        self.record('settle', **self.panel.settle(payload, reply, error, status, self.elapsed(), fields['cutoff_ms']))
 
     def finish(self):
         require(self.rows[-1]['type'] != 'terminal', 'already terminal')
-        n = sum(r['type'] == 'reserve' for r in self.rows)
-        end = 'panel' if self.panel.stopped or len(self.panel.outcomes) == c.MAX_CALLS else 'interrupted'
-        report = self.panel.report(n, sum(r['type'] == 'attempt' for r in self.rows), end)
-        self.record('terminal', disposition=end)
+        ended_at = self.elapsed()
+        end = self.panel.terminal(ended_at)
+        report = self.panel.report(self.rows, end, ended_at)
+        # This event ends live execution. Remote publication/readback of the
+        # terminal digest is evidence closeout and never sends inference.
+        self.record('terminal', disposition=end, elapsed_ms=ended_at)
         return canonical(report)
 
 
 def replay(data, expected, claim, ledger, witness):
     validate_admission(data, sha(data), expected)
     require(claim == claim_bytes(data), 'claim drift')
-    panel, chained, pending, reservations, attempts, report = Panel(expected), [], None, 0, 0, None
-    cutoff, attempted_at = None, None
+    panel, chained, pending, report = Panel(expected), [], None, None
+    cutoff, attempted_at, invoked_at = None, None, None
     for line in ledger.splitlines(keepends=True):
         r = c.b.parse(line)
         kind = r['type']
@@ -238,23 +258,26 @@ def replay(data, expected, claim, ledger, witness):
         elif kind == 'reserve':
             require(pending is None, 'unsettled preceding reservation')
             pending, fields = panel.reserve(r['rid'], r['elapsed_ms'])
-            reservations += 1
-            cutoff, attempted_at = fields['cutoff_ms'], None
+            cutoff, attempted_at, invoked_at = fields['cutoff_ms'], None, None
         elif kind == 'attempt':
             require(pending is not None and attempted_at is None and type(r['elapsed_ms']) is int
                     and panel.elapsed <= r['elapsed_ms'] < cutoff, 'invalid attempt checkpoint')
             attempted_at = r['elapsed_ms']
-            attempts += 1
             fields = {'rid': panel.order[len(panel.outcomes)][0], 'elapsed_ms': attempted_at}
+        elif kind == 'invoke':
+            require(pending is not None and attempted_at is not None and invoked_at is None and
+                    type(r['elapsed_ms']) is int and attempted_at <= r['elapsed_ms'] < cutoff, 'invalid invocation intent')
+            invoked_at = r['elapsed_ms']
+            fields = {'rid': panel.order[len(panel.outcomes)][0], 'elapsed_ms': invoked_at}
         elif kind == 'settle':
-            require(pending is not None and attempted_at is not None and r['elapsed_ms'] >= attempted_at,
+            require(pending is not None and invoked_at is not None and r['elapsed_ms'] >= invoked_at,
                     'settlement without attempt or ordered timestamp')
-            fields = panel.settle(pending, r['reply'], r['error'], r['elapsed_ms'], cutoff)
+            fields = panel.settle(pending, r['reply'], r['error'], r['http_status'], r['elapsed_ms'], cutoff)
             pending = None
         elif kind == 'terminal':
-            end = 'panel' if panel.stopped or len(panel.outcomes) == c.MAX_CALLS else 'interrupted'
-            fields = {'disposition': end}
-            report = canonical(panel.report(reservations, attempts, end))
+            end = panel.terminal(r['elapsed_ms'])
+            fields = {'disposition': end, 'elapsed_ms': r['elapsed_ms']}
+            report = canonical(panel.report(chained, end, r['elapsed_ms']))
         else:
             raise ValueError('unexpected event kind')
         expected_row = row(chained, kind, fields)

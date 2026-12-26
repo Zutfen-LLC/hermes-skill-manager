@@ -177,11 +177,18 @@ def run(commit, digest):
 
             def transport(payload, cutoff):
                 nonlocal refused
-                reply, error = host_b.transport(key, payload, cutoff)
+                status = None
+
+                def capture(*args):
+                    nonlocal status
+                    status, raw = host_b.https(*args)
+                    return status, raw
+
+                reply, error = host_b.transport(key, payload, cutoff, http=capture)
                 if error == 'privacy' or (reply is not None and any(m in canonical(reply) for m in PRIVATE_MARKERS)):
                     refused += 1
-                    return None, 'privacy'
-                return reply, error
+                    return None, 'privacy', status
+                return reply, error, status
 
             for rid, _, _ in broker.panel.order:
                 echo(p, rid)

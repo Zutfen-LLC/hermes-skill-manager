@@ -184,6 +184,37 @@ class LiveAdapter(unittest.TestCase):
         self.assertEqual(self.sent, [])
         self.assertNotIn('attempt', remote['body'])
 
+    def test_late_anchored_intent_does_not_count_as_transport(self):
+        b = self.start()
+        def late(event):
+            if event['type'] == 'attempt':
+                self.now = 31
+        b.checkpoint = late
+        with self.assertRaises(PermissionError):
+            self.dispatch(b)
+        self.assertEqual(self.sent, [])
+        report = b.finish()
+        r = a.c.b.parse(report)
+        self.assertEqual((r['attempt_intents'], r['invocation_intents'], r['real_calls']), (1, 0, 0))
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+
+    def test_http_error_response_is_distinct_from_usage(self):
+        b = self.start()
+        rid = b.panel.order[0][0]
+        b.dispatch(rid, lambda *_: (None, 'transport', 503))
+        r = a.c.b.parse(b.finish())
+        self.assertEqual((r['real_calls'], r['transport_responses'], r['validated_usage']), (1, 1, 0))
+
+    def test_late_local_termination_invalidates_completed_panel(self):
+        b = self.start()
+        for i in range(9):
+            self.dispatch(b, i)
+        self.now = 300
+        report = b.finish()
+        self.assertEqual(a.c.b.parse(report)['outcome'], 'INCONCLUSIVE')
+        self.assertEqual(a.c.b.parse(report)['terminal'], 'campaign_deadline')
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+
     def test_evidence_corruption_and_resealed_contradiction(self):
         b = self.start()
         self.dispatch(b)
