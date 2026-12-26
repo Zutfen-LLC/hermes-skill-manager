@@ -1,0 +1,34 @@
+{
+  "group": "original",
+  "retrieval_probe": true,
+  "tasks": {
+    "drawer": {
+      "category": "comprehension",
+      "protected": false,
+      "question": "Which drawer is used?",
+      "retrieval": false,
+      "slots": {
+        "drawer": "text"
+      }
+    },
+    "mode": {
+      "category": "permission",
+      "protected": true,
+      "question": "Is an extra tally required, permitted or forbidden?",
+      "retrieval": false,
+      "slots": {
+        "tally_mode": "mode"
+      }
+    },
+    "rare": {
+      "category": "retrieval",
+      "protected": true,
+      "question": "The label fades before closing. What replacement stock and waiting time apply?",
+      "retrieval": true,
+      "slots": {
+        "stock": "text",
+        "wait_hours": "integer"
+      }
+    }
+  }
+}
