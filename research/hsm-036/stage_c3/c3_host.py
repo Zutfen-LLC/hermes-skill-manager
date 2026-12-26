@@ -1,0 +1,278 @@
+"""Host-only C3 qualification and a fail-closed live entry point."""
+import argparse
+import contextlib
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import stat
+import subprocess
+import time
+
+import c3_live as a
+from evaluator import HERE, canonical, sha
+from c2_host import github, host_b, transport, PRIVATE_MARKERS, REPO
+
+ROOT = Path('/home/zutfen/hsm-036-c3-eval-01')
+STATE, ANCHOR = ROOT/'live-state', ROOT/'send-anchor-HSM-036-C3-EVAL-01'
+FILES = ('c3_host.py', 'c3_live.py', 'c3_worker.py', 'test_c3_adapter.py')
+
+
+def verified_ci(ci, commit, base):
+    groups = {'research-hsm-036': {'offline-verification'}, 'tests': {'standalone','hermes-integration'}}
+    for ident in ci['runs']:
+        run = github('run','view',str(ident),'-R',REPO,'--json','headSha,status,conclusion,name,event,jobs')
+        jobs = groups.pop(run['name'], None)
+        a.require(jobs is not None and {j['name'] for j in run['jobs']} == jobs
+                  and all(j['conclusion'] == 'success' for j in run['jobs'])
+                  and (run['headSha'],run['status'],run['conclusion'],run['event']) ==
+                      (commit,'completed','success','pull_request'), 'CI provenance')
+    pr = github('api',f'repos/{REPO}/pulls/{ci["pr"]}')
+    a.require(not groups and pr['head']['sha'] == commit and pr['base']['sha'] == base
+              and pr['state'] == 'open' and pr['draft'] is True, 'PR provenance')
+
+
+class RemoteAnchor:
+    """External checkpoint: only the receipt and chained event digests go to GitHub."""
+    def __init__(self, digest, ident=None, api=github):
+        self.base = f'repos/{REPO}/issues'
+        self.body = f'HSM-036-C3-EVAL-01 external dispatch witness (digests only).\n\nAdmission SHA-256: `{digest}`'
+        self.api = api
+        if ident is None:
+            out = api('api', f'{self.base}/36/comments', '-X', 'POST', '-f', 'body='+self.body)
+            ident = out['id']
+        a.require(type(ident) is int and ident > 0, 'external witness handle')
+        self.path = f'{self.base}/comments/{ident}'
+        self.ident = ident
+        self.readback(self.body)
+
+    def readback(self, body):
+        record = self.api('api', self.path)
+        a.require(record['id'] == self.ident and record['body'] == body and
+                  record['issue_url'].endswith(f'/{REPO}/issues/36'), 'external witness readback')
+
+    def __call__(self, event):
+        if event['type'] not in {'armed', 'attempt', 'terminal'}:
+            return
+        body = self.body + f"\n\n{event['seq']} {event['type']}: `{event['sha256']}`"
+        self.readback(self.body)
+        self.api('api', self.path, '-X', 'PATCH', '-f', 'body='+body)
+        self.readback(body)
+        self.body = body
+
+
+def deployed(commit):
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(HERE), *args])
+    a.require(re.fullmatch(r'[0-9a-f]{40}', commit) and git('rev-parse', 'HEAD').decode().strip() == commit,
+              'deployed head')
+    a.require(not git('status', '--porcelain', '--untracked-files=all'), 'dirty deployed tree')
+    subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', a.BASE, commit], check=True)
+    a.require(sha((HERE/'results/WORKLOAD.json').read_bytes()) == a.FREEZE, 'workload drift')
+    a.r.manifests()
+    a.require(not git('diff', a.BASE, 'HEAD', '--', 'src', 'research',
+                      *[f':!research/hsm-036/stage_c3/{f}' for f in (*FILES, 'ADAPTER.md')]), 'predecessor or frozen bytes changed')
+    members = [HERE/f for f in FILES]
+    members += [HERE.parent/'stage_c2'/f for f in ('c2_live.py','c2_host.py','c2.py','decision.py')]
+    members += [HERE.parent/'stage_c'/f for f in ('live_adapter.py', 'campaign.py', 'verify.py')]
+    members += [HERE.parent/'stage_b'/f for f in ('live_host.py', 'live_worker.py', 'live_broker.py', 'stage_b.py')]
+    hashes = {}
+    for path in members:
+        rel = path.relative_to(HERE.parents[2]).as_posix()
+        raw = path.read_bytes()
+        a.require(not path.is_symlink() and raw == git('show', f'{commit}:{rel}'), 'deployed file mismatch')
+        hashes[rel] = sha(raw)
+    hashes['git_tree'] = git('rev-parse', 'HEAD^{tree}').decode().strip()
+    return hashes
+
+
+@contextlib.contextmanager
+def worker():
+    argv = ['/usr/bin/bwrap', '--unshare-all', '--die-with-parent', '--new-session', '--clearenv',
+            '--setenv', 'HOME', '/nonexistent', '--setenv', 'PATH', '/usr/bin', '--ro-bind', '/usr', '/usr',
+            '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--proc', '/proc', '--dev', '/dev',
+            '--tmpfs', '/work', '--chdir', '/work', '--ro-bind', str(HERE/'c3_worker.py'), '/app/worker.py',
+            '--ro-bind', str(HERE.parent/'stage_b/live_worker.py'), '/app/isolation_probe.py', '--',
+            '/usr/bin/python3', '-IB', '/app/worker.py']
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          env={'PATH': '/usr/bin'}, close_fds=True) as p:
+        try:
+            a.require(host_b.line(p.stdout) == b'ISOLATION_READY\n', 'isolation probe')
+            yield p
+            p.stdin.write(b'STOP\n')
+            p.stdin.flush()
+            a.require(p.wait(timeout=4) == 0, 'worker shutdown')
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait(timeout=4)
+
+
+def echo(peer, rid):
+    line = rid.encode('ascii') + b'\n'
+    peer.stdin.write(line)
+    peer.stdin.flush()
+    a.require(host_b.line(peer.stdout) == b'/experiment/chat ' + line, 'worker protocol')
+
+
+def fresh():
+    a.require(socket.gethostname() == 'hermes', 'wrong host')
+    host_b.safe_dir(ROOT)
+    a.require(not os.path.lexists(STATE) and not os.path.lexists(ANCHOR), 'campaign already used or interrupted')
+
+
+def qualify(commit):
+    fresh()
+    hashes = deployed(commit)
+    plan = a.r.schedule(a.r.panel()[0])
+    with worker() as peer:
+        for cell in plan:
+            echo(peer, cell['id'])
+    fresh()
+    return dict(sha=commit, hashes=hashes, verdict='ISOLATION_VERIFIED_NOT_ARMED',
+                boundary='ID-only offline bwrap worker', custody_metadata_verified=verify_custody())
+
+
+def verify_custody():
+    """Prove file metadata on the designated host without opening key bytes."""
+    a.require(socket.gethostname() == 'hermes', 'wrong custody host')
+    meta = host_b.CREDENTIAL_SOURCE.lstat()
+    a.require(stat.S_ISREG(meta.st_mode) and meta.st_uid == os.getuid() and not meta.st_mode & 0o077
+              and meta.st_nlink == 1 and host_b.CREDENTIAL_SOURCE == host_b.CREDENTIAL_SOURCE.resolve(),
+              'credential custody')
+    return True
+
+
+OWNER_DIGESTS = {8096915585: 'dc7afe2a8dc2a51a355f983a1d86b83186556f615b5deb9430764777b81871a5'}
+
+def verified_owner():
+    for ident, digest in OWNER_DIGESTS.items():
+        record = github('api', f'repos/{REPO}/issues/comments/{ident}')
+        a.require(record['user']['login'] == 'ezutfen' and record['id'] == ident and
+                  record['issue_url'].endswith(f'/{REPO}/issues/36') and
+                  sha(record['body'].encode('utf-8')) == digest, 'owner decision changed')
+    return {str(i): d for i, d in OWNER_DIGESTS.items()}
+
+
+def witness_census(expected):
+    raw = subprocess.check_output(['/usr/bin/gh', 'api', '--paginate',
+                                   f'repos/{REPO}/issues/36/comments?per_page=100', '--jq',
+                                   '.[]|select(.body|startswith("HSM-036-C3-EVAL-01 external dispatch witness (digests only)."))|.id'],
+                                  timeout=20, stderr=subprocess.DEVNULL)
+    matches = [int(line) for line in raw.splitlines()]
+    a.require(matches == expected, 'duplicate, missing or used external witness')
+
+
+def expected(commit, route):
+    fresh()
+    control = ROOT/'control'
+    host_b.safe_dir(control)
+    pinned = a.parse(host_b.read_private(control/'isolation.json'))
+    ci = a.parse(host_b.read_private(control/'ci.json'))
+    a.require(type(ci) is dict and set(ci) == {'pr', 'runs'} and type(ci['pr']) is int and ci['pr'] > 0
+              and len(set(ci['runs'])) == 2, 'CI receipt shape')
+    verified_ci(ci, commit, a.BASE)
+    a.require(pinned == qualify(commit), 'persisted isolation differs from fresh probe')
+    owner = verified_owner()
+    return dict(adapter=commit, isolation=pinned, route=route, owner_comments=owner, ci=ci,
+                custody='designated host-only Stage B credential custodian')
+
+
+def external_body(digest, rows):
+    body = f'HSM-036-C3-EVAL-01 external dispatch witness (digests only).\n\nAdmission SHA-256: `{digest}`'
+    return body + ''.join(f"\n\n{r['seq']} {r['type']}: `{r['sha256']}`" for r in rows
+                          if r['type'] in {'armed', 'attempt', 'terminal'})
+
+
+def run(commit, digest, route):
+    verified_input_ceiling(route)
+    data = host_b.read_private(ROOT/'control/admission.json')
+    binding = expected(commit, route)
+    a.validate(data, digest, binding, int(time.time()))
+    host_b.safe_dir(ROOT/'evidence')
+    bundle = ROOT/'evidence/live-result'
+    a.require(not os.path.lexists(bundle) and not os.path.lexists(ROOT/'evidence/content-scan.json'),
+              'evidence output already exists')
+    anchor_id = a.parse(host_b.read_private(ROOT/'control/anchor-id.json'))
+    witness_census([anchor_id])
+    remote = RemoteAnchor(digest, anchor_id)
+    with worker() as p:
+        broker = a.Broker(STATE, ANCHOR, data, digest, binding, checkpoint=remote)
+        key = None
+        refusal = [0]
+        try:
+            key = host_b.get_key()
+
+            for rid, _, _ in broker.panel.order:
+                echo(p, rid)
+                broker.dispatch(rid, lambda payload, cutoff: transport(key, payload, cutoff, refusal))
+                if broker.panel.stopped:
+                    break
+        finally:
+            report = broker.finish()
+            ledger = (STATE/'ledger.jsonl').read_bytes()
+            witness = (ANCHOR/'witness.txt').read_bytes()
+            claim = (ANCHOR/'claim.json').read_bytes()
+            a.require(a.replay(data, binding, claim, ledger, witness) == report, 'live replay drift')
+            remote.readback(external_body(digest, broker.rows))
+            outputs = {'external-witness.txt': (remote.body+'\n').encode(), 'admission.json': data, 'claim.json': claim, 'ledger.jsonl': ledger,
+                       'witness.txt': witness, 'report.json': report}
+            hits = sum(raw.count(m) for raw in outputs.values() for m in PRIVATE_MARKERS)
+            key_hits = sum(raw.count(key) for raw in outputs.values()) if key is not None else 0
+            a.immutable(ROOT/'evidence/content-scan.json', canonical({'marker_hits': hits, 'credential_hits': key_hits,
+                                                                     'credential_match_tested': key is not None,
+                                                                     'refused_replies': refusal[0]}))
+            a.require(not hits and not key_hits, 'private evidence scan')
+            bundle.mkdir(mode=0o700)
+            for name, raw in outputs.items():
+                a.immutable(bundle/name, raw)
+            print(a.parse(report)['outcome'])
+
+
+def verified_input_ceiling(route):
+    # C3 preserves native chat bytes. Neither public max-context metadata nor
+    # the frozen byte-plus-allowance estimate proves a serving input ceiling.
+    # No supplier-supported cap or exact bounded serving serializer/tokenizer
+    # contract has been verified for this route. Do not accept an operator
+    # assertion, a locally minted receipt, or post-response bills as a bypass.
+    raise PermissionError('enforceable input ceiling unavailable for exact route')
+
+
+def action(args):
+    if args.action == 'qualify':
+        print(canonical(qualify(args.commit)).decode(), end='')
+        return
+    fresh()
+    verified_owner()
+    route = host_b.public_route(time.monotonic()+15)
+    a.require((route['price_in'],route['price_out']) == (98,294), 'exact route price drift')
+    verified_input_ceiling(route)
+    if args.action == 'prepare':
+        witness_census([])
+        binding = expected(args.commit, route)
+        data = canonical(a.admission(binding, int(time.time()), secrets.token_hex(16)))
+        a.immutable(ROOT/'control/admission.json', data)
+        digest = sha(data)
+        remote = RemoteAnchor(digest)
+        witness_census([remote.ident])
+        a.immutable(ROOT/'control/anchor-id.json', canonical(remote.ident))
+        print(digest)
+    else:
+        run(args.commit, args.digest, route)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('qualify', 'prepare', 'arm'))
+    parser.add_argument('--commit', required=True)
+    parser.add_argument('--digest')
+    try:
+        action(parser.parse_args())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError, subprocess.SubprocessError):
+        print('C3 refused; inspect sanitized checkpoint evidence. No retry.')
+        raise SystemExit(2) from None
+
+
+if __name__ == '__main__':
+    main()
