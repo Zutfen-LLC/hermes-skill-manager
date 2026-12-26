@@ -23,7 +23,7 @@ HOST_ROOT = Path('/home/zutfen/hsm-036-b-live-r2-20261226')
 CREDENTIAL_SOURCE = Path('/home/zutfen/.hermes/.env')
 OPENROUTER = 'openrouter.ai'
 MAX_BYTES = 2 * 1024 * 1024
-MAP = {'account': 'account-readback.json', 'isolation': 'isolation-readback.json', 'ci': 'runner-ci.json'}
+MAP = {'account': 'account-evidence.json', 'isolation': 'isolation-readback.json', 'ci': 'runner-ci.json'}
 
 
 def file_hashes():
@@ -64,12 +64,9 @@ def validate_reads(admission, control):
     for k, f in MAP.items():
         raw = read_private(control / f)
         g.require(b.sha(raw) == pf[k + '_evidence_sha256'], 'preflight artifact drift')
+        if k == 'account':
+            g.require(raw == b.canonical(g.account_record(pf)), 'account evidence conflicts with admission')
         records[k] = b.parse(raw)
-    a = records['account']
-    g.require(type(a) is dict and set(a) == {'source', 'checked_at_s', 'model', 'provider', 'checks'}
-              and a['source'] == 'authenticated effective OpenRouter settings readback'
-              and a['checked_at_s'] == pf['observed_at_s'] and a['model'] == b.MODEL and a['provider'] == b.TAG
-              and a['checks'] == pf['account'], 'account readback missing effective settings')
     i = records['isolation']
     g.require(i == isolation_record(admission['runner_sha'], admission['file_sha256']), 'isolation binding')
     ci = records['ci']

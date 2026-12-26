@@ -23,9 +23,16 @@ BUDGET = {'calls': 20, 'input': 163840, 'output': 97920, 'price_in_nusd': b.PRIC
           'call_seconds': b.CALL_SECONDS, 'campaign_seconds': b.CAMPAIGN_SECONDS}
 ACCOUNT = ('exact_key_account_binding', 'logging_off', 'strict_zdr', 'no_conflicting_routing',
            'no_response_plugins', 'no_byok', 'no_observability_export', 'account_route_available')
+OWNER_DECISION_FILE = 'LIVE-R3-ADMISSION.md'
+OWNER_DECISION_SHA256 = '92f29df7925c3d271c2c4e5814d7abcd1466c100674edbca2aac2704f8e30e6c'
+ACCOUNT_PROVENANCE = {
+    'owner_attestation': (False, OWNER_DECISION_SHA256),
+    'authenticated_account_readback': (True, None),
+    'synthetic_control': (False, None),
+}
 CAPABILITIES = ('reasoning', 'reasoning_effort', 'response_format', 'seed', 'max_tokens', 'temperature')
 FILES = ('live_broker.py', 'live_host.py', 'live_worker.py', 'test_live_broker.py', 'stage_b.py',
-         'verify.py', 'FROZEN.sha256')
+         'verify.py', 'FROZEN.sha256', OWNER_DECISION_FILE)
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 GEN = re.compile(r'[A-Za-z0-9_.:-]{1,160}\Z')
 
@@ -35,19 +42,36 @@ def require(ok, reason):
         raise PermissionError(reason)
 
 
+def account_record(preflight):
+    return {'provenance': preflight['account_provenance'], 'checked_at_s': preflight['observed_at_s'],
+            'model': b.MODEL, 'provider': b.TAG, 'checks': preflight['account']}
+
+
 def initial_evidence(runner_sha, hashes, preflight, now, *, mock):
     b.load()
     require(type(runner_sha) is str and re.fullmatch(r'[0-9a-f]{40}', runner_sha), 'runner commit')
     require(set(hashes) == set(FILES) and all(type(x) is str and HEX.fullmatch(x) for x in hashes.values()), 'runner files')
-    require(type(preflight) is dict and set(preflight) == {'route', 'account', 'account_evidence_sha256',
+    require(type(preflight) is dict and set(preflight) == {'route', 'account', 'account_provenance', 'account_evidence_sha256',
             'isolation_evidence_sha256', 'ci_evidence_sha256', 'observed_at_s', 'mode'}, 'preflight schema')
     require(preflight['mode'] == ('mock' if mock else 'live'), 'preflight mode')
     require(type(preflight['observed_at_s']) is int and 0 <= now - preflight['observed_at_s'] <= 300,
             'stale or future preflight')
     require(type(preflight['account']) is dict and set(preflight['account']) == set(ACCOUNT)
             and all(v is True for v in preflight['account'].values()), 'unverified effective account policy')
+    provenance = preflight['account_provenance']
+    require(type(provenance) is dict and set(provenance) == {
+            'classification', 'independently_verified', 'owner_decision_sha256'}, 'account provenance schema')
+    kind = provenance['classification']
+    require(type(kind) is str and kind in (('synthetic_control',) if mock else
+            ('owner_attestation', 'authenticated_account_readback')), 'unauthorized account provenance')
+    verified, decision = ACCOUNT_PROVENANCE[kind]
+    require(provenance['independently_verified'] is verified and provenance['owner_decision_sha256'] == decision,
+            'contradictory or unauthorized account provenance')
+    require(decision is None or hashes[OWNER_DECISION_FILE] == decision, 'owner decision record drift')
     require(all(type(preflight[k]) is str and HEX.fullmatch(preflight[k]) for k in
                 ('account_evidence_sha256', 'isolation_evidence_sha256', 'ci_evidence_sha256')), 'preflight binding')
+    require(preflight['account_evidence_sha256'] == b.sha(b.canonical(account_record(preflight))),
+            'account evidence conflicts with admission')
     require(b.route_matches(preflight['route']), 'route, ZDR or price ceiling')
     return {'phase': 'AUTHORIZED_DISPATCH', 'mode': 'mock' if mock else 'live', 'namespace': NAMESPACE,
             'authority': 'synthetic control only' if mock else AUTHORITY, 'preparation_sha': PREPARATION,
@@ -270,7 +294,7 @@ def replay(ledger, witness, receipt, claim):
             raise PermissionError('bad event kind')
         require(row == event(past, kind, **f), 'evidence replay differs')
         past.append(row)
-    return b.canonical(outcome(past))
+    return b.canonical(outcome(past) | {'account_provenance': receipt['preflight']['account_provenance']})
 
 
 class Broker:

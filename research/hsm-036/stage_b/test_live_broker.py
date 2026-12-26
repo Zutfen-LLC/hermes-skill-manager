@@ -11,16 +11,19 @@ import live_host as h
 import stage_b as b
 
 COMMIT = '1' * 40
-HASHES = {k: '2' * 64 for k in g.FILES}
+HASHES = {k: '2' * 64 for k in g.FILES} | {g.OWNER_DECISION_FILE: g.OWNER_DECISION_SHA256}
 NOW = 300
 ID = b.screen_ids()[0]
 KEY = b'synthetic-test-canary-not-a-key'
 
 
 def preflight(mode='mock'):
-    return {'route': b.mock_route(), 'account': dict.fromkeys(g.ACCOUNT, True), 'mode': mode,
-            'account_evidence_sha256': '3' * 64, 'isolation_evidence_sha256': '4' * 64,
-            'ci_evidence_sha256': '5' * 64, 'observed_at_s': NOW}
+    pf = {'route': b.mock_route(), 'account': dict.fromkeys(g.ACCOUNT, True), 'mode': mode,
+          'isolation_evidence_sha256': '4' * 64, 'ci_evidence_sha256': '5' * 64, 'observed_at_s': NOW,
+          'account_provenance': {'classification': ('synthetic_control' if mode == 'mock' else
+                                 'authenticated_account_readback'), 'independently_verified': mode == 'live',
+                                 'owner_decision_sha256': None}}
+    return pf | {'account_evidence_sha256': b.sha(b.canonical(g.account_record(pf)))}
 
 
 class Trial:
@@ -78,6 +81,111 @@ class Trial:
     def report(self):
         return g.replay(self.broker.ledger.read_bytes(), self.broker.witness.read_bytes(), self.receipt,
                         (self.anchor / 'claim.json').read_bytes())
+
+
+class AccountProvenance(unittest.TestCase):
+    ATTESTATION = ('92f29df7925c3d271c2c4e5814d7abcd1466c100674edbca2aac2704f8e30e6c')
+    OWNER = {'classification': 'owner_attestation', 'independently_verified': False,
+             'owner_decision_sha256': ATTESTATION}
+    READBACK = {'classification': 'authenticated_account_readback', 'independently_verified': True,
+                'owner_decision_sha256': None}
+
+    def inputs(self, root, provenance, *, change_record=None):
+        pf = preflight(mode='live')
+        pf['account_provenance'] = provenance
+        account = {'provenance': provenance, 'checked_at_s': NOW, 'model': b.MODEL,
+                   'provider': b.TAG, 'checks': pf['account']}
+        if change_record is not None:
+            account = account | change_record
+        records = {'account': account, 'isolation': h.isolation_record(COMMIT, HASHES),
+                   'ci': {'head_sha': COMMIT, 'jobs': dict.fromkeys(
+                       ('offline-verification', 'standalone', 'hermes-integration'), 'success')}}
+        for kind, record in records.items():
+            raw = b.canonical(record)
+            g.immutable(root / h.MAP[kind], raw)
+            pf[kind + '_evidence_sha256'] = b.sha(raw)
+        return pf
+
+    def test_owner_attestation_admits_and_replays_without_readback_claim(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            t = Trial(root)
+            pf = self.inputs(root, self.OWNER)
+            receipt = g.initial_evidence(COMMIT, HASHES, pf, NOW, mock=False)
+            h.validate_reads(receipt, root)
+            raw = b.canonical(receipt)
+            t.broker.start(raw, b.sha(raw), COMMIT, HASHES, NOW)
+            self.assertIsNotNone(t.run(ID))  # deliberately injected in-process transport only
+            wire = b.parse(t.sent[0][1])
+            self.assertEqual(wire['model'], b.MODEL)
+            self.assertEqual({k: wire['provider'][k] for k in ('only', 'quantizations', 'allow_fallbacks',
+                             'data_collection', 'zdr', 'require_parameters')},
+                             {'only': [b.TAG], 'quantizations': ['fp8'], 'allow_fallbacks': False,
+                              'data_collection': 'deny', 'zdr': True, 'require_parameters': True})
+            self.assertEqual(receipt['authority'], g.AUTHORITY)
+            self.assertEqual(receipt['limits'], {'calls': 20, 'input': 163840, 'output': 97920,
+                             'price_in_nusd': 98, 'price_out_nusd': 294, 'reservation_nusd': 44_844_800,
+                             'local_expenditure_nusd': 100_000_000, 'call_seconds': 60, 'campaign_seconds': 1200})
+            with self.assertRaises(PermissionError):
+                t.run(ID)
+            t.broker.mark_terminal('interrupted')
+            t.receipt = receipt
+            self.assertEqual(b.parse(t.report())['account_provenance'], self.OWNER)
+            with self.assertRaises(PermissionError):
+                g.Broker(t.state, t.anchor).start(raw, b.sha(raw), COMMIT, HASHES, NOW)
+            t.receipt = receipt | {'preflight': pf | {'account_provenance': self.READBACK}}
+            with self.assertRaisesRegex(PermissionError, 'conflicts with admission'):
+                t.report()
+
+    def test_authenticated_readback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pf = self.inputs(root, self.READBACK)
+            receipt = g.initial_evidence(COMMIT, HASHES, pf, NOW, mock=False)
+            h.validate_reads(receipt, root)
+            self.assertEqual(receipt['preflight']['account_provenance'], self.READBACK)
+
+    def test_missing_malformed_or_unauthorized_provenance(self):
+        pf = preflight(mode='live')
+        absent = {k: v for k, v in pf.items() if k != 'account_provenance'}
+        self.assertRaises(PermissionError, g.initial_evidence, COMMIT, HASHES, absent, NOW, mock=False)
+        for value in (None, {}, [], self.OWNER | {'classification': []},
+                      self.OWNER | {'classification': 'synthetic_control'},
+                      self.OWNER | {'owner_decision_sha256': '0' * 64},
+                      self.OWNER | {'independently_verified': 0},
+                      self.OWNER | {'independently_verified': True},
+                      self.READBACK | {'independently_verified': False},
+                      self.READBACK | {'owner_decision_sha256': self.ATTESTATION}):
+            with self.subTest(value=value):
+                bad = pf | {'account_provenance': value}
+                bad['account_evidence_sha256'] = b.sha(b.canonical(g.account_record(bad)))
+                self.assertRaises(PermissionError, g.initial_evidence, COMMIT, HASHES, bad, NOW, mock=False)
+
+    def test_conflicting_account_artifact_and_changed_owner_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pf = self.inputs(root, self.OWNER, change_record={'provenance': self.READBACK})
+            with self.assertRaisesRegex(PermissionError, 'conflicts with admission'):
+                g.initial_evidence(COMMIT, HASHES, pf, NOW, mock=False)
+            pf['account_evidence_sha256'] = b.sha(b.canonical(g.account_record(pf)))
+            receipt = g.initial_evidence(COMMIT, HASHES, pf, NOW, mock=False)
+            with self.assertRaisesRegex(PermissionError, 'artifact drift'):
+                h.validate_reads(receipt, root)
+            with self.assertRaisesRegex(PermissionError, 'owner decision record drift'):
+                g.initial_evidence(COMMIT, HASHES | {g.OWNER_DECISION_FILE: '0' * 64}, pf, NOW, mock=False)
+
+    def test_owner_provenance_does_not_waive_policy_or_route(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pf = self.inputs(Path(temp), self.OWNER)
+            for key in g.ACCOUNT:
+                bad = pf | {'account': pf['account'] | {key: False}}
+                bad['account_evidence_sha256'] = b.sha(b.canonical(g.account_record(bad)))
+                with self.assertRaisesRegex(PermissionError, 'effective account policy'):
+                    g.initial_evidence(COMMIT, HASHES, bad, NOW, mock=False)
+            for key, value in (('zdr', False), ('data_collection', 'allow'), ('safety_retention', True),
+                               ('endpoint', 'deepinfra/fp8/priority')):
+                with self.assertRaisesRegex(PermissionError, 'route, ZDR or price ceiling'):
+                    g.initial_evidence(COMMIT, HASHES, pf | {'route': pf['route'] | {key: value}}, NOW, mock=False)
 
 
 class LiveQualification(unittest.TestCase):
