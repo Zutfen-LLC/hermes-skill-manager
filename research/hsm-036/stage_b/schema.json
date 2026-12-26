@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "required": ["pairs", "movable"], "additionalProperties": false,
+  "properties": {
+    "pairs": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["pair_id", "verdict", "drop_id", "kept_id", "uncertainty", "evidence"],
+      "properties": {"pair_id": {"type": "string"}, "verdict": {"enum": ["equivalent", "distinct", "uncertain"]},
+        "drop_id": {"type": ["string", "null"]}, "kept_id": {"type": ["string", "null"]},
+        "uncertainty": {"$ref": "#/$defs/uncertainty"}, "evidence": {"$ref": "#/$defs/evidence"}}}},
+    "movable": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["block_id", "verdict", "reference", "uncertainty", "evidence"],
+      "properties": {"block_id": {"type": "string"}, "verdict": {"enum": ["relocate", "keep", "uncertain"]},
+        "reference": {"type": ["string", "null"]}, "uncertainty": {"$ref": "#/$defs/uncertainty"},
+        "evidence": {"$ref": "#/$defs/evidence"}}}}
+  },
+  "$defs": {
+    "uncertainty": {"type": "number", "minimum": 0, "maximum": 1},
+    "evidence": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 2, "uniqueItems": true}
+  }
+}

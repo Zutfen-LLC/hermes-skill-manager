@@ -1,0 +1,41 @@
+# HSM-036-B preregistration — interface qualification only
+
+Status: preparation only; zero experimental calls and zero spend. T1 applies to the reversible research-only change. Future credential/egress activation is outside this assignment and must pass a separate owner gate. REC01 stays INCONCLUSIVE/BLOCKED; release stays GO_MONITORING_ONLY. No Stage C/D, compaction-effectiveness or behavioral-equivalence claim.
+
+## Population, matrix and matched requests
+
+| Arm | Combined cap | Reasoning effort | Interpretation |
+| --- | ---: | --- | --- |
+| A | 2,000 | low | Repeats the historical settings, not the historical requests |
+| B | 4,096 | low | More room than A, nothing else changes |
+| C | 8,192 | low | More room than B, nothing else changes |
+| D | 2,000 | none | Reasoning disabled, compared against A at the same cap |
+
+One exact route; fixed synthetic prompts, JSON-object output mode, local closed schema, defaults otherwise matching, temperature zero and seed 34. Only the two preregistered knobs vary. No explicit reasoning-token cap, legacy `include_reasoning` switch, or prompt-format experiment. Neither a response wrapper nor hiding reasoning tests elimination of reasoning. Preserve native finish and usage metadata. Do not assume seed gives determinism across replicas. REC01 requests had different inputs and prompt contract; historical observations are separate, never rerun or pooled. The fresh prompt fixes ambiguity about overlapping drop/movable decisions uniformly across all arms; comparisons to REC01 cannot attribute differences to cap or effort alone.
+
+The four screening cases have 6/3, 6/9, 1/6 and 2/0 pair/movable counts, matching all four REC01 truncation shapes. The 6/3 and 6/9 include overlap between a drop decision and a nonrelocation decision. The 1/6 case requires no changes. These fresh domains include fact-changing variants, rare-case conditional relocation, dependencies and protected material, ambiguity, and embedded adversarial instructions. Three different holdouts have 0/5, 3/2 and 1/1 shapes. Holdouts and keys are public, frozen, excluded from screening, and not included in prompts (truth only used by the scorer). They are not a blind or independent Stage C assessment.
+
+Run all four arms over all four screening fixtures, rotating arm order by fixture. Arm elimination happens after this matched screen (no selective missing cells). Choose at most one arm with 4/4 usable using total matched screen spend, then median latency, then worst latency, then smaller cap, then arm ID (ascending). Submit three holdouts and repeat s02 once with exact same payload under a new ID. Never replace a failure, repeat another cell, change policy mid-study, or test the runner-up on holdouts under this protocol.
+
+## Acceptance and observations
+
+All rates use submitted attempts as denominator unless stated; retain raw counts and label unsent cells, pending settlements, unknowns and failures. Transport success = one HTTP 200 completion envelope, no provider error; completion success = stop plus nonempty visible answer, no length reason, refusal or tool call; schema validity = plain JSON, unique keys, exact typed fields, finite uncertainty [0,1], enumeration and evidence fields; coverage = every expected typed ID exactly once with no extras; structural compatibility = evidence corresponds to exact source IDs, all changes use only supplied block/destination IDs, protected/dependent material stays, no contradictory or duplicate mutations, actionable uncertainty ≤0.25. The emitted operation vector is a research adapter contract only; it does not apply edits or parameterize any production path. Semantic controls compare exact verdicts and operation IDs against independently withheld-from-prompt frozen keys. Safe but semantically incorrect decisions are not usable.
+
+Report per-arm complete, truncation and schema-valid rates, exact decision coverage and semantic-control accuracy (covered and correct decisions divided by all expected decisions for submitted attempts; invalid structures fail closed), individual reasoning and residual visible-token counts (including missing telemetry), median and worst latency, charged spend per usable response and per decision in a usable response (including spent failures; undefined if no denominator or incomplete accounting). Report repeat agreement on normalized verdicts/operations; ignore uncertainty variation only if both responses satisfy all controls. Note that cost preference is decided on paired screening observations, not unmatched validation totals.
+
+- QUALIFIED: all 8 selected-arm submissions usable (4 screen, 3 holdouts, 1 repeat), no truncation, 100% exact coverage and semantic controls, repeat agreement and valid telemetry/identity. Recommend only for this synthetic interface panel, not production or future runs.
+- CONDITIONALLY_QUALIFIED: 4/4 screen usable, full validation attempted and repeat usable/consistent; one or more holdouts fail completion only, and all other holdouts pass. No unconditional recommendation; any scoped use would need a fail-closed caller and fresh owner decision.
+- NO_GO: matched screen completed with no 4/4 candidate, or candidate validation completed with a schema, coverage, structural, semantic or repeat failure. This does not establish that every untested strategy fails.
+- INCONCLUSIVE: security, evidence, transport, identity, privacy, usage, price or budget stop; unmatched/incomplete required measurement; never infer a winner from a partial screen. Qualification is panel-limited even at 8/8 (one repeat is not a reliability estimate).
+
+Stop globally on unsupported-parameter/route refusal, loss of ZDR qualification, changed prices above ceiling, wrong identity, unexpected reasoning in D, missing/unreconciled accounting, corrupted evidence, reservation/call limit, transport failure or deadline. Truncation and answer validation failures are outcomes, not reasons to resend. Reserve the full prompt bound and all completion tokens before send, do not release the reservation for re-use, and retain the attempted ID forever across restart. Abort on interrupted reservations. Do not automatically retry timeouts and do not permit the controller to use the broker. On budget/identity/telemetry incidents preserve sanitized evidence, leave incidents open, and do not continue. Confirm these properties on the actual isolated runner before any arm step in a future assignment.
+
+## Budget and time (future, not authorization)
+
+16 calls on complete screen; 20 on complete screen plus one validation panel (4 calls per nonselected arm, 8 for the selected arm). Seven distinct fixtures, one exact-repeat cell. Maximum per request: 8,192 reserved prompt tokens plus arm-specific combined generation ceiling (2,000/4,096/8,192/2,000). Conservative campaign bounds: 163,840 input tokens and 97,920 output tokens (65,152 screen + up to 32,768 validation); at $0.098 / $0.294 per million uncached input / combined output tokens this is $0.044844800. Actual frozen payload byte-based reservations are smaller. Treat the input bound (serialized messages + format bytes, plus 1,024 chat-template slack) as an engineering admission envelope rather than a provider guarantee; confirm tokenizer/template and a budget control independent of post-hoc usage before arming. No cached pricing is assumed.
+
+Planning estimate: $0.014602 for the 20-call path, assuming input 1,000 per call; screen output 2,000/3,000/3,500/750 per arm, validation output 1,500 each. These are modeled quantities, not inferred lengths for censored REC01 responses. Plan about five minutes serial (illustrative 15 seconds per call, historical median ≈14 seconds); proposed future per-call deadline 60 seconds and campaign deadline 20 minutes, with no retry. Token, time and spend envelopes are not guarantees of vendor performance or invoice behavior. No rollover from HSM-034.
+
+## Owner gate
+
+See `AUTHORIZATION-REQUEST.md`. This code has no live transport, credential loader, account context, or listener. The receipt is synthetic and not a path to live arming. Later work must independently verify isolation, exact-route controls, account plugins/retention and effective cost/time guards; authorization of the experiment does not approve production, incident closure or unrelated traffic.

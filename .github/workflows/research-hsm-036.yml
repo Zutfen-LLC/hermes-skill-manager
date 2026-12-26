@@ -22,4 +22,8 @@ jobs:
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check "pytest==9.2.0"
       - name: Verify frozen research offline and run research tests
-        run: python research/hsm-036/verify.py
+        run: PYTHONDONTWRITEBYTECODE=1 python -B research/hsm-036/verify.py
+      - name: Replay Stage B mock qualification
+        run: |
+          sudo unshare --net -- env -i PATH="$PATH" HOME=/nonexistent PYTHONDONTWRITEBYTECODE=1 \
+            "$(command -v python)" -B research/hsm-036/stage_b/verify.py
