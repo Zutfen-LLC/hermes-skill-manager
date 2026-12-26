@@ -1,0 +1,25 @@
+name: research-hsm-036
+
+on:
+  pull_request:
+    paths: ["research/hsm-036/**", "research/hsm-034/**", "research/hsm-032/**", "src/**", ".github/workflows/research-hsm-036.yml"]
+  push:
+    branches: [main]
+    paths: ["research/hsm-036/**", "research/hsm-034/**", "research/hsm-032/**", "src/**", ".github/workflows/research-hsm-036.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check "pytest==9.2.0"
+      - name: Verify frozen research offline and run research tests
+        run: python research/hsm-036/verify.py
