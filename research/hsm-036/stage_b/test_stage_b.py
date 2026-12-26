@@ -174,6 +174,23 @@ class Qualification(unittest.TestCase):
                 broker = b.Broker(self.path.with_name(variant), tape, b.mock_receipt())
                 self.assertEqual(b.study(broker)['outcome'], expected)
 
+    def test_null_transport_and_usage_settle_and_stop(self):
+        for name, reply, reason in [('null-response', None, 'transport'),
+                                    ('null-usage', self.reply | {'body': self.reply['body'] | {'usage': None}}, 'usage'),
+                                    ('null-cost-details', self.reply | {'body': self.reply['body'] | {'usage':
+                                      self.reply['body']['usage'] | {'cost_details': []}}}, 'usage')]:
+            with self.subTest(name=name):
+                path = self.path.with_name(name)
+                broker = b.Broker(path, {self.rid: reply}, b.mock_receipt())
+                self.assertEqual(b.study(broker)['outcome'], 'INCONCLUSIVE')
+                rows = b.events(path)
+                self.assertEqual([r['type'] for r in rows], ['reserve', 'settle', 'halt'])
+                self.assertEqual(rows[1]['result']['stage'], reason)
+                self.assertIsNone(rows[1]['usage'])
+                self.assertEqual(rows[1]['result']['complete'], reply is not None)
+                with self.assertRaises(PermissionError):
+                    broker.simulate('HSM036B.B.s01.1')
+
     def test_schedule_and_bounds(self):
         screen = b.screen_ids()
         self.assertEqual(len(screen), 16)

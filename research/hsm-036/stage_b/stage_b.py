@@ -128,6 +128,8 @@ def score(reply, fixture):
     result = {'stage': 'transport', 'transport': False, 'complete': False, 'truncated': False,
               'schema': False, 'coverage': False, 'structure': False, 'semantic': False,
               'covered': 0, 'correct': 0, 'expected': len(fixture['expected'])}
+    if not isinstance(reply, dict):
+        return result
     body = reply.get('body')
     if reply.get('status') != 200 or not isinstance(body, dict) or 'error' in body:
         return result
@@ -319,12 +321,18 @@ def check_usage(reply, inp, out, effort, reserve):
         return 'transport', None
     try:
         body, latency = reply['body'], reply['latency_s']
+        if not isinstance(body, dict):
+            return 'transport', None
         if body['model'] != MODEL or body['provider'] != PROVIDER or body.get('service_tier') != 'default':
             return 'identity', None
         if not isinstance(body['id'], str) or not body['id'].strip():
             return 'identity', None
         u = body['usage']
-        if u.get('is_byok') is not False or u.get('deferred_tools_details') or (u.get('cost_details') or {}).get('server_tool_cost'):
+        if not isinstance(u, dict):
+            return 'usage', None
+        details = u.get('cost_details', {})
+        if (not isinstance(details, dict) or u.get('is_byok') is not False
+                or u.get('deferred_tools_details') or details.get('server_tool_cost')):
             return 'usage', None
         p, c, r = u['prompt_tokens'], u['completion_tokens'], u['completion_tokens_details']['reasoning_tokens']
         raw_cost = u['cost']
@@ -399,13 +407,18 @@ class Broker:
                    payload_sha256=sha(canonical(expected)))
             reply = self.tape.get(rid, {})
             problem, usage = check_usage(reply, inp, out, ARMS[arm][1], cost)
-            latency = reply.get('latency_s')
-            minimum = previous + (latency if type(latency) in (int, float) and latency >= 0 else 0)
-            elapsed = reply.get('campaign_elapsed_s', minimum)
-            if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < minimum:
+            envelope = reply if isinstance(reply, dict) else {}
+            observed_latency = envelope.get('latency_s')
+            latency = (max(0, observed_latency) if isinstance(observed_latency, (int, float))
+                       and not isinstance(observed_latency, bool) else 0)
+            # Clamp only the internal clock addition to a sentinel above the
+            # deadline; arbitrarily large JSON integers need not become floats.
+            minimum = previous + min(latency, CAMPAIGN_SECONDS + 1)
+            elapsed = envelope.get('campaign_elapsed_s', minimum)
+            if type(elapsed) not in (int, float) or not 0 <= elapsed or elapsed < minimum:
                 problem, elapsed = problem or 'invalid_clock', previous
-            elif (type(latency) in (int, float) and latency > CALL_SECONDS) or elapsed > CAMPAIGN_SECONDS:
-                problem = problem or 'deadline'
+            elif latency > CALL_SECONDS or elapsed > CAMPAIGN_SECONDS:
+                problem, elapsed = problem or 'deadline', min(elapsed, CAMPAIGN_SECONDS + 1)
             if usage and any(r.get('usage') and r['usage']['generation_id'] == usage['generation_id'] for r in rows):
                 problem = 'duplicate_generation'
             if problem:
