@@ -1,6 +1,8 @@
 """Host-only C3 qualification and a fail-closed live entry point."""
 import argparse
 import contextlib
+from decimal import Decimal
+import json
 import os
 from pathlib import Path
 import re
@@ -12,10 +14,12 @@ import time
 
 import c3_live as a
 from evaluator import HERE, canonical, sha
-from c2_host import github, host_b, transport, PRIVATE_MARKERS, REPO
+from c2_host import github, host_b, transport as inherited_transport, PRIVATE_MARKERS, REPO
 
-ROOT = Path('/home/zutfen/hsm-036-c3-eval-01')
-STATE, ANCHOR = ROOT/'live-state', ROOT/'send-anchor-HSM-036-C3-EVAL-01'
+ORIGINAL = Path('/home/zutfen/hsm-036-c3-eval-01')
+ROOT = Path('/home/zutfen/hsm-036-c3-eval-01-amend')
+STATE, ANCHOR = ROOT/'live-state', ORIGINAL/'send-anchor-HSM-036-C3-EVAL-01'
+OLDER = (ORIGINAL, Path('/home/zutfen/hsm-036-c3-prep-01'))
 FILES = ('c3_host.py', 'c3_live.py', 'c3_worker.py', 'test_c3_adapter.py')
 
 
@@ -68,7 +72,12 @@ def deployed(commit):
     a.require(re.fullmatch(r'[0-9a-f]{40}', commit) and git('rev-parse', 'HEAD').decode().strip() == commit,
               'deployed head')
     a.require(not git('status', '--porcelain', '--untracked-files=all'), 'dirty deployed tree')
-    subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', a.BASE, commit], check=True)
+    for ancestor in (a.BASE, a.INFRA):
+        subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', ancestor, commit], check=True)
+    for merge, reviewed in ((a.BASE,a.REVIEWED), (a.INFRA,a.INFRA_REVIEWED)):
+        a.require(git('rev-parse',f'{merge}^2').decode().strip() == reviewed and
+                  git('rev-parse',f'{merge}^{{tree}}') == git('rev-parse',f'{reviewed}^{{tree}}'),
+                  'merge/reviewed identity')
     a.require(sha((HERE/'results/WORKLOAD.json').read_bytes()) == a.FREEZE, 'workload drift')
     a.r.manifests()
     a.require(not git('diff', a.BASE, 'HEAD', '--', 'src', 'research',
@@ -119,7 +128,13 @@ def echo(peer, rid):
 def fresh():
     a.require(socket.gethostname() == 'hermes', 'wrong host')
     host_b.safe_dir(ROOT)
+    host_b.safe_dir(ORIGINAL)
     a.require(not os.path.lexists(STATE) and not os.path.lexists(ANCHOR), 'campaign already used or interrupted')
+    for root in (*OLDER, ROOT):
+        paths = ['live-state', 'send-anchor-HSM-036-C3-EVAL-01', 'evidence/live-result', 'evidence/content-scan.json']
+        if root != ROOT:
+            paths += ['control/admission.json', 'control/anchor-id.json']
+        a.require(not any(os.path.lexists(root/name) for name in paths), 'prior campaign state')
 
 
 def qualify(commit):
@@ -144,15 +159,13 @@ def verify_custody():
     return True
 
 
-OWNER_DIGESTS = {8096915585: 'dc7afe2a8dc2a51a355f983a1d86b83186556f615b5deb9430764777b81871a5'}
-
 def verified_owner():
-    for ident, digest in OWNER_DIGESTS.items():
+    for ident, digest in a.OWNER_DIGESTS.items():
         record = github('api', f'repos/{REPO}/issues/comments/{ident}')
-        a.require(record['user']['login'] == 'ezutfen' and record['id'] == ident and
+        a.require(record['user']['login'] == 'ezutfen' and record['id'] == int(ident) and
                   record['issue_url'].endswith(f'/{REPO}/issues/36') and
                   sha(record['body'].encode('utf-8')) == digest, 'owner decision changed')
-    return {str(i): d for i, d in OWNER_DIGESTS.items()}
+    return dict(a.OWNER_DIGESTS)
 
 
 def witness_census(expected):
@@ -172,7 +185,7 @@ def expected(commit, route):
     ci = a.parse(host_b.read_private(control/'ci.json'))
     a.require(type(ci) is dict and set(ci) == {'pr', 'runs'} and type(ci['pr']) is int and ci['pr'] > 0
               and len(set(ci['runs'])) == 2, 'CI receipt shape')
-    verified_ci(ci, commit, a.BASE)
+    verified_ci(ci, commit, a.INFRA)
     a.require(pinned == qualify(commit), 'persisted isolation differs from fresh probe')
     owner = verified_owner()
     return dict(adapter=commit, isolation=pinned, route=route, owner_comments=owner, ci=ci,
@@ -185,8 +198,66 @@ def external_body(digest, rows):
                           if r['type'] in {'armed', 'attempt', 'terminal'})
 
 
+def transport(key, payload, cutoff, refusal, *, https=host_b.https, connection=host_b.HTTPSConnection):
+    started = time.monotonic()
+    raw = None
+
+    def capture(*args, **kwargs):
+        nonlocal raw
+        status, body = https(*args, **kwargs)
+        if status == 200:
+            raw = body
+        return status, body
+
+    reply, error, status, post = inherited_transport(key, payload, cutoff, refusal, https=capture,
+                                                    connection=connection)
+    if raw is None or error not in (None, 'usage'):
+        return reply, error, status, post
+
+    def unique(pairs):
+        obj = dict(pairs)
+        a.require(len(obj) == len(pairs), 'duplicate supplier key')
+        return obj
+
+    try:
+        obj = json.loads(raw, parse_float=Decimal, object_pairs_hook=unique)
+        usage = obj['usage']
+        cache = usage.get('prompt_tokens_details')
+        charge = usage.get('cost_details', {})
+        invalid = (error == 'usage' or type(charge) is not dict or bool(charge.get('server_tool_cost')) or
+                   bool(usage.get('deferred_tools_details')) or
+                   (cache is not None and (type(cache) is not dict or
+                    type(cache.get('cached_tokens')) is not int or
+                    ('cache_write_tokens' in cache and type(cache['cache_write_tokens']) is not int))))
+        if not invalid:
+            return reply, error, status, post
+        # Keep only allowlisted identity and numeric counters if the inherited
+        # sanitizer rejected billing. Never return malformed fields or text.
+        reduced = {k: obj.get(k) if type(obj.get(k)) is str else None
+                   for k in ('model','provider','service_tier','id')}
+        nums = {k: usage.get(k) if type(usage.get(k)) in (int,bool) else None
+                for k in ('prompt_tokens','completion_tokens','total_tokens','is_byok')}
+        details = usage.get('completion_tokens_details')
+        token = details.get('reasoning_tokens') if type(details) is dict else None
+        nums['completion_tokens_details'] = {'reasoning_tokens':token if type(token) is int else None}
+        reduced['usage'] = nums
+        elapsed = round(time.monotonic()-started, 6)
+        reply, rejected = host_b.clean_response(200, canonical(reduced), elapsed, key)
+        if rejected == 'privacy' or (reply is not None and any(m in canonical(reply) for m in PRIVATE_MARKERS)):
+            refusal[0] += 1
+            return None, 'privacy', status, post
+        if reply is None:
+            return None, 'usage', status, post
+        amount = usage.get('cost')
+        if type(amount) in (int,Decimal) and (type(amount) is int or amount.is_finite()) and 0 <= amount <= 1_000_000:
+            reply['reported_usd'] = str(amount)
+        reply['billing_invalid'] = True
+        return reply, None, status, post
+    except (KeyError, TypeError, ValueError, OSError, AttributeError, ArithmeticError, RecursionError):
+        return reply, 'usage', status, post
+
+
 def run(commit, digest, route):
-    verified_input_ceiling(route)
     data = host_b.read_private(ROOT/'control/admission.json')
     binding = expected(commit, route)
     a.validate(data, digest, binding, int(time.time()))
@@ -230,27 +301,20 @@ def run(commit, digest, route):
             print(a.parse(report)['outcome'])
 
 
-def verified_input_ceiling(route):
-    # C3 preserves native chat bytes. Neither public max-context metadata nor
-    # the frozen byte-plus-allowance estimate proves a serving input ceiling.
-    # No supplier-supported cap or exact bounded serving serializer/tokenizer
-    # contract has been verified for this route. Do not accept an operator
-    # assertion, a locally minted receipt, or post-response bills as a bypass.
-    raise PermissionError('enforceable input ceiling unavailable for exact route')
-
-
 def action(args):
     if args.action == 'qualify':
         print(canonical(qualify(args.commit)).decode(), end='')
         return
     fresh()
-    verified_owner()
+    a.require(verified_owner() == a.OWNER_DIGESTS, 'owner decision binding')
     route = host_b.public_route(time.monotonic()+15)
     a.require((route['price_in'],route['price_out']) == (98,294), 'exact route price drift')
-    verified_input_ceiling(route)
+
     if args.action == 'prepare':
         witness_census([])
         binding = expected(args.commit, route)
+        # Preflight the complete frozen panel before issuing a live receipt.
+        a.Panel({'binding': binding})
         data = canonical(a.admission(binding, int(time.time()), secrets.token_hex(16)))
         a.immutable(ROOT/'control/admission.json', data)
         digest = sha(data)

@@ -1,5 +1,6 @@
 """C3 binding, monotonic reservations and frozen scoring over the Stage C/C2 broker."""
 from decimal import Decimal
+import math
 import os
 import re
 import time
@@ -12,8 +13,14 @@ canonical, sha, parse = f.canonical, f.sha, f.c.b.parse
 CAMPAIGN = 'HSM-036-C3-EVAL-01'
 BASE = '32e1fe7410cc83266005cbcaa1cb22ebe0dfe76e'
 REVIEWED = '2a26900d606dcc39d5c7b476d67f895e7418aba8'
+INFRA = 'efab5ce8cc80c8b456b5a645dbb0c01579ecbb6b'
+INFRA_REVIEWED = '93eda4b8b2bd2bd70b8ba0c3fe1bbc727463b80f'
 FREEZE = '8aa3df35e0b302c16ac2a3b542b6418caf647288b1cdfcef7e162cd09c1eae62'
-AUTH = dict(owner='ezutfen', approval=8096915585,
+OWNER_DIGESTS = {'8096915585': 'dc7afe2a8dc2a51a355f983a1d86b83186556f615b5deb9430764777b81871a5',
+                 '8104641179': 'ea8c5b19385a08398601ce9e3f60c2e3be35780cd93ee943cf40e09d424f94fb'}
+INPUT_POLICY = 'engineering-bound-full-reservation-actual-reconciliation-v1'
+AUTH = dict(owner='ezutfen', approval=8096915585, amendment=8104641179,
+            input_policy=INPUT_POLICY, supplier_input_proof_waived=True,
             account_provenance='owner_attestation', authenticated_readback=False,
             existing_vetted_key_synthetic_only=True,
             attested=['custody', 'credential/account privacy', 'retention/logging',
@@ -32,7 +39,10 @@ TTL = 300
 def admission(binding, issued, nonce):
     require(type(issued) is int and issued > 0 and type(nonce) is str and
             re.fullmatch('[0-9a-f]{32}', nonce), 'admission epoch/nonce')
+    require(type(binding) is dict and binding.get('owner_comments') == OWNER_DIGESTS, 'owner decision binding')
+    require(binding.get('route') == f.c.b.mock_route(), 'exact frozen route')
     return dict(campaign=CAMPAIGN, accepted_merge=BASE, reviewed_head=REVIEWED, workload_sha256=FREEZE,
+                infrastructure_merge=INFRA, infrastructure_reviewed_head=INFRA_REVIEWED,
                 authority=AUTH, limits=LIMITS, binding=binding, issued=issued, expires=issued+TTL,
                 nonce=nonce, initial=dict(submissions=0, pending=0, reserved_nusd=0, consumed=False))
 
@@ -57,21 +67,49 @@ def row(rows, kind, fields):
 
 
 # Accepted settlement rules with C3 token and campaign ceilings.
+def measured_usage(reply):
+    if not isinstance(reply, dict) or reply.get('status') != 200:
+        return 'transport', None
+    try:
+        body, latency = reply['body'], reply['latency_s']
+        gen = body['id']
+        if (body['model'], body['provider'], body.get('service_tier')) != (f.c.b.MODEL,f.c.b.PROVIDER,'default') or not isinstance(gen,str) or not gen.strip():
+            return 'identity', None
+        raw = body['usage']
+        p, c, reasoning = raw['prompt_tokens'], raw['completion_tokens'], raw['completion_tokens_details']['reasoning_tokens']
+        if (not all(type(n) is int for n in (p,c,reasoning,raw['total_tokens'])) or
+                not (p > 0 and 0 <= reasoning <= c and raw['total_tokens'] == p+c) or
+                type(latency) not in (int,float) or not math.isfinite(latency) or latency < 0):
+            return 'usage', None
+        return ('reasoning_setting' if reasoning else None,
+                dict(input=p, output=c, reasoning=reasoning, visible=c-reasoning, latency_s=latency, generation_id=gen))
+    except (KeyError, TypeError, AttributeError, OverflowError):
+        return 'usage', None
+
+
 def inspect(receipt, payload, reply, error, elapsed, seen):
-    problem, usage = f.c.b.check_usage(reply, r.INPUT, r.OUTPUT, 'none', RESERVE)
+    # Validate measured counters independently of limits so the reconciliation
+    # can distinguish a real overrun from missing or contradictory telemetry.
+    problem, usage = measured_usage(reply)
     cost = None
     if usage is not None:
+        raw = reply['body']['usage']
+        p, c = usage['input'], usage['output']
         # Public exact-route cache rates, as in Stage B. Reserve all input as
         # uncached; never credit cache savings to the admission budget.
         details = reply['body']['usage'].get('prompt_tokens_details')
         cached = 0 if details is None else details.get('cached_tokens') if type(details) is dict else None
         route = receipt['route']
-        if type(cached) is int and 0 <= cached <= usage['input'] and not (details and details.get('cache_write')):
+        if (type(cached) is int and 0 <= cached <= p and not (details and details.get('cache_write'))
+                and raw.get('is_byok') is False and not raw.get('deferred_tools_details') and not reply.get('billing_invalid')
+                and type(raw.get('cost_details', {})) is dict and not raw.get('cost_details', {}).get('server_tool_cost')):
             expected = ((usage['input']-cached)*route['price_in'] + usage['output']*route['price_out']
                         + Decimal('2.9')*cached)
             try:
                 amount = Decimal(reply['reported_usd'])
-                if amount.is_finite() and amount*10**9 == expected and 0 <= expected <= RESERVE:
+                if (type(reply['reported_usd']) is str and type(raw.get('cost')) in (int,float)
+                        and amount.is_finite() and amount*10**9 == expected and expected >= 0
+                        and float(amount) == raw['cost']):
                     cost = str(amount)
             except (KeyError, TypeError, ArithmeticError):
                 pass
@@ -79,9 +117,12 @@ def inspect(receipt, payload, reply, error, elapsed, seen):
             problem = problem or 'price_or_reservation_overrun'
         if usage['generation_id'] in seen:
             problem = problem or 'duplicate_generation'
+            cost = None
         seen.add(usage['generation_id'])
         if usage['latency_s'] > r.CALL_SECONDS:
             problem = problem or 'deadline'
+        problem = ('input_overrun' if p > r.INPUT else 'completion_overrun' if c > r.OUTPUT else
+                   'charge_overrun' if cost is not None and Decimal(cost)*10**9 > RESERVE else problem)
     if elapsed >= r.DEADLINE_SECONDS*1000:
         problem = problem or 'campaign_deadline'
     problem = error or problem
@@ -108,7 +149,10 @@ class Panel:
         self.population, self.oracle = r.panel()
         self.plan = r.schedule(self.population)
         self.fingerprints, _ = r.materialize(self.population, self.oracle, self.plan)
-        require(self.fingerprints == parse((r.HERE/'results/WORKLOAD.json').read_bytes())['requests'], 'frozen request bytes')
+        frozen = parse((r.HERE/'results/WORKLOAD.json').read_bytes())
+        require(self.plan == frozen['plan'] and sha(canonical(self.oracle)) == frozen['oracle_sha256'] and
+                self.fingerprints == frozen['requests'], 'frozen schedule, oracle or request bytes')
+        self.schedule_digest = sha(canonical(self.plan))
         self.order = [(c['id'], c['fixture'], c['phase']) for c in self.plan]
         self.receipt = receipt
         self.used = (0, 0, 0, 0)
@@ -116,12 +160,15 @@ class Panel:
         self.arm_reserved = dict.fromkeys(r.ARMS, 0)
         self.phase_reserved = {(arm, phase):0 for arm in r.ARMS for phase in ('load','answer')}
         self.elapsed = 0
+        self.actual = dict.fromkeys(r.ARMS, (0, 0))
+        self.pending_observation = None
 
     @property
     def stopped(self):
         return bool(self.outcomes and self.outcomes[-1]['issue'])
 
     def reserve(self, rid, elapsed):
+        require(sha(canonical(self.plan)) == self.schedule_digest, 'schedule drift')
         require(type(elapsed) is int and self.elapsed <= elapsed < r.DEADLINE_SECONDS*1000, 'campaign deadline')
         i = len(self.outcomes)
         require(i < len(self.plan) and not self.stopped and self.plan[i]['id'] == rid, 'schedule order or duplicate')
@@ -135,7 +182,8 @@ class Panel:
         require({k:v for k,v in payload.items() if k != 'messages'} ==
                 {k:v for k,v in baseline.items() if k != 'messages'} and
                 payload['max_tokens'] == r.OUTPUT and payload['reasoning'] == {'effort': 'none'}, 'wire envelope')
-        require(f.c.b.input_reservation(payload) <= r.INPUT, 'engineering input bound')
+        bound = f.c.b.input_reservation(payload)
+        require(type(bound) is int and 0 < bound <= r.INPUT, 'engineering input bound')
         require(sha(canonical(payload)) == self.fingerprints[rid], 'exact frozen payload')
         prospective = tuple(x+y for x,y in zip(self.used, (1,r.INPUT,r.OUTPUT,RESERVE), strict=True))
         require(all(got <= cap for got, cap in zip(prospective, BUDGET, strict=True)), 'aggregate reservation')
@@ -149,7 +197,8 @@ class Panel:
         raw = canonical(payload)
         return raw, dict(rid=rid, elapsed_ms=elapsed,
                          cutoff_ms=min(elapsed+1000*r.CALL_SECONDS, 1000*r.DEADLINE_SECONDS),
-                         input=r.INPUT, output=r.OUTPUT, cost_nusd=RESERVE, payload_sha256=sha(raw))
+                         input=r.INPUT, output=r.OUTPUT, cost_nusd=RESERVE, payload_sha256=sha(raw),
+                         engineering_input_bound=bound)
 
     def settle(self, payload, reply, error, status, post_started, elapsed, cutoff):
         require(type(elapsed) is int and elapsed >= self.elapsed, 'settlement time ordering')
@@ -161,23 +210,52 @@ class Panel:
         cell = self.plan[len(self.outcomes)]
         rid, fx, phase = (cell[k] for k in ('id', 'fixture', 'phase'))
         issue, usage, text, cost = inspect(self.receipt['binding'], parse(payload), reply, error, elapsed, self.seen)
+        overrun = None
+        if usage is not None:
+            arm = cell['arm']
+            self.actual[arm] = tuple(x+usage[k] for x,k in zip(self.actual[arm], ('input','output'), strict=True))
+            campaign = tuple(map(sum, zip(*self.actual.values(), strict=True)))
+            overrun = dict(input=max(0,usage['input']-r.INPUT), completion=max(0,usage['output']-r.OUTPUT),
+                           arm_input=max(0,self.actual[arm][0]-LIMITS['per_arm_input']),
+                           arm_completion=max(0,self.actual[arm][1]-LIMITS['per_arm_completion']),
+                           campaign_input=max(0,campaign[0]-LIMITS['input']),
+                           campaign_completion=max(0,campaign[1]-LIMITS['output']),
+                           charge_usd=None if cost is None else str(max(Decimal(0), Decimal(cost)-Decimal(RESERVE)/10**9)))
+            if any(overrun[k] for k in ('arm_input','arm_completion','campaign_input','campaign_completion')):
+                issue, text = issue or 'aggregate_usage_overrun', None
         if elapsed >= cutoff:
             issue, text = issue or 'deadline', None
-        obs = dict(id=rid, issue=issue, usage=usage)
-        key = self.oracle[fx]
-        if text is not None and phase == 'load':
-            ok, paths = f.c.load_choice(text, set(self.population[fx][0])-{'SKILL.md'}, key['load'])
-            obs.update(retrieval=ok, paths=paths)
-            if ok:
-                self.loaded[(cell['ticket'], cell['arm'])] = paths
-            else:
-                obs['issue'] = 'incorrect_retrieval'
-        elif text is not None:
-            obs['answers'] = r.grade_answer(text, parse(payload), cell['arm'], key['tasks'])
+        obs = dict(id=rid, issue=issue, usage=usage, overrun=overrun, charge_reconciled=cost is not None,
+                   supplier_reported_usd=None if reply is None else reply.get('reported_usd'))
+        self.pending_observation = (cell, fx, phase, text, payload, obs)
         self.outcomes.append(obs)
         self.costs.append(cost)
         return dict(rid=rid, reply=reply, error=error, http_status=status, post_started=post_started,
-                    elapsed_ms=elapsed, verdict=obs, reported_usd=cost)
+                    elapsed_ms=elapsed, verdict=dict(obs), reported_usd=cost)
+
+    def observe(self):
+        # The financial settlement has already been persisted (or verified by
+        # replay); grading cannot erase supplier evidence. No scorer changes.
+        pending = self.pending_observation
+        if pending is None:
+            raise ValueError('missing durable settlement observation')
+        cell, fx, phase, text, payload, obs = pending
+        self.pending_observation = None
+        if text is None:
+            return
+        key = self.oracle[fx]
+        try:
+            if phase == 'load':
+                ok, paths = f.c.load_choice(text, set(self.population[fx][0])-{'SKILL.md'}, key['load'])
+                obs.update(retrieval=ok, paths=paths)
+                if ok:
+                    self.loaded[(cell['ticket'], cell['arm'])] = paths
+                else:
+                    obs['issue'] = 'incorrect_retrieval'
+            else:
+                obs['answers'] = r.grade_answer(text, parse(payload), cell['arm'], key['tasks'])
+        except (ValueError, TypeError, KeyError, ArithmeticError, RecursionError):
+            obs['issue'] = 'scoring_error'
 
     def terminal(self, elapsed):
         require(type(elapsed) is int and elapsed >= self.elapsed, 'terminal clock ordering')
@@ -219,6 +297,10 @@ class Panel:
                     improvement=improvement, missing=[c['id'] for c in self.plan if c['id'] not in ids],
                     phase_reservations={a:{p:self.phase_reserved[(a,p)] for p in ('load','answer')} for a in r.ARMS},
                     outcomes=self.outcomes, reservations=list(self.used), per_arm_reserved=self.arm_reserved,
+                    input_policy=INPUT_POLICY, measured_tokens=self.actual,
+                    unresolved_charges=posts-len(verified)+invokes-len(settled),
+                    reconciled_spend_usd=str(sum((Decimal(cost) for _,cost in verified), Decimal(0))),
+                    engineering_bounds=[row['engineering_input_bound'] for row in rows if row['type']=='reserve'],
                     pending=self.used[0]-len(settled), transport_responses=sum(r['http_status'] is not None for r in settled),
                     settlements=len(settled), real_calls=posts, validated_usage=len(verified),
                     attempt_intents=sum(r['type']=='attempt' for r in rows), invocation_intents=invokes,
@@ -242,13 +324,15 @@ class Broker(stage_c.Broker):
         state.mkdir(mode=0o700)
         self.state, self.anchor, self.panel = state, anchor, panel
         self.rows, self.clock, self.started, self.checkpoint = [], clock, clock(), checkpoint
-        self.record('armed', admission_sha256=digest)
+        self.record('armed', admission_sha256=digest, owner_comments=OWNER_DIGESTS, input_policy=INPUT_POLICY)
 
     def record(self, kind, **fields):
         r = row(self.rows, kind, fields)
         append(self.anchor/'witness.txt', witness_line(r))
         append(self.state/'ledger.jsonl', canonical(r))
         self.rows.append(r)
+        if kind == 'settle':
+            self.panel.observe()
         self.checkpoint(r)
 
 
@@ -263,7 +347,7 @@ def replay(data, binding, claim, ledger, witness):
         require(report is None, 'rows after terminal')
         if not chained:
             require(kind == 'armed', 'missing armed row')
-            fields = {'admission_sha256': sha(data)}
+            fields = dict(admission_sha256=sha(data), owner_comments=OWNER_DIGESTS, input_policy=INPUT_POLICY)
         elif chained[-1]['type'] == 'sealed' and kind != 'terminal':
             raise ValueError('event after local seal')
         elif kind == 'reserve':
@@ -299,5 +383,7 @@ def replay(data, binding, claim, ledger, witness):
         expected_row = row(chained, kind, fields)
         require(line == canonical(expected_row), 'ledger drift or inconsistent content')
         chained.append(expected_row)
+        if kind == 'settle':
+            panel.observe()
     require(report is not None and witness == b''.join(map(witness_line, chained)), 'incomplete evidence or witness drift')
     return report

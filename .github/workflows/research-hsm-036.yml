@@ -33,3 +33,12 @@ jobs:
           sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups \
             env -i PATH="$PATH" HOME=/nonexistent PYTHONDONTWRITEBYTECODE=1 \
             python -B research/hsm-036/stage_c3/test_c3_adapter.py
+      - name: Bind reviewed scientific and infrastructure trees
+        run: |
+          python -B - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, 'research/hsm-036/stage_c3')
+          import c3_host
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          c3_host.deployed(head)
+          PY
