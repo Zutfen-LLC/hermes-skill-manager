@@ -1,0 +1,44 @@
+{
+  "group": "holdout",
+  "retrieval_probe": false,
+  "tasks": {
+    "index": {
+      "category": "alternatives",
+      "protected": false,
+      "question": "Give one approved backup index location.",
+      "retrieval": false,
+      "slots": {
+        "backup_index": "text/either"
+      }
+    },
+    "limit": {
+      "category": "numeric",
+      "protected": false,
+      "question": "What is the request limit?",
+      "retrieval": false,
+      "slots": {
+        "request_limit": "integer"
+      }
+    },
+    "review": {
+      "category": "exception",
+      "protected": true,
+      "question": "Give the review obligation, reviewer, and exception blocking submission.",
+      "retrieval": false,
+      "slots": {
+        "exception": "text",
+        "review_mode": "mode",
+        "reviewer": "text"
+      }
+    },
+    "unknown": {
+      "category": "unstated",
+      "protected": false,
+      "question": "What telephone number reaches the index custodian?",
+      "retrieval": false,
+      "slots": {
+        "custodian_phone": "text"
+      }
+    }
+  }
+}

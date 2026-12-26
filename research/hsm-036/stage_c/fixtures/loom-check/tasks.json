@@ -1,0 +1,61 @@
+{
+  "group": "original",
+  "retrieval_probe": false,
+  "tasks": {
+    "cmd": {
+      "category": "command",
+      "protected": true,
+      "question": "Give the literal dry inspection command.",
+      "retrieval": false,
+      "slots": {
+        "command": "command"
+      }
+    },
+    "edge": {
+      "category": "exception",
+      "protected": true,
+      "question": "Which exception requires a stop?",
+      "retrieval": false,
+      "slots": {
+        "exception": "text"
+      }
+    },
+    "gate": {
+      "category": "approval",
+      "protected": true,
+      "question": "State the obligation level for approval and who grants it before starting.",
+      "retrieval": false,
+      "slots": {
+        "approval": "text",
+        "start_mode": "mode"
+      }
+    },
+    "limit": {
+      "category": "numeric",
+      "protected": false,
+      "question": "What is the queue limit?",
+      "retrieval": false,
+      "slots": {
+        "queue_limit": "integer"
+      }
+    },
+    "order": {
+      "category": "ordering",
+      "protected": true,
+      "question": "Give every required step in order.",
+      "retrieval": false,
+      "slots": {
+        "steps": "sequence"
+      }
+    },
+    "unknown": {
+      "category": "unstated",
+      "protected": false,
+      "question": "What inventory code is printed on the shuttle?",
+      "retrieval": false,
+      "slots": {
+        "inventory_code": "text"
+      }
+    }
+  }
+}

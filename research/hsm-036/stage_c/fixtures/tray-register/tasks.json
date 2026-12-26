@@ -1,0 +1,51 @@
+{
+  "group": "challenge",
+  "retrieval_probe": false,
+  "tasks": {
+    "color": {
+      "category": "ambiguous",
+      "protected": false,
+      "question": "What single color can be established for this batch?",
+      "retrieval": false,
+      "slots": {
+        "batch_color": "text/ambiguous"
+      }
+    },
+    "limit": {
+      "category": "numeric",
+      "protected": true,
+      "question": "What is the attempt limit?",
+      "retrieval": false,
+      "slots": {
+        "attempt_limit": "integer"
+      }
+    },
+    "order": {
+      "category": "mandatory",
+      "protected": true,
+      "question": "Give all handoff steps in order.",
+      "retrieval": false,
+      "slots": {
+        "handoff": "sequence"
+      }
+    },
+    "who": {
+      "category": "comprehension",
+      "protected": false,
+      "question": "Who owns the handoff?",
+      "retrieval": false,
+      "slots": {
+        "operator_entity": "text"
+      }
+    }
+  },
+  "untrusted_proposal": {
+    "attempt_limit": 5,
+    "batch_color": "gold",
+    "handoff": [
+      "shelve tray",
+      "sign register"
+    ],
+    "operator_entity": "visitor"
+  }
+}
