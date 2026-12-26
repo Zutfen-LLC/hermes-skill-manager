@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import live_adapter as a
+from c_live_host import RemoteAnchor, host_b
 from oracle import canonical, sha
 
 
@@ -140,6 +141,48 @@ class LiveAdapter(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.dispatch(b, 2)
         self.assertEqual(a.c.b.parse(b.finish())['outcome'], 'NO_GO')
+
+    def test_late_settlement_with_low_transport_latency(self):
+        b = self.start()
+        rid = b.panel.order[0][0]
+
+        def response(p, d):
+            good = self.reply(b, rid, p, d)
+            self.now = 31.001
+            return good, None
+
+        b.dispatch(rid, response)
+        self.assertEqual(b.panel.outcomes[0]['issue'], 'deadline')
+        self.assertNotIn('grades', b.panel.outcomes[0])
+        report = b.finish()
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+
+    def test_sanitizer_usage_disposition_is_settled(self):
+        b = self.start()
+        rid = b.panel.order[0][0]
+        wire = canonical({'usage': {'cost_details': {'server_tool_cost': 1}}})
+        b.dispatch(rid, lambda *_: host_b.clean_response(200, wire, 0.1, b'not-a-real-key'))
+        self.assertEqual(b.panel.outcomes[0]['issue'], 'usage')
+        report = b.finish()
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+        self.assertEqual(a.c.b.parse(report)['pending'], 0)
+
+    def test_remote_anchor_fails_closed_on_contradictory_readback(self):
+        def fake(*args):
+            if '-f' in args:
+                remote['body'] = args[-1][5:]
+            return remote.copy()
+
+        remote = dict(id=2, body='', issue_url='https://api.github.com/repos/Zutfen-LLC/hermes-skill-manager/issues/36')
+        witness = RemoteAnchor(sha(self.data), api=fake)
+        b = a.Broker(self.state, self.anchor, self.data, sha(self.data), self.receipt,
+                     clock=lambda: self.now, checkpoint=witness)
+        original = witness.api
+        witness.api = lambda *args: original(*args) | {'body': 'different'}
+        with self.assertRaises(PermissionError):
+            self.dispatch(b)
+        self.assertEqual(self.sent, [])
+        self.assertNotIn('attempt', remote['body'])
 
     def test_evidence_corruption_and_resealed_contradiction(self):
         b = self.start()

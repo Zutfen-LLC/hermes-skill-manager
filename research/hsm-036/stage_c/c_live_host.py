@@ -17,6 +17,56 @@ STATE, ANCHOR = ROOT/'live-state', ROOT/'send-anchor-HSM-036-C-EVAL-01'
 FILES = ('c_live_host.py', 'live_adapter.py', 'live_worker.py', 'verify.py')
 PRIVATE_MARKERS = (b'sk-or-v1-', b'OPENROUTER_API_KEY=', b'-----BEGIN PRIVATE KEY-----',
                    b'<engram-evidence', b'/home/zutfen/.hermes/', b'<engram-recall')
+REPO = 'Zutfen-LLC/hermes-skill-manager'
+
+
+def github(*cmd, timeout=8):
+    return a.c.b.parse(subprocess.check_output(['/usr/bin/gh', *cmd], timeout=timeout, stderr=subprocess.DEVNULL))
+
+
+def verified_ci(ci, commit):
+    groups = {'research-hsm-036': {'offline-verification'}, 'tests': {'standalone', 'hermes-integration'}}
+    a.require(type(ci) is dict and type(ci.get('runs')) is list and len(ci['runs']) == 2 and
+              all(type(i) is int and i > 0 for i in ci['runs']), 'CI identifiers')
+    for i in ci['runs']:
+        run = github('run', 'view', str(i), '-R', REPO, '--json', 'headSha,status,conclusion,name,event,jobs')
+        names = groups.pop(run['name'], None)
+        a.require(run['headSha'] == commit and run['status'] == 'completed' and run['conclusion'] == 'success'
+                  and run['event'] == 'pull_request' and names is not None
+                  and {j['name'] for j in run['jobs']} == names
+                  and all(j['conclusion'] == 'success' for j in run['jobs']), 'CI provenance')
+    pr = github('api', f'repos/{REPO}/pulls/39')
+    a.require(pr['head']['sha'] == commit and pr['base']['sha'] == 'b4a8704c9b10877b49e3f028fc42edb0803c9f33'
+              and pr['draft'] is True and pr['state'] == 'open', 'PR provenance')
+
+
+class RemoteAnchor:
+    """External checkpoint: only the receipt and chained event digests go to GitHub."""
+    def __init__(self, digest, ident=None, api=github):
+        self.base = f'repos/{REPO}/issues'
+        self.body = f'HSM-036-C-EVAL-01 external dispatch witness (digests only).\n\nAdmission SHA-256: `{digest}`'
+        self.api = api
+        if ident is None:
+            out = api('api', f'{self.base}/36/comments', '-X', 'POST', '-f', 'body='+self.body)
+            ident = out['id']
+        a.require(type(ident) is int and ident > 0, 'external witness handle')
+        self.path = f'{self.base}/comments/{ident}'
+        self.ident = ident
+        self.readback(self.body)
+
+    def readback(self, body):
+        record = self.api('api', self.path)
+        a.require(record['id'] == self.ident and record['body'] == body and
+                  record['issue_url'].endswith(f'/{REPO}/issues/36'), 'external witness readback')
+
+    def __call__(self, event):
+        if event['type'] not in {'armed', 'attempt', 'terminal'}:
+            return
+        body = self.body + f"\n\n{event['seq']} {event['type']}: `{event['sha256']}`"
+        self.readback(self.body)
+        self.api('api', self.path, '-X', 'PATCH', '-f', 'body='+body)
+        self.readback(body)
+        self.body = body
 
 
 def deployed(commit):
@@ -101,6 +151,8 @@ def expected(commit):
     host_b.safe_dir(control)
     isolation = a.c.b.parse(host_b.read_private(control/'isolation.json'))
     ci = a.c.b.parse(host_b.read_private(control/'ci.json'))
+    verified_ci(ci, commit)
+    a.require(isolation == qualify(commit), 'persisted isolation differs from fresh probe')
     route = host_b.public_route(time.monotonic()+15)
     return a.admission(commit, hashes, route, isolation, ci)
 
@@ -110,8 +162,14 @@ def run(commit, digest):
     a.require(sha(data) == digest, 'external receipt identity')
     receipt = expected(commit)
     a.require(data == canonical(receipt), 'receipt mismatch')
+    host_b.safe_dir(ROOT/'evidence')
+    bundle = ROOT/'evidence/live-result'
+    a.require(not os.path.lexists(bundle) and not os.path.lexists(ROOT/'evidence/content-scan.json'),
+              'evidence output already exists')
+    anchor_id = a.c.b.parse(host_b.read_private(ROOT/'control/anchor-id.json'))
+    remote = RemoteAnchor(digest, anchor_id)
     with worker() as p:
-        broker = a.Broker(STATE, ANCHOR, data, digest, receipt)
+        broker = a.Broker(STATE, ANCHOR, data, digest, receipt, checkpoint=remote)
         key = None
         refused = 0
         try:
@@ -144,7 +202,6 @@ def run(commit, digest):
                                                                      'credential_match_tested': key is not None,
                                                                      'refused_replies': refused}))
             a.require(not hits and not key_hits, 'private evidence scan')
-            bundle = ROOT/'evidence/live-result'
             bundle.mkdir(mode=0o700)
             for name, raw in outputs.items():
                 a.immutable(bundle/name, raw)
@@ -163,7 +220,10 @@ def main():
         elif args.action == 'prepare':
             data = canonical(expected(args.commit))
             a.immutable(ROOT/'control/admission.json', data)
-            print(sha(data))
+            digest = sha(data)
+            remote = RemoteAnchor(digest)
+            a.immutable(ROOT/'control/anchor-id.json', canonical(remote.ident))
+            print(digest)
         else:
             run(args.commit, args.digest)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError, subprocess.SubprocessError):
