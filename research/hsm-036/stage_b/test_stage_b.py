@@ -81,9 +81,13 @@ class Qualification(unittest.TestCase):
                 path = self.path.with_name(variant)
                 rid = 'HSM036B.D.s01.1' if variant == 'none_ignored' else self.rid
                 tape = {} if variant == 'missing_reply' else {rid: b.control(rid, self.frozen, variant)}
+                prefix = b.screen_ids()[:3] if variant == 'none_ignored' else []
+                tape.update({r: b.control(r, self.frozen) for r in prefix})
                 broker = b.Broker(path, tape, b.mock_receipt())
+                for r in prefix:
+                    broker.simulate(r)
                 self.assertNotEqual(broker.simulate(rid)['stage'], 'usable')
-                self.assertEqual([e['type'] for e in b.events(path)], ['reserve', 'settle', 'halt'])
+                self.assertEqual([e['type'] for e in b.events(path)][-3:], ['reserve', 'settle', 'halt'])
                 with self.assertRaises(PermissionError):
                     b.Broker(path, tape, b.mock_receipt()).simulate(rid)
 
@@ -101,12 +105,62 @@ class Qualification(unittest.TestCase):
         broker = b.Broker(self.path, {self.rid: b.control(self.rid, self.frozen, 'provider')}, b.mock_receipt())
         broker.simulate(self.rid)
         lines = self.path.read_bytes().splitlines(keepends=True)
-        for n in (1, 2):
+        anchors = b.witness(self.path).read_bytes().splitlines(keepends=True)
+        for n in (0, 1, 2):
             self.path.write_bytes(b''.join(lines[:n]))
             original = self.path.read_bytes()
-            with self.assertRaises(PermissionError):
+            with self.assertRaises(ValueError):
                 broker.simulate('HSM036B.B.s01.1')
             self.assertEqual(self.path.read_bytes(), original)
+        for n in (1, 2):  # valid prefixes left by a crash before starting the next append
+            self.path.write_bytes(b''.join(lines[:n]))
+            b.witness(self.path).write_bytes(b''.join(anchors[:n]))
+            with self.assertRaises(PermissionError):
+                broker.simulate('HSM036B.B.s01.1')
+        b.witness(self.path).unlink()
+        self.assertEqual(b.study(broker)['reason'], 'unverified_evidence')
+
+    def test_schedule_cannot_be_bypassed(self):
+        tape = {rid: b.control(rid, self.frozen) for rid in b.screen_ids()}
+        broker = b.Broker(self.path, tape, b.mock_receipt())
+        for rid in ('HSM036B.A.h01.1', 'HSM036B.B.s01.1', 'HSM036B.A.s02.2'):
+            with self.assertRaises(PermissionError):
+                broker.simulate(rid)
+        self.assertFalse(self.path.exists())
+        for rid in b.screen_ids():
+            broker.simulate(rid)
+        with self.assertRaises(PermissionError):
+            broker.simulate('HSM036B.C.h01.1')
+
+    def test_route_and_deadline_global_stops(self):
+        for field, value in (('zdr', False), ('price_in', b.PRICE_IN + 1), ('endpoint', 'alternate')):
+            path = self.path.with_name(field)
+            broker = b.Broker(path, {self.rid: self.reply}, b.mock_receipt(), route=b.mock_route() | {field: value})
+            with self.assertRaises(PermissionError):
+                broker.simulate(self.rid)
+            self.assertEqual([r['type'] for r in b.events(path)], ['halt'])
+            with self.assertRaises(PermissionError):
+                b.Broker(path, {self.rid: self.reply}, b.mock_receipt()).simulate(self.rid)
+        for clock in ({'latency_s': 61}, {'campaign_elapsed_s': 1201}):
+            with self.subTest(clock=clock):
+                path = self.path.with_name(next(iter(clock)))
+                score = b.Broker(path, {self.rid: self.reply | clock}, b.mock_receipt()).simulate(self.rid)
+                self.assertEqual(score['stage'], 'deadline')
+                self.assertEqual(b.events(path)[-1]['type'], 'halt')
+
+    def test_accounting_unknown_or_separately_observed(self):
+        broker = b.Broker(self.path, {self.rid: self.reply}, b.mock_receipt())
+        broker.simulate(self.rid)
+        rows = b.events(self.path)
+        self.assertIsNone(b.metrics(rows[:1])['cost_nusd'])
+        self.assertIsNone(b.metrics([])['cost_nusd'])
+        other = self.path.with_name('identity')
+        wrong = b.control(self.rid, self.frozen, 'provider')
+        result = b.Broker(other, {self.rid: wrong}, b.mock_receipt()).simulate(self.rid)
+        self.assertEqual(result['stage'], 'identity')
+        self.assertTrue(result['complete'])
+        self.assertIsNone(b.metrics(b.events(other))['cost_nusd'])
+        self.assertEqual(b.metrics(b.events(other))['schema_unassessed'], 1)
 
     def test_outcome_rules(self):
         ids = b.screen_ids() + [r for a in b.ARMS for r in b.validation_ids(a)]

@@ -12,8 +12,9 @@ def main():
     fixtures = H.load_fixtures()
     if len(fixtures) != 6 or len(list(raw.glob('REC01.H.*.json'))) != 6:
         raise ValueError('unexpected fixture population')
-    print('|Fixture|Input tokens|Prompt chars/UTF-8 bytes|Request bytes|Pairs/movable|Cap|Completion|Reasoning|Visible*|Finish|JSON object|Expected → returned IDs (pairs/movable)|Latency s|USD|')
+    print('|Fixture|Input tokens|Prompt chars/UTF-8 bytes|Request bytes|Pairs/movable|Cap|Completion|Reasoning|Visible*|Finish|JSON object|Expected → matched IDs (pairs/movable)|Latency s|USD|')
     print('|' + '---|' * 14)
+    complete = []
     for name, fixture in sorted(fixtures.items()):
         _, blocks, sections, _, _ = H.parsed(name, fixture['files'])
         unresolved = H.pipeline_d.classify(blocks, sections)
@@ -39,8 +40,12 @@ def main():
                                        record['finish_reason'], isinstance(obj, dict), ' / '.join(coverage),
                                        record['latency_s'], f"{usage['cost']:.9f}"])) + '|')
         if obj:
-            print('<!-- Returned:', [[(r[key], r.get('verdict')) for r in rows]
-                                     for rows, key in zip(groups, ('pair_id', 'block_id'))], '-->')
+            complete.append((name, [[(r[key], r.get('verdict')) for r in rows]
+                                    for rows, key in zip(groups, ('pair_id', 'block_id'))]))
+    print('\nReturned verdicts (pair list / movable list):\n')
+    for name, groups in complete:
+        print(f'- {name}: ' + ' / '.join(', '.join(f'`{rid}:{verdict}`' for rid, verdict in rows) or '(none)'
+                                        for rows in groups))
 
 
 if __name__ == '__main__':

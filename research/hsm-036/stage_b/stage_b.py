@@ -18,6 +18,7 @@ ARMS = {'A': (2000, 'low'), 'B': (4096, 'low'), 'C': (8192, 'low'), 'D': (2000, 
 SCREEN, HOLDOUT = ('s01', 's02', 's03', 's04'), ('h01', 'h02', 'h03')
 INPUT, PRICE_IN, PRICE_OUT = 8192, 98, 294  # integer nano-USD per token
 BUDGET = 44_844_800
+CALL_SECONDS, CAMPAIGN_SECONDS = 60, 1200
 PANEL = 'FROZEN.sha256'
 FROZEN_SHA256 = '858aebe2658e606e7b18cb6de2b927c87ee911915f0a0db1d689a558ff40e7c8'
 INPUTS = ('AUTHORIZATION-REQUEST.md', 'panel.json', 'schema.json', 'system.txt', 'PREREGISTRATION.md', 'provider.json')
@@ -243,14 +244,34 @@ def mock_receipt():
             'freeze_sha256': sha((HERE / PANEL).read_bytes()), 'provider': TAG, 'model': MODEL}
 
 
+def mock_route():
+    return {'model': MODEL, 'endpoint': TAG, 'available': True, 'zdr': True,
+            'safety_retention': False, 'data_collection': 'deny', 'price_in': PRICE_IN, 'price_out': PRICE_OUT}
+
+
+def route_matches(route):
+    if not isinstance(route, dict):
+        return False
+    expected = mock_route()
+    return (set(route) == set(expected)
+            and all(type(route[k]) is int and 0 <= route[k] <= expected[k] for k in ('price_in', 'price_out'))
+            and all(type(route[k]) is type(v) and route[k] == v for k, v in expected.items() if not k.startswith('price_')))
+
+
+def witness(path):
+    return path.with_suffix('.witness')
+
+
 def events(path):
-    if not path.exists():
-        return []
+    if path.is_symlink() or witness(path).is_symlink():
+        raise ValueError('linked evidence')
+    journal = path.read_bytes() if path.exists() else b''
+    anchors = witness(path).read_bytes() if witness(path).exists() else b''
     previous, seq, pending, seen = '0' * 64, 0, None, set()
     verified = []
-    for line in path.read_bytes().splitlines(keepends=True):
+    for line in journal.splitlines(keepends=True):
         row = parse(line)
-        if line != canonical(row):
+        if not isinstance(row, dict) or 'sha256' not in row or line != canonical(row):
             raise ValueError('ledger framing')
         digest = row.pop('sha256')
         if row['seq'] != seq or row['previous'] != previous or sha(canonical(row)) != digest:
@@ -268,6 +289,8 @@ def events(path):
         row['sha256'] = digest
         verified.append(row)
         seq, previous = seq + 1, digest
+    if anchors != b''.join((r['sha256'] + '\n').encode('ascii') for r in verified):
+        raise ValueError('ledger/witness divergence; do not recover in place')
     return verified
 
 
@@ -275,14 +298,17 @@ def append(path, rows, kind, rid, **fields):
     row = {'campaign': CAMPAIGN, 'type': kind, 'request_id': rid, 'seq': len(rows),
            'previous': rows[-1]['sha256'] if rows else '0' * 64, **fields}
     row['sha256'] = sha(canonical(row))
-    fd = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, 'ab') as stream:
-        stream.write(canonical(row))
-        stream.flush()
-        os.fsync(stream.fileno())
     parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        os.fsync(parent)
+        # Advance the independent local witness first. A crash between writes
+        # fails closed, rather than admitting on a replayable shorter ledger.
+        for target, data in ((witness(path), (row['sha256'] + '\n').encode('ascii')), (path, canonical(row))):
+            fd = os.open(target, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'ab') as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.fsync(parent)
     finally:
         os.close(parent)
     rows.append(row)
@@ -322,11 +348,12 @@ def check_usage(reply, inp, out, effort, reserve):
 
 class Broker:
     """In-process tape only. 'simulate' never invokes a transport callable."""
-    def __init__(self, path, tape, receipt, budget=BUDGET):
+    def __init__(self, path, tape, receipt, budget=BUDGET, *, route=None):
         self.path = Path(path)
         self.tape = {k: parse(canonical(v)) for k, v in tape.items()}
         self.receipt = copy.deepcopy(receipt)
         self.budget = budget
+        self.route = copy.deepcopy(mock_route() if route is None else route)
 
     def dispatch(self, *_args, **_kwargs):
         raise PermissionError('no upstream/controller dispatch in Stage B preparation')
@@ -342,7 +369,8 @@ class Broker:
         arm, fx = split_id(rid)
         if inp > INPUT or not 0 <= self.budget <= BUDGET:
             raise PermissionError('invalid ceiling')
-        with self.path.with_suffix('.lock').open('ab') as lock:
+        lockfd = os.open(self.path.with_suffix('.lock'), os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(lockfd, 'ab') as lock:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
             rows = events(self.path)
             if rows and (rows[-1]['type'] in ('halt', 'reserve') or rows[-1].get('terminal')):
@@ -350,6 +378,15 @@ class Broker:
             reservations = [r for r in rows if r['type'] == 'reserve']
             if any(r['request_id'] == rid for r in reservations):
                 raise PermissionError('no retry')
+            if rid != next_id(rows):
+                raise PermissionError('not the next frozen campaign cell')
+            if not route_matches(self.route):
+                append(self.path, rows, 'halt', rid, reason='route_or_terms')
+                raise PermissionError('synthetic route or terms mismatch')
+            previous = next((r['elapsed_s'] for r in reversed(rows) if r['type'] == 'settle'), 0)
+            if previous >= CAMPAIGN_SECONDS:
+                append(self.path, rows, 'halt', rid, reason='deadline')
+                raise PermissionError('campaign deadline exhausted')
             cost = inp * PRICE_IN + out * PRICE_OUT
             used = sum(r['ceiling_nusd'] for r in reservations)
             total_input = sum(r['input'] for r in reservations)
@@ -362,11 +399,25 @@ class Broker:
                    payload_sha256=sha(canonical(expected)))
             reply = self.tape.get(rid, {})
             problem, usage = check_usage(reply, inp, out, ARMS[arm][1], cost)
+            latency = reply.get('latency_s')
+            minimum = previous + (latency if type(latency) in (int, float) and latency >= 0 else 0)
+            elapsed = reply.get('campaign_elapsed_s', minimum)
+            if type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < minimum:
+                problem, elapsed = problem or 'invalid_clock', previous
+            elif (type(latency) in (int, float) and latency > CALL_SECONDS) or elapsed > CAMPAIGN_SECONDS:
+                problem = problem or 'deadline'
             if usage and any(r.get('usage') and r['usage']['generation_id'] == usage['generation_id'] for r in rows):
                 problem = 'duplicate_generation'
-            result = score(reply, fixture[fx]) if not problem else {'stage': problem}
+            if problem:
+                # Keep envelope observations, but don't credit content from a
+                # response whose identity/cost/time could not be reconciled.
+                observed = score(reply, fixture[fx])
+                result = {key: observed[key] for key in ('transport', 'complete', 'truncated')}
+                result.update(stage=problem, schema=None, covered=None, correct=None)
+            else:
+                result = score(reply, fixture[fx])
             terminal = problem or ('transport' if result['stage'] == 'transport' else None)
-            append(self.path, rows, 'settle', rid, result=result, usage=usage, terminal=terminal,
+            append(self.path, rows, 'settle', rid, result=result, usage=usage, terminal=terminal, elapsed_s=elapsed,
                    reply_sha256=sha(canonical(reply)))
             if terminal:
                 append(self.path, rows, 'halt', rid, reason=terminal)
@@ -374,22 +425,24 @@ class Broker:
 
 
 def metrics(rows):
+    attempted = [r for r in rows if r['type'] == 'reserve']
     settled = [r for r in rows if r['type'] == 'settle']
     scores = [r['result'] for r in settled]
     usage = [r['usage'] for r in settled if r['usage'] is not None]
     usable = [s for s in scores if s['stage'] == 'usable']
-    charged = sum(u['cost_nusd'] for u in usage) if len(usage) == len(settled) else None
+    charged = sum(u['cost_nusd'] for u in usage) if attempted and len(usage) == len(attempted) else None
     complete_decisions = sum(s['expected'] for s in usable)
     latencies = [u['latency_s'] for u in usage]
-    attempted = [r for r in rows if r['type'] == 'reserve']
     panel = load()
-    return {'attempted': len(attempted),
+    counts = {'attempted': len(attempted),
             'transport_success': sum(s.get('transport', False) for s in scores),
             'complete': sum(s.get('complete', False) for s in scores),
             'truncated': sum(s.get('truncated', False) for s in scores),
-            'schema_valid': sum(s.get('schema', False) for s in scores),
-            'coverage': sum(s.get('covered', 0) for s in scores),
-            'correct': sum(s.get('correct', 0) for s in scores),
+            'schema_valid': sum(s.get('schema') is True for s in scores),
+            'schema_unassessed': len(attempted) - sum(type(s.get('schema')) is bool for s in scores),
+            'coverage': sum(s.get('covered') or 0 for s in scores),
+            'correct': sum(s.get('correct') or 0 for s in scores),
+            'pending': len(attempted) - len(settled), 'usage_unknown': len(attempted) - len(usage),
             'expected': sum(len(panel[split_id(r['request_id'])[1]]['expected']) for r in attempted),
             'usable': len(usable), 'complete_decisions': complete_decisions,
             'reasoning_tokens': [u['reasoning'] for u in usage], 'visible_tokens': [u['visible'] for u in usage],
@@ -397,9 +450,47 @@ def metrics(rows):
             'cost_per_usable_usd': charged / 1e9 / len(usable) if charged is not None and usable else None,
             'cost_per_complete_decision_usd': charged / 1e9 / complete_decisions if charged is not None and complete_decisions else None,
             'median_latency_s': median(latencies) if latencies else None, 'worst_latency_s': max(latencies, default=None)}
+    for source, dest, denominator in [('complete', 'complete_rate', 'attempted'),
+                                      ('truncated', 'truncation_rate', 'attempted'),
+                                      ('schema_valid', 'schema_valid_rate', 'attempted'),
+                                      ('coverage', 'decision_coverage', 'expected'),
+                                      ('correct', 'semantic_control_accuracy', 'expected')]:
+        counts[dest] = counts[source] / counts[denominator] if counts[denominator] else None
+    return counts
+
+
+def arm_metrics(rows, arm):
+    return metrics([r for r in rows if r['request_id'].split('.')[1] == arm])
+
+
+def select_winner(screening):
+    qualified = [a for a, m in screening.items() if m['usable'] == len(SCREEN) and m['cost_nusd'] is not None]
+    return min(qualified, key=lambda a: (screening[a]['cost_nusd'], screening[a]['median_latency_s'],
+                                         screening[a]['worst_latency_s'], ARMS[a][0], a), default=None)
+
+
+def next_id(rows):
+    actual = [r['request_id'] for r in rows if r['type'] == 'settle']
+    screen = screen_ids()
+    plan = screen
+    if len(actual) >= len(screen):
+        screen_rows = [r for r in rows if r['request_id'] in screen]
+        candidate = select_winner({a: arm_metrics(screen_rows, a) for a in ARMS})
+        plan = screen + (validation_ids(candidate) if candidate else [])
+    if actual != plan[:len(actual)]:
+        raise ValueError('ledger schedule drift')
+    return plan[len(actual)] if len(actual) < len(plan) else None
 
 
 def study(broker):
+    try:
+        return _study(broker)
+    except (ValueError, KeyError, OSError, TypeError):
+        # Never render statistics from unverified or unavailable state.
+        return {'outcome': 'INCONCLUSIVE', 'reason': 'unverified_evidence', 'candidate': None}
+
+
+def _study(broker):
     def run(ids):
         for rid in ids:
             try:
@@ -410,15 +501,10 @@ def study(broker):
                 return False
         return True
 
-    def arm_metrics(rows, arm):
-        return metrics([r for r in rows if r['request_id'].split('.')[1] == arm])
-
     screened = run(screen_ids())
     rows = events(broker.path)
     screening = {a: arm_metrics(rows, a) for a in ARMS}
-    qualified = [a for a, m in screening.items() if m['usable'] == len(SCREEN)]
-    winner = min(qualified, key=lambda a: (screening[a]['cost_nusd'], screening[a]['median_latency_s'],
-                                           screening[a]['worst_latency_s'], ARMS[a][0], a), default=None)
+    winner = select_winner(screening)
     outcome, repeat = 'INCONCLUSIVE', None
     if screened and winner is None:
         outcome = 'NO_GO'
@@ -446,11 +532,12 @@ def replay_bytes():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / 'simulated.jsonl'
         result = study(Broker(path, tape, mock_receipt()))
-        return path.read_bytes(), canonical(result)
+        return path.read_bytes(), witness(path).read_bytes(), canonical(result)
 
 
 def verify_replay():
-    ledger, report = replay_bytes()
-    if ((ledger, report) != replay_bytes() or ledger != (HERE / 'mock-ledger.jsonl').read_bytes()
+    ledger, anchor, report = replay_bytes()
+    if ((ledger, anchor, report) != replay_bytes() or ledger != (HERE / 'mock-ledger.jsonl').read_bytes()
+            or anchor != (HERE / 'mock-ledger.witness').read_bytes()
             or report != (HERE / 'mock-result.json').read_bytes()):
         raise ValueError('mock evidence replay differs')
