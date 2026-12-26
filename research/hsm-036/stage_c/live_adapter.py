@@ -128,11 +128,12 @@ class Panel:
     def stopped(self):
         return bool(self.outcomes and self.outcomes[-1]['issue'])
 
-    def settle(self, payload, reply, error, status, elapsed, cutoff):
+    def settle(self, payload, reply, error, status, post_started, elapsed, cutoff):
         require(type(elapsed) is int and elapsed >= self.elapsed, 'settlement time ordering')
         require(error in (None, 'privacy', 'transport', 'timeout', 'usage'), 'unknown transport disposition')
         require((status is None or type(status) is int and 100 <= status <= 599)
                 and (reply is None or type(reply) is dict and reply.get('status') == status), 'HTTP status mismatch')
+        require(type(post_started) is bool and (post_started or status is None and reply is None), 'POST provenance')
         self.elapsed = elapsed
         rid, fx, phase = self.order[len(self.outcomes)]
         issue, usage, text, cost = inspect(self.receipt, c.b.parse(payload), reply, error, elapsed, self.seen)
@@ -154,7 +155,8 @@ class Panel:
                 self.normalized[rid] = c.normalize(text, key['tasks'])
         self.outcomes.append(record)
         self.costs.append(cost)
-        return dict(rid=rid, reply=reply, error=error, http_status=status, elapsed_ms=elapsed, verdict=record, reported_usd=cost)
+        return dict(rid=rid, reply=reply, error=error, http_status=status, post_started=post_started,
+                    elapsed_ms=elapsed, verdict=record, reported_usd=cost)
 
     def report(self, rows, terminal, ended_at):
         reservations = sum(r['type'] == 'reserve' for r in rows)
@@ -169,9 +171,11 @@ class Panel:
         verdict = out.pop('simulated_outcome')
         if terminal != 'panel':
             verdict = 'INCONCLUSIVE'
-        costs_complete = len(us) == invocations == len(settlements)
-        return out | dict(mode='live', outcome=verdict, real_calls=len(settlements),
-                          real_spend_usd=str(sum(map(Decimal, self.costs), Decimal(0))) if costs_complete else None,
+        posts = sum(r['post_started'] for r in settlements)
+        costs_complete = len(us) == posts and invocations == len(settlements)
+        known_costs = [Decimal(x) for x in self.costs if x is not None]
+        return out | dict(mode='live', outcome=verdict, real_calls=posts,
+                          real_spend_usd=str(sum(known_costs, Decimal(0))) if costs_complete else None,
                           reserved_nusd=reservations*RESERVE, remaining_nusd=c.CAP_NUSD-reservations*RESERVE,
                           pending=reservations-len(settlements), end_elapsed_ms=ended_at, terminal=terminal,
                           attempt_intents=intents, invocation_intents=invocations,
@@ -227,18 +231,22 @@ class Broker:
         cutoff = self.started + fields['cutoff_ms']/1000
         require(self.clock() < cutoff, 'request deadline before transport')
         self.record('invoke', rid=rid, elapsed_ms=self.elapsed())
-        result = transport(payload, cutoff)
+        result = transport(payload, cutoff) if self.clock() < cutoff else (None, 'timeout', None, False)
         reply, error = result[:2]
-        status = result[2] if len(result) == 3 else (None if reply is None else reply.get('status'))
-        self.record('settle', **self.panel.settle(payload, reply, error, status, self.elapsed(), fields['cutoff_ms']))
+        status = result[2] if len(result) >= 3 else (None if reply is None else reply.get('status'))
+        post_started = result[3] if len(result) == 4 else True
+        self.record('settle', **self.panel.settle(payload, reply, error, status, post_started,
+                                                 self.elapsed(), fields['cutoff_ms']))
 
     def finish(self):
-        require(self.rows[-1]['type'] != 'terminal', 'already terminal')
+        require(self.rows[-1]['type'] not in {'terminal', 'sealed'}, 'already terminal')
+        # Bind a durable local stop before measuring the execution interval;
+        # the following terminal row attests when this flush finished.
+        self.record('sealed')
         ended_at = self.elapsed()
         end = self.panel.terminal(ended_at)
         report = self.panel.report(self.rows, end, ended_at)
-        # This event ends live execution. Remote publication/readback of the
-        # terminal digest is evidence closeout and never sends inference.
+        # Persist the observation and externally witness it as closeout.
         self.record('terminal', disposition=end, elapsed_ms=ended_at)
         return canonical(report)
 
@@ -255,6 +263,8 @@ def replay(data, expected, claim, ledger, witness):
         if not chained:
             require(kind == 'armed', 'missing armed row')
             fields = {'admission_sha256': sha(data)}
+        elif chained[-1]['type'] == 'sealed' and kind != 'terminal':
+            raise ValueError('event after local seal')
         elif kind == 'reserve':
             require(pending is None, 'unsettled preceding reservation')
             pending, fields = panel.reserve(r['rid'], r['elapsed_ms'])
@@ -272,9 +282,14 @@ def replay(data, expected, claim, ledger, witness):
         elif kind == 'settle':
             require(pending is not None and invoked_at is not None and r['elapsed_ms'] >= invoked_at,
                     'settlement without attempt or ordered timestamp')
-            fields = panel.settle(pending, r['reply'], r['error'], r['http_status'], r['elapsed_ms'], cutoff)
+            fields = panel.settle(pending, r['reply'], r['error'], r['http_status'], r['post_started'], r['elapsed_ms'], cutoff)
             pending = None
+        elif kind == 'sealed':
+            fields = {}
         elif kind == 'terminal':
+            require(chained[-1]['type'] == 'sealed', 'missing durable local seal')
+            require(type(r['elapsed_ms']) is int and r['elapsed_ms'] >= max(x.get('elapsed_ms', 0) for x in chained),
+                    'terminal predates recorded timing')
             end = panel.terminal(r['elapsed_ms'])
             fields = {'disposition': end, 'elapsed_ms': r['elapsed_ms']}
             report = canonical(panel.report(chained, end, r['elapsed_ms']))

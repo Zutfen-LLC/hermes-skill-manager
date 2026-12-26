@@ -209,10 +209,28 @@ class LiveAdapter(unittest.TestCase):
         b = self.start()
         for i in range(9):
             self.dispatch(b, i)
-        self.now = 300
+        self.now = 299.75
+        def flush(event):
+            if event['type'] == 'sealed':
+                self.now = 300.25
+        b.checkpoint = flush
         report = b.finish()
         self.assertEqual(a.c.b.parse(report)['outcome'], 'INCONCLUSIVE')
         self.assertEqual(a.c.b.parse(report)['terminal'], 'campaign_deadline')
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+
+    def test_local_invoke_flush_crosses_cutoff_without_post(self):
+        b = self.start()
+        def flush(event):
+            if event['type'] == 'invoke':
+                self.now = 30.25
+        b.checkpoint = flush
+        self.dispatch(b)
+        self.assertEqual(self.sent, [])
+        report = b.finish()
+        r = a.c.b.parse(report)
+        self.assertEqual((r['attempt_intents'], r['invocation_intents'], r['real_calls'], r['real_spend_usd']), (1, 1, 0, '0'))
+        self.assertEqual(r['outcome'], 'INCONCLUSIVE')
         self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
 
     def test_evidence_corruption_and_resealed_contradiction(self):

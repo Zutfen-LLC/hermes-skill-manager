@@ -178,17 +178,24 @@ def run(commit, digest):
             def transport(payload, cutoff):
                 nonlocal refused
                 status = None
+                post_started = False
+
+                class CapturedConnection(host_b.HTTPSConnection):
+                    def request(self, *args, **kwargs):
+                        nonlocal post_started
+                        post_started = True
+                        return super().request(*args, **kwargs)
 
                 def capture(*args):
                     nonlocal status
-                    status, raw = host_b.https(*args)
+                    status, raw = host_b.https(*args, connect=CapturedConnection)
                     return status, raw
 
                 reply, error = host_b.transport(key, payload, cutoff, http=capture)
                 if error == 'privacy' or (reply is not None and any(m in canonical(reply) for m in PRIVATE_MARKERS)):
                     refused += 1
-                    return None, 'privacy', status
-                return reply, error, status
+                    return None, 'privacy', status, post_started
+                return reply, error, status, post_started
 
             for rid, _, _ in broker.panel.order:
                 echo(p, rid)
