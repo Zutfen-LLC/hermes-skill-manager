@@ -89,6 +89,7 @@ def main():
     args = cli.parse_args()
     population, key = frozen()
     predecessors()
+    subprocess.run([sys.executable, '-B', str(HERE/'live_evidence.py')], check=True)
     generated = generate(population, key, FROZEN)
     if args.generate_to:
         output = args.generate_to.resolve()
