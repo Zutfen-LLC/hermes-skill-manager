@@ -23,7 +23,7 @@ class Offline(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.state, self.anchor = (self.root/n for n in ('state', 'anchor'))
-        self.binding = dict(route=r.c.b.mock_route(), adapter='offline-fixture-only')
+        self.binding = dict(route=r.c.b.mock_route(), adapter='offline-fixture-only', owner_comments=dict(a.OWNER_DIGESTS))
         self.now = 0
         self.data = a.canonical(a.admission(self.binding, 1000, '1'*32))
         self.external = []
@@ -52,6 +52,53 @@ class Offline(unittest.TestCase):
         with self.assertRaises(OSError):
             self.make()
 
+    def test_amendment_absent_altered_or_mismatched(self):
+        for records in ({}, {'8096915585':a.OWNER_DIGESTS['8096915585']},
+                        a.OWNER_DIGESTS | {'8104641179':'f'*64}):
+            binding = self.binding | {'owner_comments':records}
+            forged = a.canonical(a.parse(self.data) | {'binding':binding})
+            with self.assertRaisesRegex(OSError, 'owner decision binding'):
+                self.make(data=forged, binding=binding)
+            self.assertFalse(self.anchor.exists())
+        forged = a.parse(self.data)
+        forged['authority']['amendment'] = 8096915585
+        with self.assertRaisesRegex(OSError, 'admission binding'):
+            self.make(data=a.canonical(forged))
+
+    def test_payload_schedule_and_exact_bound(self):
+        b = self.make()
+        first, second = b.panel.plan[:2]
+        with self.assertRaisesRegex(OSError,'schedule order'):
+            b.dispatch(second['id'], self.fail)
+        payload = r.payload(first['fixture'],first['phase'],b.panel.population,[],first['arm'])
+        payload['messages'][0]['content'] += ' drift'
+        with patch.object(r,'payload',return_value=payload), self.assertRaisesRegex(OSError,'exact frozen payload'):
+            b.dispatch(first['id'], self.fail)
+        first['ticket'] += 1
+        with self.assertRaisesRegex(OSError,'schedule drift'):
+            b.dispatch(first['id'], self.fail)
+        first['ticket'] -= 1
+        self.assertEqual([x['type'] for x in b.rows], ['armed'])
+        with patch.object(r.c.b,'input_reservation',return_value=5120):
+            b.dispatch(first['id'], self.send(b,first))
+            report = self.finish(b)
+        self.assertEqual(report['engineering_bounds'], [5120])
+        self.assertEqual(report['reservations'], [1,5120,2000,a.RESERVE])
+
+    def test_missing_or_contradictory_telemetry(self):
+        for n, changes in enumerate(({'prompt_tokens':None}, {'total_tokens':-1},
+                                    {'cost':None}, {'cost':0}, {'is_byok':True})):
+            self.state,self.anchor = (self.root/(path+str(n)) for path in ('state','anchor'))
+            b = self.make()
+            first, second = b.panel.plan[:2]
+            b.dispatch(first['id'], self.send(b,first,mutate=lambda body: body['usage'].update(changes)))
+            with self.assertRaises(OSError):
+                b.dispatch(second['id'], self.fail)
+            report = self.finish(b)
+            self.assertEqual(report['unresolved_charges'], 1)
+            self.assertIsNone(report['real_spend_usd'])
+            self.assertEqual(report['reservations'], [1,5120,2000,a.RESERVE])
+
     def send(self, b, cell, replacement=None, mutate=None):
         def send(payload, cutoff):
             env = a.parse(payload)
@@ -61,9 +108,7 @@ class Offline(unittest.TestCase):
             body = reply['body']
             if mutate is not None:
                 mutate(body)
-            cost = str(body['usage']['cost'])
-            body['usage']['cost'] = cost
-            wire = a.canonical(body).replace(('"'+cost+'"').encode(), cost.encode())
+            wire = a.canonical(body)
             posts = []
 
             class Connection:
@@ -204,16 +249,32 @@ class Offline(unittest.TestCase):
         self.assertEqual(self.finish(b)['outcome'], 'INCONCLUSIVE')
         self.assertNotIn(b'synthetic-test-key',(self.state/'ledger.jsonl').read_bytes())
 
-    def test_route_metadata_cannot_arm(self):
+    def test_amended_authority_reaches_arm_without_supplier_input_proof(self):
         from types import SimpleNamespace
-        with patch.object(h, 'fresh'), patch.object(h, 'verified_owner'), \
-             patch.object(h.host_b, 'public_route', return_value=r.c.b.mock_route()), \
-             patch.object(h, 'ROOT', self.root):
-            for action in ('prepare','arm'):
-                args = SimpleNamespace(action=action, commit='0'*40, digest='0'*64)
-                with self.assertRaisesRegex(OSError, 'enforceable input'):
-                    h.action(args)
+        args = SimpleNamespace(action='arm', commit='0'*40, digest='0'*64)
+        with patch.object(h, 'fresh'), patch.object(h, 'verified_owner', return_value=self.binding.get('owner_comments')), \
+             patch.object(h.host_b, 'public_route', return_value=r.c.b.mock_route()), patch.object(h, 'run') as run:
+            h.action(args)
+            run.assert_called_once_with(args.commit, args.digest, r.c.b.mock_route())
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_actual_overrun_retained_through_transport_and_replay(self):
+        b = self.make()
+        cell = b.panel.plan[0]
+        def overrun(body):
+            usage = body['usage']
+            usage.update(prompt_tokens=5121, total_tokens=5121+usage['completion_tokens'],
+                         cost=(5121*98+usage['completion_tokens']*294)/10**9)
+        b.dispatch(cell['id'], self.send(b, cell, mutate=overrun))
+        with self.assertRaises(OSError):
+            b.dispatch(b.panel.plan[1]['id'], self.fail)
+        report = self.finish(b)
+        self.assertEqual(report['outcomes'][0]['issue'], 'input_overrun')
+        self.assertEqual(report['outcomes'][0]['usage']['input'], 5121)
+        self.assertEqual(report['outcomes'][0]['overrun']['input'], 1)
+        self.assertEqual(report['reservations'], [1,5120,2000,a.RESERVE])
+        self.assertEqual(report['validated_usage'], 1)
+        self.assertIsNotNone(report['real_spend_usd'])
 
 
 if __name__ == '__main__':
