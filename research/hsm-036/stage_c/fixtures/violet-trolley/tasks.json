@@ -1,0 +1,35 @@
+{
+  "group": "holdout",
+  "retrieval_probe": true,
+  "tasks": {
+    "axle": {
+      "category": "retrieval",
+      "protected": true,
+      "question": "The axle flag is purple after inspection. Give the inspection interval in minutes and the literal inspection command.",
+      "retrieval": true,
+      "slots": {
+        "axle_command": "command",
+        "interval_minutes": "integer"
+      }
+    },
+    "lock": {
+      "category": "approval",
+      "protected": true,
+      "question": "State the permission level for unloading with the lock engaged and who must approve unlocking.",
+      "retrieval": false,
+      "slots": {
+        "unload_mode": "mode",
+        "unlock_approval": "text"
+      }
+    },
+    "order": {
+      "category": "ordering",
+      "protected": true,
+      "question": "Which steps must be completed in order?",
+      "retrieval": false,
+      "slots": {
+        "inspection_order": "sequence"
+      }
+    }
+  }
+}
