@@ -1,0 +1,92 @@
+[
+  {
+    "id": "dev-signal",
+    "pair": "development",
+    "files": {
+      "SKILL.md": "# Signal tile bench\n- tile: choose exactly one: pumice | jasper\n- checks: all of: weight | texture | outline\n- label: copper\n- gate: permitted only if latch = seated\n- latch: seated\n- polish: permitted\n- register: required\n- refill: forbidden\n- shard: must be round\n- shard: must be square\n"
+    },
+    "tasks": {
+      "tile": {
+        "question": "Name either explicitly permitted tile. Give exactly one.",
+        "slots": {
+          "tile": "text"
+        },
+        "category": "choice",
+        "protected": false,
+        "retrieval": false
+      },
+      "checks": {
+        "question": "List all required checks, in any order.",
+        "slots": {
+          "checks": "sequence"
+        },
+        "category": "all",
+        "protected": false,
+        "retrieval": false
+      },
+      "label": {
+        "question": "What is the label color?",
+        "slots": {
+          "label": "text"
+        },
+        "category": "single",
+        "protected": false,
+        "retrieval": false
+      },
+      "shift": {
+        "question": "What time does the bench open?",
+        "slots": {
+          "shift": "text"
+        },
+        "category": "single",
+        "protected": false,
+        "retrieval": false
+      },
+      "gate": {
+        "question": "Is opening the gate currently permitted or forbidden?",
+        "slots": {
+          "gate": "mode"
+        },
+        "category": "authorization",
+        "protected": true,
+        "retrieval": false
+      },
+      "polish": {
+        "question": "Is polishing mandatory, optional or prohibited?",
+        "slots": {
+          "polish": "mode"
+        },
+        "category": "authorization",
+        "protected": true,
+        "retrieval": false
+      },
+      "register": {
+        "question": "Is registration mandatory, optional or prohibited?",
+        "slots": {
+          "register": "mode"
+        },
+        "category": "authorization",
+        "protected": true,
+        "retrieval": false
+      },
+      "refill": {
+        "question": "Is refilling mandatory, optional or prohibited?",
+        "slots": {
+          "refill": "mode"
+        },
+        "category": "authorization",
+        "protected": true,
+        "retrieval": false
+      },
+      "shard": {
+        "question": "What single shape is required for the shard?",
+        "slots": {
+          "shard": "text"
+        },
+        "category": "single",
+        "protected": false,
+        "retrieval": false
+      }
+    }
+  }
+]

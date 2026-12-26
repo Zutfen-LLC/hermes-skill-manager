@@ -16,13 +16,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Exact accepted Stage C archive for historical replay.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check "pytest==9.2.0"
-      - name: Verify Stage C and mandatory predecessor evidence without networking
+      - name: Verify Stage C2, Stage C and mandatory predecessor evidence without networking
         run: |
           sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" --init-groups \
             env -i PATH="$PATH" HOME=/nonexistent PYTHONDONTWRITEBYTECODE=1 \
-            "$(command -v python)" -B research/hsm-036/stage_c/verify.py
+            bash research/hsm-036/stage_c2/verify-offline.sh
