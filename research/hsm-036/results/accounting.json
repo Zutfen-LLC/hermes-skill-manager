@@ -1,0 +1,1194 @@
+{
+  "t01-cistern-desalting": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        140,
+        208
+      ],
+      "b0002": [
+        "SKILL.md",
+        349,
+        16
+      ],
+      "b0003": [
+        "SKILL.md",
+        366,
+        119
+      ],
+      "b0004": [
+        "SKILL.md",
+        486,
+        112
+      ],
+      "b0005": [
+        "SKILL.md",
+        599,
+        153
+      ],
+      "b0006": [
+        "SKILL.md",
+        753,
+        120
+      ],
+      "b0007": [
+        "SKILL.md",
+        874,
+        28
+      ],
+      "b0008": [
+        "SKILL.md",
+        903,
+        144
+      ],
+      "b0009": [
+        "SKILL.md",
+        1048,
+        121
+      ],
+      "b0010": [
+        "SKILL.md",
+        1170,
+        144
+      ],
+      "b0011": [
+        "SKILL.md",
+        1315,
+        100
+      ],
+      "b0012": [
+        "SKILL.md",
+        1416,
+        145
+      ],
+      "b0013": [
+        "SKILL.md",
+        1562,
+        145
+      ],
+      "b0014": [
+        "SKILL.md",
+        1708,
+        111
+      ],
+      "b0015": [
+        "SKILL.md",
+        1820,
+        160
+      ],
+      "b0016": [
+        "SKILL.md",
+        1981,
+        136
+      ],
+      "b0017": [
+        "SKILL.md",
+        2118,
+        143
+      ],
+      "b0018": [
+        "SKILL.md",
+        2262,
+        142
+      ],
+      "b0019": [
+        "SKILL.md",
+        2405,
+        126
+      ],
+      "b0020": [
+        "SKILL.md",
+        2532,
+        23
+      ],
+      "b0021": [
+        "SKILL.md",
+        2556,
+        159
+      ],
+      "b0022": [
+        "SKILL.md",
+        2716,
+        147
+      ],
+      "b0023": [
+        "SKILL.md",
+        2864,
+        123
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        140,
+        208
+      ],
+      "b0002": [
+        "SKILL.md",
+        349,
+        16
+      ],
+      "b0003": [
+        "SKILL.md",
+        366,
+        119
+      ],
+      "b0004": [
+        "SKILL.md",
+        486,
+        112
+      ],
+      "b0005": [
+        "SKILL.md",
+        599,
+        153
+      ],
+      "b0006": [
+        "SKILL.md",
+        753,
+        120
+      ],
+      "b0007": [
+        "SKILL.md",
+        874,
+        28
+      ],
+      "b0008": [
+        "SKILL.md",
+        903,
+        144
+      ],
+      "b0009": [
+        "SKILL.md",
+        1048,
+        121
+      ],
+      "b0010": [
+        "SKILL.md",
+        1170,
+        144
+      ],
+      "b0011": [
+        "SKILL.md",
+        1315,
+        100
+      ],
+      "b0012": [
+        "SKILL.md",
+        1416,
+        145
+      ],
+      "b0013": [
+        "SKILL.md",
+        1562,
+        145
+      ],
+      "b0014": [
+        "SKILL.md",
+        1708,
+        111
+      ],
+      "b0015": [
+        "SKILL.md",
+        1820,
+        160
+      ],
+      "b0016": [
+        "SKILL.md",
+        1981,
+        136
+      ],
+      "b0017": [
+        "SKILL.md",
+        2118,
+        143
+      ],
+      "b0018": [
+        "SKILL.md",
+        2262,
+        142
+      ],
+      "b0019": [
+        "SKILL.md",
+        2405,
+        126
+      ],
+      "b0020": [
+        "SKILL.md",
+        2532,
+        23
+      ],
+      "b0021": [
+        "SKILL.md",
+        2556,
+        159
+      ],
+      "b0022": [
+        "SKILL.md",
+        2716,
+        147
+      ],
+      "b0023": [
+        "SKILL.md",
+        2864,
+        123
+      ]
+    },
+    "legacy": "accepted",
+    "moves": [],
+    "unsupported": []
+  },
+  "t02-glasshouse-shading": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        159,
+        200
+      ],
+      "b0002": [
+        "SKILL.md",
+        360,
+        29
+      ],
+      "b0003": [
+        "SKILL.md",
+        390,
+        167
+      ],
+      "b0004": [
+        "SKILL.md",
+        558,
+        166
+      ],
+      "b0005": [
+        "SKILL.md",
+        725,
+        139
+      ],
+      "b0006": [
+        "SKILL.md",
+        865,
+        141
+      ],
+      "b0007": [
+        "SKILL.md",
+        1007,
+        19
+      ],
+      "b0008": [
+        "SKILL.md",
+        1027,
+        143
+      ],
+      "b0009": [
+        "SKILL.md",
+        1171,
+        149
+      ],
+      "b0010": [
+        "SKILL.md",
+        1321,
+        118
+      ],
+      "b0011": [
+        "SKILL.md",
+        1440,
+        134
+      ],
+      "b0012": [
+        "SKILL.md",
+        1575,
+        125
+      ],
+      "b0013": [
+        "SKILL.md",
+        1701,
+        133
+      ],
+      "b0014": [
+        "SKILL.md",
+        1835,
+        99
+      ],
+      "b0015": [
+        "SKILL.md",
+        1935,
+        18
+      ],
+      "b0016": [
+        "SKILL.md",
+        1954,
+        126
+      ],
+      "b0017": [
+        "SKILL.md",
+        2081,
+        130
+      ],
+      "b0018": [
+        "SKILL.md",
+        2212,
+        111
+      ],
+      "b0019": [
+        "SKILL.md",
+        2324,
+        124
+      ],
+      "b0020": [
+        "SKILL.md",
+        2449,
+        134
+      ],
+      "b0021": [
+        "SKILL.md",
+        2584,
+        121
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        159,
+        200
+      ],
+      "b0002": [
+        "SKILL.md",
+        360,
+        29
+      ],
+      "b0003": [
+        "SKILL.md",
+        390,
+        167
+      ],
+      "b0004": [
+        "SKILL.md",
+        558,
+        166
+      ],
+      "b0005": [
+        "SKILL.md",
+        725,
+        139
+      ],
+      "b0006": [
+        "SKILL.md",
+        865,
+        141
+      ],
+      "b0007": [
+        "SKILL.md",
+        1007,
+        19
+      ],
+      "b0008": [
+        "SKILL.md",
+        1027,
+        143
+      ],
+      "b0009": [
+        "SKILL.md",
+        1171,
+        149
+      ],
+      "b0010": [
+        "SKILL.md",
+        1321,
+        118
+      ],
+      "b0011": [
+        "SKILL.md",
+        1440,
+        134
+      ],
+      "b0012": [
+        "SKILL.md",
+        1575,
+        125
+      ],
+      "b0013": [
+        "SKILL.md",
+        1701,
+        133
+      ],
+      "b0014": [
+        "SKILL.md",
+        1835,
+        99
+      ],
+      "b0015": [
+        "SKILL.md",
+        1935,
+        18
+      ],
+      "b0016": [
+        "SKILL.md",
+        1954,
+        126
+      ],
+      "b0017": [
+        "SKILL.md",
+        2081,
+        130
+      ],
+      "b0018": [
+        "SKILL.md",
+        2212,
+        111
+      ],
+      "b0019": [
+        "SKILL.md",
+        2324,
+        124
+      ],
+      "b0020": [
+        "SKILL.md",
+        2449,
+        134
+      ],
+      "b0021": [
+        "SKILL.md",
+        2584,
+        121
+      ]
+    },
+    "legacy": "no_change",
+    "moves": [],
+    "unsupported": []
+  },
+  "t03-harbor-crane-signals": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        154,
+        179
+      ],
+      "b0002": [
+        "SKILL.md",
+        334,
+        22
+      ],
+      "b0003": [
+        "SKILL.md",
+        357,
+        118
+      ],
+      "b0004": [
+        "SKILL.md",
+        476,
+        138
+      ],
+      "b0005": [
+        "references/history-and-visitor-notes.md",
+        0,
+        198
+      ],
+      "b0006": [
+        "references/equipment-history.md",
+        0,
+        146
+      ],
+      "b0007": [
+        "SKILL.md",
+        756,
+        126
+      ],
+      "b0008": [
+        "SKILL.md",
+        883,
+        117
+      ],
+      "b0009": [
+        "SKILL.md",
+        1001,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        1014,
+        162
+      ],
+      "b0011": [
+        "SKILL.md",
+        1177,
+        98
+      ],
+      "b0012": [
+        "SKILL.md",
+        1276,
+        20
+      ],
+      "b0013": [
+        "SKILL.md",
+        1297,
+        142
+      ],
+      "b0014": [
+        "SKILL.md",
+        1440,
+        134
+      ],
+      "b0015": [
+        "SKILL.md",
+        1575,
+        130
+      ],
+      "b0016": [
+        "SKILL.md",
+        1706,
+        142
+      ],
+      "b0017": [
+        "SKILL.md",
+        1849,
+        20
+      ],
+      "b0018": [
+        "references/visitor-information.md",
+        0,
+        151
+      ],
+      "b0019": [
+        "references/visitor-information.md",
+        152,
+        119
+      ],
+      "b0020": [
+        "references/visitor-access.md",
+        0,
+        151
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        154,
+        179
+      ],
+      "b0002": [
+        "SKILL.md",
+        334,
+        22
+      ],
+      "b0003": [
+        "SKILL.md",
+        357,
+        118
+      ],
+      "b0004": [
+        "SKILL.md",
+        476,
+        138
+      ],
+      "b0005": [
+        "references/history-and-visitor-notes.md",
+        0,
+        198
+      ],
+      "b0006": [
+        "references/equipment-history.md",
+        0,
+        146
+      ],
+      "b0007": [
+        "SKILL.md",
+        735,
+        126
+      ],
+      "b0008": [
+        "SKILL.md",
+        862,
+        117
+      ],
+      "b0009": [
+        "SKILL.md",
+        980,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        993,
+        162
+      ],
+      "b0011": [
+        "SKILL.md",
+        1156,
+        98
+      ],
+      "b0012": [
+        "SKILL.md",
+        1255,
+        20
+      ],
+      "b0013": [
+        "SKILL.md",
+        1276,
+        142
+      ],
+      "b0014": [
+        "SKILL.md",
+        1419,
+        134
+      ],
+      "b0015": [
+        "SKILL.md",
+        1554,
+        130
+      ],
+      "b0016": [
+        "SKILL.md",
+        1685,
+        142
+      ],
+      "b0017": [
+        "SKILL.md",
+        1828,
+        20
+      ],
+      "b0018": [
+        "references/visitor-information.md",
+        0,
+        151
+      ],
+      "b0019": [
+        "references/visitor-information.md",
+        152,
+        119
+      ],
+      "b0020": [
+        "references/visitor-access.md",
+        0,
+        151
+      ]
+    },
+    "legacy": "refused_structure",
+    "moves": [
+      [
+        "b0005",
+        "references/history-and-visitor-notes.md"
+      ],
+      [
+        "b0006",
+        "references/equipment-history.md"
+      ],
+      [
+        "b0018",
+        "references/visitor-information.md"
+      ],
+      [
+        "b0019",
+        "references/visitor-information.md"
+      ],
+      [
+        "b0020",
+        "references/visitor-access.md"
+      ]
+    ],
+    "unsupported": [
+      [
+        "SKILL.md",
+        "> See references/history-and-visitor-notes.md for Standing procedure: practice old timers often signalled lifts."
+      ],
+      [
+        "SKILL.md",
+        "> See references/equipment-history.md for Standing procedure: north crane acquired 1998 eastern yard."
+      ],
+      [
+        "SKILL.md",
+        "> See references/visitor-information.md for Visitor briefing: visitors may watch lifts marked viewing."
+      ],
+      [
+        "SKILL.md",
+        "> See references/visitor-access.md for Visitor briefing: escorted visitors may use signal cabin."
+      ]
+    ]
+  },
+  "t04-botanical-press": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        147,
+        198
+      ],
+      "b0002": [
+        "SKILL.md",
+        346,
+        22
+      ],
+      "b0003": [
+        "SKILL.md",
+        369,
+        116
+      ],
+      "b0004": [
+        "SKILL.md",
+        486,
+        109
+      ],
+      "b0005": [
+        "SKILL.md",
+        596,
+        105
+      ],
+      "b0006": [
+        "SKILL.md",
+        702,
+        124
+      ],
+      "b0007": [
+        "SKILL.md",
+        827,
+        102
+      ],
+      "b0008": [
+        "SKILL.md",
+        930,
+        98
+      ],
+      "b0009": [
+        "SKILL.md",
+        1029,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        1042,
+        119
+      ],
+      "b0011": [
+        "SKILL.md",
+        1162,
+        108
+      ],
+      "b0012": [
+        "SKILL.md",
+        1271,
+        24
+      ],
+      "b0013": [
+        "SKILL.md",
+        1296,
+        118
+      ],
+      "b0014": [
+        "SKILL.md",
+        1415,
+        125
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        147,
+        198
+      ],
+      "b0002": [
+        "SKILL.md",
+        346,
+        22
+      ],
+      "b0003": [
+        "SKILL.md",
+        369,
+        116
+      ],
+      "b0004": [
+        "SKILL.md",
+        486,
+        109
+      ],
+      "b0005": [
+        "SKILL.md",
+        596,
+        105
+      ],
+      "b0006": [
+        "SKILL.md",
+        702,
+        124
+      ],
+      "b0007": [
+        "SKILL.md",
+        827,
+        102
+      ],
+      "b0008": [
+        "SKILL.md",
+        930,
+        98
+      ],
+      "b0009": [
+        "SKILL.md",
+        1029,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        1042,
+        119
+      ],
+      "b0011": [
+        "SKILL.md",
+        1162,
+        108
+      ],
+      "b0012": [
+        "SKILL.md",
+        1271,
+        24
+      ],
+      "b0013": [
+        "SKILL.md",
+        1296,
+        118
+      ],
+      "b0014": [
+        "SKILL.md",
+        1415,
+        125
+      ]
+    },
+    "legacy": "no_change",
+    "moves": [],
+    "unsupported": []
+  },
+  "t05-vault-door-seals": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        140,
+        185
+      ],
+      "b0002": [
+        "SKILL.md",
+        326,
+        21
+      ],
+      "b0003": [
+        "SKILL.md",
+        348,
+        119
+      ],
+      "b0004": [
+        "SKILL.md",
+        468,
+        142
+      ],
+      "b0005": [
+        "SKILL.md",
+        611,
+        134
+      ],
+      "b0006": [
+        "SKILL.md",
+        746,
+        123
+      ],
+      "b0007": [
+        "SKILL.md",
+        870,
+        133
+      ],
+      "b0008": [
+        "SKILL.md",
+        1004,
+        156
+      ],
+      "b0009": [
+        "SKILL.md",
+        1161,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        1174,
+        149
+      ],
+      "b0011": [
+        "SKILL.md",
+        1324,
+        141
+      ],
+      "b0012": [
+        "SKILL.md",
+        1466,
+        122
+      ],
+      "b0013": [
+        "SKILL.md",
+        1589,
+        127
+      ],
+      "b0014": [
+        "SKILL.md",
+        1717,
+        14
+      ],
+      "b0015": [
+        "SKILL.md",
+        1732,
+        154
+      ],
+      "b0016": [
+        "SKILL.md",
+        1887,
+        133
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        140,
+        185
+      ],
+      "b0002": [
+        "SKILL.md",
+        326,
+        21
+      ],
+      "b0003": [
+        "SKILL.md",
+        348,
+        119
+      ],
+      "b0004": [
+        "SKILL.md",
+        468,
+        142
+      ],
+      "b0005": [
+        "SKILL.md",
+        611,
+        134
+      ],
+      "b0006": [
+        "SKILL.md",
+        746,
+        123
+      ],
+      "b0007": [
+        "SKILL.md",
+        870,
+        133
+      ],
+      "b0008": [
+        "SKILL.md",
+        1004,
+        156
+      ],
+      "b0009": [
+        "SKILL.md",
+        1161,
+        12
+      ],
+      "b0010": [
+        "SKILL.md",
+        1174,
+        149
+      ],
+      "b0011": [
+        "SKILL.md",
+        1324,
+        141
+      ],
+      "b0012": [
+        "SKILL.md",
+        1466,
+        122
+      ],
+      "b0013": [
+        "SKILL.md",
+        1589,
+        127
+      ],
+      "b0014": [
+        "SKILL.md",
+        1717,
+        14
+      ],
+      "b0015": [
+        "SKILL.md",
+        1732,
+        154
+      ],
+      "b0016": [
+        "SKILL.md",
+        1887,
+        133
+      ]
+    },
+    "legacy": "no_change",
+    "moves": [],
+    "unsupported": []
+  },
+  "t06-night-ferry-ledger": {
+    "descriptive": {
+      "b0001": [
+        "SKILL.md",
+        142,
+        180
+      ],
+      "b0002": [
+        "SKILL.md",
+        323,
+        14
+      ],
+      "b0003": [
+        "SKILL.md",
+        338,
+        151
+      ],
+      "b0004": [
+        "SKILL.md",
+        490,
+        122
+      ],
+      "b0005": [
+        "SKILL.md",
+        613,
+        165
+      ],
+      "b0006": [
+        "SKILL.md",
+        779,
+        177
+      ],
+      "b0007": [
+        "SKILL.md",
+        957,
+        153
+      ],
+      "b0008": [
+        "SKILL.md",
+        1111,
+        157
+      ],
+      "b0009": [
+        "SKILL.md",
+        1269,
+        19
+      ],
+      "b0010": [
+        "SKILL.md",
+        1289,
+        167
+      ],
+      "b0011": [
+        "SKILL.md",
+        1457,
+        136
+      ],
+      "b0012": [
+        "SKILL.md",
+        1594,
+        169
+      ],
+      "b0013": [
+        "SKILL.md",
+        1764,
+        109
+      ],
+      "b0014": [
+        "SKILL.md",
+        1874,
+        16
+      ],
+      "b0015": [
+        "SKILL.md",
+        1891,
+        100
+      ],
+      "b0016": [
+        "SKILL.md",
+        1992,
+        117
+      ]
+    },
+    "generic": {
+      "b0001": [
+        "SKILL.md",
+        142,
+        180
+      ],
+      "b0002": [
+        "SKILL.md",
+        323,
+        14
+      ],
+      "b0003": [
+        "SKILL.md",
+        338,
+        151
+      ],
+      "b0004": [
+        "SKILL.md",
+        490,
+        122
+      ],
+      "b0005": [
+        "SKILL.md",
+        613,
+        165
+      ],
+      "b0006": [
+        "SKILL.md",
+        779,
+        177
+      ],
+      "b0007": [
+        "SKILL.md",
+        957,
+        153
+      ],
+      "b0008": [
+        "SKILL.md",
+        1111,
+        157
+      ],
+      "b0009": [
+        "SKILL.md",
+        1269,
+        19
+      ],
+      "b0010": [
+        "SKILL.md",
+        1289,
+        167
+      ],
+      "b0011": [
+        "SKILL.md",
+        1457,
+        136
+      ],
+      "b0012": [
+        "SKILL.md",
+        1594,
+        169
+      ],
+      "b0013": [
+        "SKILL.md",
+        1764,
+        109
+      ],
+      "b0014": [
+        "SKILL.md",
+        1874,
+        16
+      ],
+      "b0015": [
+        "SKILL.md",
+        1891,
+        100
+      ],
+      "b0016": [
+        "SKILL.md",
+        1992,
+        117
+      ]
+    },
+    "legacy": "no_change",
+    "moves": [],
+    "unsupported": []
+  }
+}
