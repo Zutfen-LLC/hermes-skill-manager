@@ -25,6 +25,24 @@ def main():
         raise ValueError('offline REC01 diagnostic table differs')
     subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v', 'test_stage_b'], cwd=here, check=True)
     print('Stage B: frozen synthetic panel, REC01 diagnostic and mock ledger/report replay verified; no dispatch path.')
+    subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v', 'test_live_broker'], cwd=here, check=True)
+    evidence = here / 'live-result'
+    if evidence.exists() or evidence.is_symlink():
+        from live_broker import replay
+        expected = {'admission.json', 'claim.json', 'ledger.jsonl', 'witness.txt', 'report.json'}
+        if evidence.is_symlink() or {p.name for p in evidence.iterdir()} != expected or any(
+                p.is_symlink() or not p.is_file() for p in evidence.iterdir()):
+            raise ValueError('live evidence membership')
+        receipt = stage_b.parse((evidence / 'admission.json').read_bytes())
+        if receipt.get('mode') != 'live':
+            raise ValueError('mock result cannot be live evidence')
+        regenerated = replay((evidence / 'ledger.jsonl').read_bytes(), (evidence / 'witness.txt').read_bytes(),
+                             receipt, (evidence / 'claim.json').read_bytes())
+        if regenerated != (evidence / 'report.json').read_bytes():
+            raise ValueError('live report replay differs')
+        print('Stage B: live campaign evidence replay verified byte-for-byte.')
+    else:
+        print('Stage B: live broker mock controls verified; no live evidence present.')
 
 
 if __name__ == '__main__':
