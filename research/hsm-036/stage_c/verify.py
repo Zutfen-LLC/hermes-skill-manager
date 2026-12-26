@@ -105,7 +105,7 @@ def main():
             path = repo/name
             if path.is_symlink() or path.read_bytes() != data:
                 raise ValueError(f'retained report differs: {name}')
-        subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v', 'test_stage_c'], cwd=HERE, check=True)
+        subprocess.run([sys.executable, '-B', '-m', 'unittest', '-v', 'test_stage_c', 'test_live_adapter'], cwd=HERE, check=True)
     print('Stage C: source-only oracle, exploratory replay, diagnosis, grader controls and mock reports verified byte-for-byte. Zero inference.')
 
 

@@ -1,0 +1,166 @@
+import copy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import live_adapter as a
+from oracle import canonical, sha
+
+
+class LiveAdapter(unittest.TestCase):
+    def setUp(self):
+        self.tmp = self.enterContext(TemporaryDirectory())
+        root = Path(self.tmp)
+        self.state, self.anchor = root/'state', root/'anchor'
+        self.now = 0
+        commit, hashes = 'a'*40, {'synthetic-test': 'b'*64}
+        self.receipt = a.admission(commit, hashes, a.c.b.mock_route(), a.isolation_record(commit, hashes),
+                                   {'sha': commit, 'jobs': dict.fromkeys(('offline-verification','standalone','hermes-integration'), 'success'), 'runs': [1, 2]})
+        self.data = canonical(self.receipt)
+        self.sent = []
+
+    def start(self, data=None):
+        return a.Broker(self.state, self.anchor, self.data if data is None else data, sha(self.data),
+                        self.receipt, clock=lambda: self.now)
+
+    def reply(self, broker, rid, payload, deadline):
+        self.sent.append(payload)
+        _, fx, phase = next(x for x in broker.panel.order if x[0] == rid)
+        oracle = broker.panel.oracle[fx]
+        ans = {'load':oracle['load']} if phase == 'load' else {'answers':{k:a.c.answer(v) for k,v in oracle['tasks'].items()}}
+        self.assertLessEqual(deadline-self.now, 30)
+        self.now += 2
+        return a.c.mock_reply(rid, ans)
+
+    def dispatch(self, broker, index=0, modify=lambda r: r):
+        rid = broker.panel.order[index][0]
+        broker.dispatch(rid, lambda p,d: (modify(self.reply(broker, rid, p, d)),None))
+
+    def retained(self):
+        return [(self.anchor/'claim.json').read_bytes(), (self.state/'ledger.jsonl').read_bytes(),
+                (self.anchor/'witness.txt').read_bytes()]
+
+    def test_full_panel_repeat_and_replay(self):
+        b = self.start()
+        for i in range(9):
+            self.dispatch(b, i)
+        self.assertEqual(self.sent[0], self.sent[-1])
+        report = b.finish()
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+        self.assertEqual(a.c.b.parse(report)['outcome'], 'QUALIFIED')
+        self.assertEqual(a.c.b.parse(report)['remaining_nusd'], 0)
+        with self.assertRaises(PermissionError):
+            self.dispatch(b, 8)
+
+    def test_fresh_admission_and_drift(self):
+        for bad in (b'', b'{', b'{}'):
+            with self.assertRaises(PermissionError):
+                self.start(bad)
+        for k, val in [('authority',None),('freeze','c'*64),('campaign','past'),('route',{})]:
+            bad = self.receipt | {k:val}
+            with self.assertRaises(PermissionError):
+                self.start(canonical(bad))
+        for k, val in [('authenticated_readback',True),('supplier_containment_waived',False),('supplier_overrun_risk_accepted',False)]:
+            with self.assertRaises(PermissionError):
+                self.start(canonical(self.receipt | {'authority':a.AUTHORITY | {k:val}}))
+        self.assertFalse(self.anchor.exists())
+        self.start()
+
+    def test_order_budget_reasoning_and_campaign_deadline(self):
+        b = self.start()
+        with self.assertRaises(PermissionError):
+            self.dispatch(b, 1)
+        self.receipt['budget'] = a.BUDGET | {'ceiling_nusd':0}
+        with self.assertRaises(PermissionError):
+            self.dispatch(b)
+        self.receipt['budget'] = a.BUDGET
+        orig = a.c.request
+        with patch.object(a.c, 'request', side_effect=lambda *p: orig(*p)|{'reasoning':{'effort':'low'}}):
+            with self.assertRaises(PermissionError):
+                self.dispatch(b)
+        self.dispatch(b)
+        with self.assertRaises(PermissionError):
+            self.dispatch(b)
+        self.now = 300
+        with self.assertRaises(PermissionError):
+            self.dispatch(b, 1)
+        self.assertEqual(len(self.sent), 1)
+
+    def test_interrupted_reservation_and_restart(self):
+        b = self.start()
+        def interrupted(*_):
+            raise InterruptedError()
+        with self.assertRaises(InterruptedError):
+            b.dispatch(b.panel.order[0][0], interrupted)
+        with self.assertRaises(PermissionError):
+            self.dispatch(b)
+        report = b.finish()
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+        self.assertIsNone(a.c.b.parse(report)['real_spend_usd'])
+        self.assertEqual(a.c.b.parse(report)['pending'], 1)
+        self.state.rename(self.state.with_name('hidden-state'))
+        with self.assertRaises(PermissionError):
+            self.start()
+
+    def test_transport_usage_and_reasoning_faults(self):
+        panel = a.Panel(self.receipt)
+        rid, _, _ = panel.order[0]
+        payload, _ = panel.reserve(rid, 0)
+        src = self.reply(panel_holder(panel), rid, payload, 30)
+        cases = [('identity',lambda r:r['body'].update(provider='Other')),
+                 ('identity',lambda r:r['body'].update(model='Other')),
+                 ('usage',lambda r:r['body'].update(usage=None)),
+                 ('usage',lambda r:r['body']['usage'].update(total_tokens=1)),
+                 ('price_or_reservation_overrun',lambda r:r.update(reported_usd='0.99')),
+                 ('reasoning_setting',lambda r:r['body']['usage']['completion_tokens_details'].update(reasoning_tokens=1)),
+                 ('deadline',lambda r:r.update(latency_s=31))]
+        for want, mutate in cases:
+            r = copy.deepcopy(src)
+            mutate(r)
+            self.assertEqual(a.inspect(self.receipt, a.c.b.parse(payload), r, None, 0, set())[0], want)
+        self.assertEqual(a.inspect(self.receipt, a.c.b.parse(payload), None, 'timeout', 30000, set())[0], 'timeout')
+        # Cached input is counted in full before the send but charged at the published exact rate.
+        r = copy.deepcopy(src)
+        r['body']['usage']['prompt_tokens_details'] = {'cached_tokens':256,'cache_write':False}
+        usd = (244*98+250*294 + a.Decimal('2.9')*256)/10**9
+        r['body']['usage']['cost'] = float(usd)
+        r['reported_usd'] = str(usd)
+        self.assertEqual(a.inspect(self.receipt, a.c.b.parse(payload), r, None, 0, set())[3], str(usd))
+
+    def test_bad_answer_scored_and_invalid_load_stops(self):
+        b = self.start()
+        def content(r, text):
+            r['body']['choices'][0]['message']['content'] = text
+            return r
+        self.dispatch(b, modify=lambda r:content(r, '{"answers":{},"answers":{}}'))
+        self.assertEqual({v[1] for v in b.panel.outcomes[0]['grades'].values()}, {'invalid_json'})
+        self.dispatch(b, 1, lambda r:content(r, '{"load":["../private"]}'))
+        self.assertTrue(b.panel.stopped)
+        with self.assertRaises(PermissionError):
+            self.dispatch(b, 2)
+        self.assertEqual(a.c.b.parse(b.finish())['outcome'], 'NO_GO')
+
+    def test_evidence_corruption_and_resealed_contradiction(self):
+        b = self.start()
+        self.dispatch(b)
+        b.finish()
+        claim, ledger, witness = self.retained()
+        for bad in ((claim, ledger[:-1], witness), (claim, ledger, b''), (b'', ledger, witness)):
+            with self.assertRaises((PermissionError, ValueError)):
+                a.replay(self.data, self.receipt, *bad)
+        fake = []
+        for original in map(a.c.b.parse, ledger.splitlines()):
+            if original['type'] == 'settle':
+                original['verdict']['issue'] = 'invented'
+            fake.append(a.row(fake, original['type'], {k:v for k,v in original.items() if k not in ('namespace','type','seq','previous','sha256')}))
+        with self.assertRaises(PermissionError):
+            a.replay(self.data, self.receipt, claim, b''.join(map(canonical, fake)), b''.join(map(a.witness_line, fake)))
+
+
+def panel_holder(panel):
+    class Holder:
+        pass
+    b = Holder()
+    b.panel = panel
+    return b
