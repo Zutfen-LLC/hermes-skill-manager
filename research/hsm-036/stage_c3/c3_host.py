@@ -1,6 +1,8 @@
 """Host-only C3 qualification and a fail-closed live entry point."""
 import argparse
 import contextlib
+from decimal import Decimal
+import json
 import os
 from pathlib import Path
 import re
@@ -12,7 +14,7 @@ import time
 
 import c3_live as a
 from evaluator import HERE, canonical, sha
-from c2_host import github, host_b, transport, PRIVATE_MARKERS, REPO
+from c2_host import github, host_b, transport as inherited_transport, PRIVATE_MARKERS, REPO
 
 ORIGINAL = Path('/home/zutfen/hsm-036-c3-eval-01')
 ROOT = Path('/home/zutfen/hsm-036-c3-eval-01-amend')
@@ -194,6 +196,65 @@ def external_body(digest, rows):
     body = f'HSM-036-C3-EVAL-01 external dispatch witness (digests only).\n\nAdmission SHA-256: `{digest}`'
     return body + ''.join(f"\n\n{r['seq']} {r['type']}: `{r['sha256']}`" for r in rows
                           if r['type'] in {'armed', 'attempt', 'terminal'})
+
+
+def transport(key, payload, cutoff, refusal, *, https=host_b.https, connection=host_b.HTTPSConnection):
+    started = time.monotonic()
+    raw = None
+
+    def capture(*args, **kwargs):
+        nonlocal raw
+        status, body = https(*args, **kwargs)
+        if status == 200:
+            raw = body
+        return status, body
+
+    reply, error, status, post = inherited_transport(key, payload, cutoff, refusal, https=capture,
+                                                    connection=connection)
+    if raw is None or error not in (None, 'usage'):
+        return reply, error, status, post
+
+    def unique(pairs):
+        obj = dict(pairs)
+        a.require(len(obj) == len(pairs), 'duplicate supplier key')
+        return obj
+
+    try:
+        obj = json.loads(raw, parse_float=Decimal, object_pairs_hook=unique)
+        usage = obj['usage']
+        cache = usage.get('prompt_tokens_details')
+        charge = usage.get('cost_details', {})
+        invalid = (error == 'usage' or type(charge) is not dict or bool(charge.get('server_tool_cost')) or
+                   bool(usage.get('deferred_tools_details')) or
+                   (cache is not None and (type(cache) is not dict or
+                    type(cache.get('cached_tokens')) is not int or
+                    ('cache_write_tokens' in cache and type(cache['cache_write_tokens']) is not int))))
+        if not invalid:
+            return reply, error, status, post
+        # Keep only allowlisted identity and numeric counters if the inherited
+        # sanitizer rejected billing. Never return malformed fields or text.
+        reduced = {k: obj.get(k) if type(obj.get(k)) is str else None
+                   for k in ('model','provider','service_tier','id')}
+        nums = {k: usage.get(k) if type(usage.get(k)) in (int,bool) else None
+                for k in ('prompt_tokens','completion_tokens','total_tokens','is_byok')}
+        details = usage.get('completion_tokens_details')
+        token = details.get('reasoning_tokens') if type(details) is dict else None
+        nums['completion_tokens_details'] = {'reasoning_tokens':token if type(token) is int else None}
+        reduced['usage'] = nums
+        elapsed = round(time.monotonic()-started, 6)
+        reply, rejected = host_b.clean_response(200, canonical(reduced), elapsed, key)
+        if rejected == 'privacy' or (reply is not None and any(m in canonical(reply) for m in PRIVATE_MARKERS)):
+            refusal[0] += 1
+            return None, 'privacy', status, post
+        if reply is None:
+            return None, 'usage', status, post
+        amount = usage.get('cost')
+        if type(amount) in (int,Decimal) and (type(amount) is int or amount.is_finite()) and 0 <= amount <= 1_000_000:
+            reply['reported_usd'] = str(amount)
+        reply['billing_invalid'] = True
+        return reply, None, status, post
+    except (KeyError, TypeError, ValueError, OSError, AttributeError, ArithmeticError, RecursionError):
+        return reply, 'usage', status, post
 
 
 def run(commit, digest, route):

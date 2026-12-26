@@ -276,6 +276,43 @@ class Offline(unittest.TestCase):
         self.assertEqual(report['validated_usage'], 1)
         self.assertIsNotNone(report['real_spend_usd'])
 
+    def test_bad_billing_fields_cannot_erase_usage_or_settle(self):
+        for n, fields in enumerate(({'prompt_tokens_details': []}, {'cost_details': []},
+                                    {'cost_details': {'server_tool_cost': 1}})):
+            self.state,self.anchor = (self.root/(path+str(n)) for path in ('state','anchor'))
+            b = self.make()
+            cell = b.panel.plan[0]
+            def mutate(body):
+                u = body['usage']
+                u.update(prompt_tokens=5121, total_tokens=5121+u['completion_tokens'],
+                         cost=(5121*98+u['completion_tokens']*294)/10**9, **fields)
+            b.dispatch(cell['id'], self.send(b,cell,mutate=mutate))
+            with self.assertRaises(OSError):
+                b.dispatch(b.panel.plan[1]['id'], self.fail)
+            report = self.finish(b)
+            outcome = report['outcomes'][0]
+            self.assertEqual(outcome['overrun']['input'], 1)
+            self.assertIsNotNone(outcome['supplier_reported_usd'])
+            self.assertEqual(report['unresolved_charges'], 1)
+            self.assertIsNone(report['real_spend_usd'])
+
+    def test_grading_exception_preserves_settlement(self):
+        b = self.make()
+        cell = b.panel.plan[0]
+        def fail_after_persistence(*args):
+            rows = list(map(a.parse, (self.state/'ledger.jsonl').read_bytes().splitlines()))
+            durable, = [row for row in rows if row['type'] == 'settle']
+            self.assertIsNotNone(durable['reported_usd'])
+            raise ValueError('nonfinite input')
+        with patch.object(r, 'grade_answer', side_effect=fail_after_persistence):
+            b.dispatch(cell['id'], self.send(b,cell))
+            with self.assertRaises(OSError):
+                b.dispatch(b.panel.plan[1]['id'], self.fail)
+            report = self.finish(b)
+        self.assertEqual(report['outcomes'][0]['issue'], 'scoring_error')
+        self.assertEqual(report['validated_usage'], 1)
+        self.assertEqual(report['unresolved_charges'], 0)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

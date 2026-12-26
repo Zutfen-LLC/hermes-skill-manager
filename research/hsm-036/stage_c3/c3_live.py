@@ -101,7 +101,7 @@ def inspect(receipt, payload, reply, error, elapsed, seen):
         cached = 0 if details is None else details.get('cached_tokens') if type(details) is dict else None
         route = receipt['route']
         if (type(cached) is int and 0 <= cached <= p and not (details and details.get('cache_write'))
-                and raw.get('is_byok') is False and not raw.get('deferred_tools_details')
+                and raw.get('is_byok') is False and not raw.get('deferred_tools_details') and not reply.get('billing_invalid')
                 and type(raw.get('cost_details', {})) is dict and not raw.get('cost_details', {}).get('server_tool_cost')):
             expected = ((usage['input']-cached)*route['price_in'] + usage['output']*route['price_out']
                         + Decimal('2.9')*cached)
@@ -161,6 +161,7 @@ class Panel:
         self.phase_reserved = {(arm, phase):0 for arm in r.ARMS for phase in ('load','answer')}
         self.elapsed = 0
         self.actual = dict.fromkeys(r.ARMS, (0, 0))
+        self.pending_observation = None
 
     @property
     def stopped(self):
@@ -226,20 +227,35 @@ class Panel:
             issue, text = issue or 'deadline', None
         obs = dict(id=rid, issue=issue, usage=usage, overrun=overrun, charge_reconciled=cost is not None,
                    supplier_reported_usd=None if reply is None else reply.get('reported_usd'))
-        key = self.oracle[fx]
-        if text is not None and phase == 'load':
-            ok, paths = f.c.load_choice(text, set(self.population[fx][0])-{'SKILL.md'}, key['load'])
-            obs.update(retrieval=ok, paths=paths)
-            if ok:
-                self.loaded[(cell['ticket'], cell['arm'])] = paths
-            else:
-                obs['issue'] = 'incorrect_retrieval'
-        elif text is not None:
-            obs['answers'] = r.grade_answer(text, parse(payload), cell['arm'], key['tasks'])
+        self.pending_observation = (cell, fx, phase, text, payload, obs)
         self.outcomes.append(obs)
         self.costs.append(cost)
         return dict(rid=rid, reply=reply, error=error, http_status=status, post_started=post_started,
-                    elapsed_ms=elapsed, verdict=obs, reported_usd=cost)
+                    elapsed_ms=elapsed, verdict=dict(obs), reported_usd=cost)
+
+    def observe(self):
+        # The financial settlement has already been persisted (or verified by
+        # replay); grading cannot erase supplier evidence. No scorer changes.
+        pending = self.pending_observation
+        if pending is None:
+            raise ValueError('missing durable settlement observation')
+        cell, fx, phase, text, payload, obs = pending
+        self.pending_observation = None
+        if text is None:
+            return
+        key = self.oracle[fx]
+        try:
+            if phase == 'load':
+                ok, paths = f.c.load_choice(text, set(self.population[fx][0])-{'SKILL.md'}, key['load'])
+                obs.update(retrieval=ok, paths=paths)
+                if ok:
+                    self.loaded[(cell['ticket'], cell['arm'])] = paths
+                else:
+                    obs['issue'] = 'incorrect_retrieval'
+            else:
+                obs['answers'] = r.grade_answer(text, parse(payload), cell['arm'], key['tasks'])
+        except (ValueError, TypeError, KeyError, ArithmeticError, RecursionError):
+            obs['issue'] = 'scoring_error'
 
     def terminal(self, elapsed):
         require(type(elapsed) is int and elapsed >= self.elapsed, 'terminal clock ordering')
@@ -315,6 +331,8 @@ class Broker(stage_c.Broker):
         append(self.anchor/'witness.txt', witness_line(r))
         append(self.state/'ledger.jsonl', canonical(r))
         self.rows.append(r)
+        if kind == 'settle':
+            self.panel.observe()
         self.checkpoint(r)
 
 
@@ -365,5 +383,7 @@ def replay(data, binding, claim, ledger, witness):
         expected_row = row(chained, kind, fields)
         require(line == canonical(expected_row), 'ledger drift or inconsistent content')
         chained.append(expected_row)
+        if kind == 'settle':
+            panel.observe()
     require(report is not None and witness == b''.join(map(witness_line, chained)), 'incomplete evidence or witness drift')
     return report
