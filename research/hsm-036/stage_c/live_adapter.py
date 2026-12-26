@@ -229,8 +229,9 @@ class Broker:
         require(before < fields['cutoff_ms'], 'request deadline before attempt')
         self.record('attempt', rid=rid, elapsed_ms=before)
         cutoff = self.started + fields['cutoff_ms']/1000
-        require(self.clock() < cutoff, 'request deadline before transport')
-        self.record('invoke', rid=rid, elapsed_ms=self.elapsed())
+        invoke_at = self.elapsed()
+        require(invoke_at < fields['cutoff_ms'], 'request deadline before transport')
+        self.record('invoke', rid=rid, elapsed_ms=invoke_at)
         result = transport(payload, cutoff) if self.clock() < cutoff else (None, 'timeout', None, False)
         reply, error = result[:2]
         status = result[2] if len(result) >= 3 else (None if reply is None else reply.get('status'))

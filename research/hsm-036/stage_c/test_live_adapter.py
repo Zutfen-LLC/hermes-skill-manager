@@ -233,6 +233,16 @@ class LiveAdapter(unittest.TestCase):
         self.assertEqual(r['outcome'], 'INCONCLUSIVE')
         self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
 
+    def test_single_preinvoke_clock_sample_is_replayable_at_boundary(self):
+        b = self.start()
+        self.dispatch(b)
+        readings = iter((2.0, 2.0, 31.999, 32.0, 32.001, 32.002))
+        b.clock = lambda: next(readings)
+        self.dispatch(b, 1)
+        self.assertEqual(len(self.sent), 1)
+        report = b.finish()
+        self.assertEqual(a.replay(self.data, self.receipt, *self.retained()), report)
+
     def test_evidence_corruption_and_resealed_contradiction(self):
         b = self.start()
         self.dispatch(b)
