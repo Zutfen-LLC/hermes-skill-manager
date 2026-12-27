@@ -21,6 +21,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check "setuptools>=68" wheel
       - name: Run standalone tests without Hermes
         run: HSM_REQUIRE_PACKAGING=1 python -m unittest discover -s tests/standalone -p 'test_*.py' -v
+      - name: Replay HSM-047 frozen and additive synthetic accounting
+        working-directory: research/hsm-047
+        run: |
+          python -B check.py
+          python -B tables.py --check
+          python -B check_fix1.py
+          python -B fix1.py --check
 
   hermes-integration:
     runs-on: ubuntu-latest

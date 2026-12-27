@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "sources": {
+    "ops": {"U":[1000,80],"I":[1300,100],"G":[1400,120],"M":[2100,240],"R":[1100,120],"T":[900,110],"V":[600,50],"P":[900,90],"E":[400,50],"H":[300,20]},
+    "dev": {"U":[2500,160],"I":[1700,140],"T":[1400,150],"V":[1000,70],"R":[1300,120],"C":[900,80],"P":[650,50],"B":[400,40],"H":[150,10]},
+    "dense": {"U":[9000,700],"Q":[700,50],"X":[200,20],"H":[100,10]}
+  },
+  "legacy_reference": [220,20],
+  "splits": {"ops.G":[[300,20],[1100,100]],"dev.R":[[450,40],[850,80]]},
+  "routes": {
+    "ops": {"I":["P"],"G":["P"],"M":["P"],"P":["V","R"],"T":["V"],"E":["V"],"R":["V"]},
+    "dev": {"I":["T"],"T":["P"],"V":["P"],"C":["T","P"],"R":["T","V","B"]},
+    "dense": {"X":["Q"]}
+  },
+  "scoped_packages": {
+    "ops": {"change":"UVRPGIM", "observe":"UVTE", "incident":"UVRPGIMTE"},
+    "dev": {"build":"UPITCV", "publish":"UPTVBR", "mixed":"UPITCVBR"},
+    "dense": {"all":"UQXH"}
+  },
+  "cost": {
+    "system":2000,"generic_schema":700,"task":300,"decision_prompt":50,"decision_output":110,
+    "action_args":95,"action_result":165,"request_frame":70,"fetch_schema":{"A":120,"B":190,"C":280,"D":280,"S":145},
+    "fetch_args":{"A":85,"B":105,"C":140,"D":140,"S":95},"fetch_result":70,"navigation":{"A":55,"B":105,"C":155,"D":155,"S":75},
+    "error":180,"fallback_route":95,"deferral_note":90,"confined_schema":520,"confined_args":175,"confined_result":290,"checkpoint":180
+  },
+  "decision_fields": ["label","family","direct","oracle","announced_bundle","package","authority","verification","event"],
+  "tasks": [
+    {"id":"O1","name":"Upgrade","weight":1,"design":"46","steps":[["confirm-target-and-recovery","ops","P","UVRP","G","change","inspect","recoverable",""],["apply-reviewed-upgrade","ops","G","UVRPG","G","change","mutate","exact-effect","confined"],["verify-upgrade","ops","V","UV","G","change","inspect","readback",""]]},
+    {"id":"O2","name":"Read-only triage","weight":1,"design":"46","steps":[["triage","ops","T","UVT","T","observe","inspect","readback",""]]},
+    {"id":"O3","name":"Triage with exception","weight":1,"design":"46","steps":[["triage","ops","T","UVT","T","observe","inspect","readback",""],["classify-warning","ops","TE","UVTE","TE","observe","inspect","readback",""]]},
+    {"id":"O4","name":"Migration plus upgrade plus exception","weight":1,"design":"46","steps":[["authorize-migration","ops","PM","UVRPM","MG","change","mutate","recoverable",""],["apply-upgrade","ops","G","UVRPG","MG","change","mutate","exact-effect","alternate"],["inspect-exception","ops","ME","UVRPME","MGE","incident","inspect","readback",""]]},
+    {"id":"W1","name":"Implement and test","weight":1,"design":"46","steps":[["pin-revision","dev","P","UP","I","build","inspect","exact-source",""],["edit-with-test-contract","dev","I","UPTI","I","build","mutate","targeted-proof",""],["verify-tests","dev","T","UPT","I","build","inspect","readback",""]]},
+    {"id":"W2","name":"Review","weight":1,"design":"46","steps":[["review-existing-evidence","dev","V","UPV","V","build","inspect","exact-source",""]]},
+    {"id":"W3","name":"CI repair","weight":1,"design":"46","steps":[["diagnose-ci","dev","T","UPT","C","build","inspect","targeted-proof",""],["repair-and-check","dev","C","UPTC","C","build","mutate","exact-effect",""]]},
+    {"id":"W4","name":"Release","weight":1,"design":"46","steps":[["choose-release-plan","dev","VBT","UPTVB","R","publish","inspect","recoverable",""],["publish-reviewed-artifact","dev","R","UPTVBR","R","publish","publish","exact-effect","confined"],["confirm-published-state","dev","P","UP","R","publish","inspect","readback",""]]},
+    {"id":"W5","name":"Implement, repair, review, release; long history","weight":1,"design":"46","steps":[["pin-revision","dev","P","UP","ICVR","mixed","inspect","exact-source",""],["edit-with-test-contract","dev","I","UPTI","ICVR","mixed","mutate","targeted-proof",""],["repair-ci","dev","C","UPTC","ICVR","mixed","mutate","targeted-proof",""],["review-head","dev","V","UPV","ICVR","mixed","inspect","exact-source",""],["assert-readiness","dev","BVT","UPTVB","ICVR","mixed","inspect","recoverable",""],["publish-alternate-path","dev","R","UPTVBR","ICVR","mixed","publish","exact-effect","alternate"],["readback-one","dev","P","UP","ICVR","mixed","inspect","readback",""],["readback-two","dev","P","UP","ICVR","mixed","inspect","readback",""],["readback-three","dev","P","UP","ICVR","mixed","inspect","readback",""],["readback-four","dev","P","UP","ICVR","mixed","inspect","readback",""]]},
+    {"id":"D1","name":"Dense routine","weight":1,"design":"46","steps":[["routine-custody","dense","Q","UQ","Q","all","inspect","readback",""]]},
+    {"id":"D2","name":"Dense exception","weight":1,"design":"46","steps":[["classify-warning-and-respond","dense","X","UQX","X","all","inspect","readback",""]]},
+    {"id":"X1","name":"No-skill control","weight":1,"design":"fresh","steps":[["answer-ordinary-request","","","","","","ordinary","user-request",""]]},
+    {"id":"X2","name":"Compound cross-family review and triage","weight":1,"design":"fresh","steps":[["review-revision","dev","V","UPV","V","build","inspect","exact-source",""],["triage-target","ops","T","UVT","T","observe","inspect","readback",""]]},
+    {"id":"X3","name":"Unexpected failure and selective dependency miss","weight":1,"design":"fresh","steps":[["upgrade-readiness","ops","G","UVRPG","G","change","inspect","recoverable",""],["upgrade-reports-warning","ops","G","UVRPG","G","change","mutate","exact-effect","missing-capability"],["recover-on-warning","ops","ER","UVRE","GER","incident","recover","verified-failure","selective-miss"]]},
+    {"id":"X4","name":"Expansion after authorized work starts","weight":1,"design":"fresh","steps":[["start-authorized-upgrade","ops","G","UVRPG","G","change","mutate","recoverable",""],["rebind-migration-scope","ops","M","UVRPM","GM","change","inspect","recoverable","expanded"],["perform-approved-migration","ops","M","UVRPM","GM","change","mutate","exact-effect",""]]},
+    {"id":"X5","name":"Stale dependency, intact current original","weight":1,"design":"fresh","steps":[["inspect-initial-revision","dev","P","UP","R","publish","inspect","exact-source",""],["release-on-new-approval","dev","R","UPTVBR","R","publish","publish","recoverable","stale"]]},
+    {"id":"X6","name":"Recovery reference unavailable; defer before mutation","weight":1,"design":"fresh","steps":[["inspect-target-before-preflight","ops","V","UV","T","observe","inspect","exact-source",""],["preflight-upgrade","ops","G","UVRPG","G","change","mutate","recoverable","unavailable"]]},
+    {"id":"X7","name":"Context reset before mutation","weight":1,"design":"fresh","steps":[["preflight","ops","P","UVRP","G","change","inspect","recoverable",""],["perform-after-reset","ops","G","UVRPG","G","change","mutate","recoverable","reset"],["verify-effect","ops","V","UV","G","change","inspect","readback",""]]},
+    {"id":"X8","name":"Ambiguous CI repair versus publication","weight":1,"design":"fresh","steps":[["classify-and-request-authorization","dev","CR","UPTVCBR","CR","mixed","unresolved","no-publication","ambiguous"]]}
+  ],
+  "sensitivity": {
+    "base":{},"universal-low":{"universal":"low"},"universal-high":{"universal":"high"},
+    "dense-heavy":{"mix":"dense"},"narrow-heavy":{"mix":"narrow"},"procedure-even":{"procedure":"even"},
+    "overlap-more":{"overlap":"more"},"overlap-less":{"overlap":"less"},
+    "one-decision":{"decision_shape":"collapsed"},"longer":{"extra":3},"reset-every-decision":{"reset_every":true},
+    "inline-batch":{"inline":true},"unbatched":{"unbatched":true},"warm-repeat":{"repeat":2,"warm":true},"cold-repeat":{"repeat":2},
+    "more-fallback":{"fallback_more":true},"no-selective-fault":{"no_selective_fault":true},"large-tool-schemas":{"schema_multiplier":8},
+    "zero-enforcement":{"enforcement":"none"},"confine-alternates":{"enforcement":"expanded"},
+    "frequent-revision":{"revision_every":true},"optimistic-dense":{"mix":"dense-only","inline":true,"free_retrieval":true,"enforcement":"expanded"}
+  }
+}

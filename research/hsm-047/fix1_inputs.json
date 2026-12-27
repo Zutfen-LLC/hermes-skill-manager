@@ -1,0 +1,8 @@
+{
+  "ordinary": {"O1":"PEEE", "O2":"PE", "O3":"PPE", "O4":"PEPE", "W1":"PEEE", "W2":"PE", "W3":"PEE", "W4":"PEEE", "W5":"PEEPPEEEEEE", "D1":"PE", "D2":"PE", "X1":"PE", "X2":"PPE", "X3":"PEPE", "X4":"PPEE", "X5":"PPE", "X6":"PPE", "X7":"PEEE", "X8":"PE"},
+  "exception": {"O3":"warning", "O4":"compound warning / alternate", "D2":"dense warning", "X3":"unexpected failure / selective miss", "X4":"scope expansion", "X5":"stale revision", "X6":"missing recovery / deferral", "X7":"reset / redelivery", "X8":"unresolved authority / deferral"},
+  "metadata": {"startup":64, "augment":160, "preinfer":96},
+  "grid_percent": [0,25,50,75,90,95,100],
+  "screen_percent": 5,
+  "legacy_inline_chars": {"A":970690,"B":782430,"C":774455,"D":772625,"S":840050}
+}
