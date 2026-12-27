@@ -268,7 +268,7 @@ The existing HSM-002 research probe and tests under `probes/hermes-hooks/` and `
 - **#17** separate automatic-review and curator guidance research.
 - **#8** independent proposal validation. Apply, staging, recovery and rollback are unsupported and deferred to **#20**.
 - **#9** recurring maintenance qualification, [release guide](docs/release-guide.md) and [release recommendation](docs/release-recommendation.md) with the reproducible [qualification harness](qualification/README.md).
-- **#45** [offline compaction architecture assessment](docs/research/045-compaction-architecture-assessment.md); no change to the monitoring-only release posture.
+- **#45** [procedural decomposition and selective loading](docs/research/045-procedural-loading-addendum.md) is the primary offline hypothesis; the [original assessment and historical estimates](docs/research/045-compaction-architecture-assessment.md) are retained. No change to `GO_MONITORING_ONLY`.
 - **#10** optional Engram integration, deferred until after the standalone release.
 
 ## License

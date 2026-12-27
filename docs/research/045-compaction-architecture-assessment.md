@@ -1,5 +1,7 @@
 # HSM-045-01: safe skill compaction architecture assessment
 
+**Current assessment:** Read the [FIX1 procedural-loading addendum](045-procedural-loading-addendum.md) first. Complete verbatim procedures with enforced selective loading are now the primary hypothesis. Preservation and applicability are separate: mandatory wording or a protected heading alone does not make text universal, and exact relocation is not itself disqualifying. The original architecture comparison, rewrite/optional-relocation arithmetic, thresholds and evidence below are retained as the original round's record; where the framing or next measurement differs, FIX1 supersedes it. No product or release posture changes: `GO_MONITORING_ONLY`.
+
 ## Decision
 
 **MEASUREMENT_REQUIRED. Retain `GO_MONITORING_ONLY`. Do not fund another compaction implementation on current evidence.** The strongest measured result for the unchanged #31 packages is zero protected mechanical opportunity. Synthetic archives show that shortening a root, keeping verbatim bytes, selecting a reference correctly, and reducing transmitted context are four different outcomes. No prior campaign demonstrated independently qualified incremental hybrid savings. C3 disqualifies the tested evaluator, not compaction itself.
