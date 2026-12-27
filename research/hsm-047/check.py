@@ -3,9 +3,11 @@ from collections import Counter
 from fractions import Fraction as Q
 from hashlib import sha256
 import json
+from math import floor
 from pathlib import Path
+from unittest.mock import patch
 
-from account import ARMS, F, aggregate, run, shape
+from account import ARMS, F, Ledger, aggregate, run, shape
 
 EXPECTED_POPULATION = 'O1 O2 O3 O4 W1 W2 W3 W4 W5 D1 D2 X1 X2 X3 X4 X5 X6 X7 X8'.split()
 
@@ -49,6 +51,11 @@ def historic():
     assert [round(r['zero_fallback']*100, 2) for r in default] == [73.56,66.76,51.09,25.56,.74]
     assert [round(r['five_fallback']*100, 2) for r in default[:4]] == [65.05,57.27,39.33,10.10]
     assert default[-1]['five_fallback'] < 0
+    mid_delta = 21200 - default[2]['tx']
+    uses = [floor(cost / (mid_delta / 8_000_000)) + 1 for cost in (15, 25)]
+    assert uses == [32405, 54009]
+    lo, hi = default[3]['tx'], default[4]['tx']
+    assert round(75 + 15*(20140-lo)/(hi-lo), 2) == 75.06
     alternatives = [dict(a=(.5,)*2,p=(.5,)*2),dict(a=(.125,)*8,p=(.125,)*8),dict(p=(.7,.15,.1,.05)),
                     dict(m=.5),dict(s=.2),dict(b=.2,bp=1),dict(h=500),dict(r=.2),dict(f=.2),dict(i=.2),
                     dict(h=500,r=.2,i=.1,f=.15),dict(m=.5,s=.2,b=.2,sp=1,bp=1)]
@@ -169,6 +176,19 @@ def witnesses(rows):
         pass
     else:
         raise AssertionError('missing-before-mutation control survived')
+
+    # Exercise the actual admission path too. Remove the recovery occurrence
+    # from the retrieval result, not from the oracle or just the reported row.
+    def missing_recovery(ledger, ident):
+        if ident != key:
+            load(ledger, ident)
+
+    load = Ledger.load
+    with patch.object(Ledger, 'load', missing_recovery):
+        mutated = next(r for r in run({}) if (r['task'],r['arm']) == ('O1','C'))
+    assert mutated['outcomes'] == ['deferred']
+    assert mutated['decisions'][0]['missing'] == [key]
+    assert not any(d['authority'] == 'mutate' for d in mutated['decisions'])
     assert records['X3','B']['fallback'] == 1 and records['X3','A']['fallback'] == 0
     assert records['X5','C']['decisions'][1]['revision'] == 2
     assert 'r1:dev.P' in records['X5','C']['decisions'][1]['available']
