@@ -1,5 +1,7 @@
 # HSM-047-01: Synthetic knowledge delivery accounting
 
+**Additive follow-up:** [HSM-047-01-FIX1](FIX1-ASSESSMENT.md) assesses zero additional generative calls against matched scoped static. The original findings below describe the frozen delivery schedule and are kept as historical evidence.
+
 **Recommendation: retain `GO_MONITORING_ONLY`.** Keep full static loading for dense or uncertain tasks and scoped static packages as the Engram comparator. If a further offline measurement is funded, test prebatched intact procedures (B) against scoped static (S), not just full static (A). The frozen base shows a material B–A transmission gap but a much smaller B–S gap. Do not implement decision-specific delivery or deterministic execution from this study. Do not resume the suspended historical Stage D or run C4. [HSM #47](https://github.com/Zutfen-LLC/hermes-skill-manager/issues/47) owns synthetic accounting; [Engram #730](https://github.com/Zutfen-LLC/engram/issues/730) under [#683](https://github.com/Zutfen-LLC/engram/issues/683) owns the independent architecture/authority analysis.
 
 ## Replay and evidence
